@@ -791,6 +791,7 @@ export const taIN: Record<MessageKey, string> = {
 
   // Service worker update prompt
   "pwa.updateAvailable": "PG Cashflow-ன் புதிய பதிப்பு கிடைக்கிறது.",
+  "pwa.updateDeferred": "கட்டணம் நடைபெறுகிறது. செக்அவுட் முடியும் வரை புதுப்பிப்பு நிறுத்தப்பட்டுள்ளது.",
   "pwa.updateNow": "இப்போதே புதுப்பிக்கவும்",
   "pwa.updateDismiss": "பிறகு",
 

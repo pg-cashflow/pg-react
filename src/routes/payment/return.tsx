@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { verifyOrderPay, verifyTenantDuePay, verifyTenantOrderPay } from "@/api/pay";
 import { getMyDues } from "@/api/tenant";
@@ -16,6 +16,7 @@ export const PaymentReturnView: React.FC = () => {
   const queryClient = useQueryClient();
 
   const [status, setStatus] = useState<"CONFIRMING" | "PAID" | "WAIVED" | "STILL_PENDING">("CONFIRMING");
+  const [recheckCount, setRecheckCount] = useState(0);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Extract query params from location search
@@ -155,7 +156,7 @@ export const PaymentReturnView: React.FC = () => {
         clearTimeout(pollTimerRef.current);
       }
     };
-  }, [checkStatus, dueId, orderId, markPaid, role]);
+  }, [checkStatus, dueId, orderId, markPaid, role, recheckCount]);
 
   const handleReturn = () => {
     if (role === "owner") {
@@ -215,13 +216,27 @@ export const PaymentReturnView: React.FC = () => {
             <h2 className="t-h3 font-semibold text-ink">{t("payreturn.inProgress")}</h2>
             <p className="t-body text-ink-muted mt-1">{t("payreturn.inProgressDesc")}</p>
           </div>
-          <button
-            onClick={handleReturn}
-            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface text-ink font-semibold hover:bg-bg transition-colors gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t("payreturn.backToDues")}
-          </button>
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("CONFIRMING");
+                setRecheckCount((count) => count + 1);
+              }}
+              className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              {t("paypanel.checkAgainBtn")}
+            </button>
+            <button
+              type="button"
+              onClick={handleReturn}
+              className="w-full h-11 inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface text-ink font-semibold hover:bg-bg transition-colors gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              {t("payreturn.backToDues")}
+            </button>
+          </div>
         </div>
       )}
     </div>

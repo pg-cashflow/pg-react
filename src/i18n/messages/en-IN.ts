@@ -788,6 +788,7 @@ export const enIN = {
 
   // Service worker update prompt
   "pwa.updateAvailable": "A new version of PG Cashflow is available.",
+  "pwa.updateDeferred": "A payment is in progress. Update is paused until checkout finishes.",
   "pwa.updateNow": "Update Now",
   "pwa.updateDismiss": "Later",
 

@@ -791,6 +791,7 @@ export const teIN: Record<MessageKey, string> = {
 
   // Service worker update prompt
   "pwa.updateAvailable": "పీజీ క్యాష్‌ఫ్లో కొత్త వెర్షన్ అందుబాటులో ఉంది.",
+  "pwa.updateDeferred": "చెల్లింపు కొనసాగుతోంది. చెక్అవుట్ పూర్తయ్యే వరకు అప్‌డేట్ నిలిపివేయబడుతుంది.",
   "pwa.updateNow": "ఇప్పుడే అప్‌డేట్ చేయండి",
   "pwa.updateDismiss": "తర్వాత",
 

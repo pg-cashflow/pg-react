@@ -1,4 +1,5 @@
 import { CASHFREE_ENV } from "@/lib/constants";
+import { beginCriticalActivity } from "@/lib/criticalActivity";
 
 export interface CashfreePaymentDetails {
   paymentMessage?: string;
@@ -123,26 +124,34 @@ export async function startCashfreeCheckout(
   runtimeModeOrOptions?: "production" | "sandbox" | StartCashfreeCheckoutOptions
 ): Promise<CashfreeCheckoutResult> {
   if (!paymentSessionId) throw new Error("Missing payment session");
-  await loadSdk();
+  // Protect the SDK load and modal/redirect hand-off as one critical activity.
+  // A service-worker update during this interval can reload the page after an
+  // order is issued but before the application can reconcile the provider result.
+  const releaseCriticalActivity = beginCriticalActivity();
+  try {
+    await loadSdk();
 
-  const options: StartCashfreeCheckoutOptions =
-    typeof runtimeModeOrOptions === "object"
-      ? runtimeModeOrOptions
-      : { runtimeMode: runtimeModeOrOptions };
+    const options: StartCashfreeCheckoutOptions =
+      typeof runtimeModeOrOptions === "object"
+        ? runtimeModeOrOptions
+        : { runtimeMode: runtimeModeOrOptions };
 
-  const cashfree = getCashfreeInstance(options.runtimeMode);
-  const redirectTarget = options.redirectTarget || "_modal";
-  const res = await cashfree.checkout({ paymentSessionId, redirectTarget });
+    const cashfree = getCashfreeInstance(options.runtimeMode);
+    const redirectTarget = options.redirectTarget || "_modal";
+    const res = await cashfree.checkout({ paymentSessionId, redirectTarget });
 
-  if (res?.paymentDetails) {
-    return { kind: "completed", details: res.paymentDetails };
+    if (res?.paymentDetails) {
+      return { kind: "completed", details: res.paymentDetails };
+    }
+    if (res?.redirect) {
+      return { kind: "redirect" };
+    }
+    if (res?.error) {
+      return { kind: "error", error: res.error };
+    }
+
+    return { kind: "ambiguous" };
+  } finally {
+    releaseCriticalActivity();
   }
-  if (res?.redirect) {
-    return { kind: "redirect" };
-  }
-  if (res?.error) {
-    return { kind: "error", error: res.error };
-  }
-
-  return { kind: "ambiguous" };
 }

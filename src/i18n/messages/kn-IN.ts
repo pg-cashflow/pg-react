@@ -792,6 +792,7 @@ export const knIN: Record<MessageKey, string> = {
 
   // Service worker update prompt
   "pwa.updateAvailable": "PG Cashflow ನ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ.",
+  "pwa.updateDeferred": "ಪಾವತಿ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ಚೆಕ್‌ಔಟ್ ಮುಗಿಯುವವರೆಗೆ ಅಪ್‌ಡೇಟ್ ತಡೆಹಿಡಿಯಲಾಗಿದೆ.",
   "pwa.updateNow": "ಈಗಲೇ ನವೀಕರಿಸಿ",
   "pwa.updateDismiss": "ನಂತರ",
 

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useLocale } from "@/i18n";
 import { RefreshCw } from "lucide-react";
+import { isCriticalActivityActive } from "@/lib/criticalActivity";
 
 export const ServiceWorkerUpdatePrompt: React.FC = () => {
   const { t } = useLocale();
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const [dismissed, setDismissed] = useState(false);
+  const [criticalActivity, setCriticalActivity] = useState(isCriticalActivityActive);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
@@ -13,6 +15,11 @@ export const ServiceWorkerUpdatePrompt: React.FC = () => {
     }
 
     let refreshing = false;
+    const handleCriticalActivityChange = () => {
+      setCriticalActivity(isCriticalActivityActive());
+    };
+    window.addEventListener("pg:critical-activity-change", handleCriticalActivityChange);
+
     const handleControllerChange = () => {
       if (!refreshing) {
         refreshing = true;
@@ -42,11 +49,16 @@ export const ServiceWorkerUpdatePrompt: React.FC = () => {
     });
 
     return () => {
+      window.removeEventListener("pg:critical-activity-change", handleCriticalActivityChange);
       navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
     };
   }, []);
 
   const handleUpdate = () => {
+    if (isCriticalActivityActive()) {
+      setCriticalActivity(true);
+      return;
+    }
     if (waitingWorker) {
       waitingWorker.postMessage({ type: "SKIP_WAITING" });
     }
@@ -65,9 +77,16 @@ export const ServiceWorkerUpdatePrompt: React.FC = () => {
         <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
           <RefreshCw className="w-5 h-5 text-accent animate-spin-reverse" />
         </div>
-        <p className="text-sm font-medium text-ink">
-          {t("pwa.updateAvailable")}
-        </p>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-ink">
+            {t("pwa.updateAvailable")}
+          </p>
+          {criticalActivity && (
+            <p role="status" className="text-xs text-ink-muted mt-1">
+              {t("pwa.updateDeferred")}
+            </p>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button
@@ -80,7 +99,9 @@ export const ServiceWorkerUpdatePrompt: React.FC = () => {
         <button
           type="button"
           onClick={handleUpdate}
-          className="px-3 py-1.5 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition shadow-sm"
+          disabled={criticalActivity}
+          aria-disabled={criticalActivity}
+          className="px-3 py-1.5 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {t("pwa.updateNow")}
         </button>

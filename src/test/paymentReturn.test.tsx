@@ -38,6 +38,7 @@ afterEach(() => {
   }
   container = null;
   root = null;
+  vi.useRealTimers();
 });
 
 const renderWithProviders = async (role: "tenant" | "owner" = "tenant") => {
@@ -122,4 +123,44 @@ describe("PaymentReturnView", () => {
     });
     expect(mockNavigate).toHaveBeenCalledWith({ to: "/owner/dues" });
   });
+  it("lets a tenant restart payment verification after the first polling window", async () => {
+    vi.useFakeTimers();
+    delete (window as any).location;
+    window.location = new URL("https://app.pg.local/payment/return?order_id=order_pending") as any;
+
+    const verifySpy = vi.spyOn(payApi, "verifyTenantOrderPay").mockResolvedValue({
+      paid: false,
+      status: "PENDING",
+      due_ids: [],
+    });
+
+    await renderWithProviders("tenant");
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(61_000);
+    });
+    expect(container?.textContent).toContain("Confirmation in Progress");
+
+    const retry = Array.from(container?.querySelectorAll("button") ?? []).find((button) =>
+      button.textContent?.toLowerCase().includes("check again"),
+    );
+    expect(retry).toBeTruthy();
+    const before = verifySpy.mock.calls.length;
+
+    await act(async () => {
+      retry?.click();
+      await Promise.resolve();
+    });
+
+    expect(verifySpy.mock.calls.length).toBe(before + 1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_500);
+    });
+    expect(verifySpy.mock.calls.length).toBeGreaterThan(before + 1);
+    vi.useRealTimers();
+  });
+
 });

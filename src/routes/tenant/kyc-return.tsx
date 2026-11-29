@@ -13,6 +13,7 @@ export const TenantKYCReturnView: React.FC = () => {
 
   const [status, setStatus] = useState<"CONFIRMING" | "VERIFIED" | "AADHAAR_NOT_LINKED" | "PENDING_MANUAL_REVIEW" | "FAILED" | "STILL_PENDING">("CONFIRMING");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const markVerified = useCallback(() => {
@@ -121,7 +122,7 @@ export const TenantKYCReturnView: React.FC = () => {
         clearTimeout(pollTimerRef.current);
       }
     };
-  }, [pollStatus]);
+  }, [pollStatus, retryCount]);
 
   return (
     <div className="max-w-md mx-auto p-4 space-y-6 pt-12">
@@ -228,8 +229,10 @@ export const TenantKYCReturnView: React.FC = () => {
           <div className="flex space-x-3">
             <button
               onClick={() => {
+                setErrorMessage(null);
                 setStatus("CONFIRMING");
-                pollStatus();
+                // Restart the bounded polling cycle, including its deadline and backoff.
+                setRetryCount((count) => count + 1);
               }}
               className="flex-1 py-3 bg-brand-tint text-brand font-medium rounded-xl hover:bg-brand-tint/80 transition-colors"
             >

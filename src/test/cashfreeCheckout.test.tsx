@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { formatMatchedBy } from "../lib/utils";
+import { _resetCriticalActivityForTests } from "../lib/criticalActivity";
 import { startCashfreeCheckout, _resetCashfreeInstanceForTests } from "../lib/cashfree";
 
 describe("Cashfree checkout precedence and result mapping", () => {
@@ -7,10 +8,12 @@ describe("Cashfree checkout precedence and result mapping", () => {
     _resetCashfreeInstanceForTests();
     vi.stubGlobal("window", {
       Cashfree: vi.fn(),
+      dispatchEvent: vi.fn(),
     });
   });
 
   afterEach(() => {
+    _resetCriticalActivityForTests();
     vi.unstubAllGlobals();
   });
 
@@ -89,6 +92,24 @@ describe("Cashfree checkout precedence and result mapping", () => {
     const result = await startCashfreeCheckout("sess_123");
     expect(result.kind).toBe("ambiguous");
   });
+  it("marks checkout as critical until the Cashfree SDK promise settles", async () => {
+    let resolveCheckout: ((value: any) => void) | undefined;
+    const mockCheckout = vi.fn(() => new Promise((resolve) => {
+      resolveCheckout = resolve;
+    }));
+    (window as any).Cashfree = vi.fn().mockReturnValue({ checkout: mockCheckout });
+
+    const checkoutPromise = startCashfreeCheckout("sess_critical");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.body.dataset.criticalActivity).toBe("true");
+
+    resolveCheckout?.({ paymentDetails: { orderId: "order_critical" } });
+    const result = await checkoutPromise;
+    expect(result.kind).toBe("completed");
+    expect(document.body.dataset.criticalActivity).toBeUndefined();
+  });
+
 });
 
 describe("Payment history formatting and localization", () => {
