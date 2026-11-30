@@ -15,15 +15,21 @@ vi.mock("@/components/owner/FinanceNav", () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-function renderWithQuery(ui: React.ReactElement) {
+async function renderWithQuery(ui: React.ReactElement) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },
     },
   });
-  return act(async () => {
+  await act(async () => {
     root.render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
+  });
+  await vi.waitFor(async () => {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(container.textContent).not.toContain("Loading");
   });
 }
 
@@ -75,15 +81,15 @@ describe("Phase 2 owner recovery flows", () => {
 
     await act(async () => {
       root.render(<RefundModal payment={payment} tenantName="Tenant A" isOpen onClose={() => {}} />);
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     const inputs = container.querySelectorAll("input");
     await act(async () => setInputValue(inputs[1], "Overpayment"));
-    const submitBtn = Array.from(container.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Initiate Refund")
-    )!;
+    const submitBtn = container.querySelector('button[type="submit"]') as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     expect(container.textContent).toContain("Manual Review Required");
@@ -131,6 +137,7 @@ describe("Phase 2 owner recovery flows", () => {
     )!;
     await act(async () => {
       confirmBtn.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     expect(creditSpy).toHaveBeenCalledTimes(1);
@@ -187,6 +194,7 @@ describe("Phase 2 owner recovery flows", () => {
     )!;
     await act(async () => {
       checkBtn.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
 
     expect(container.textContent).toContain("SUCCESS");
@@ -203,6 +211,7 @@ describe("Phase 2 owner recovery flows", () => {
 
     await act(async () => {
       confirmSucceededBtn.click();
+      await new Promise((r) => setTimeout(r, 0));
     });
     expect(resolveSpy).toHaveBeenCalledWith("pay-1", "rf-1", {
       action: "confirm_succeeded",
