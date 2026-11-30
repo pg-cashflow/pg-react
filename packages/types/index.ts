@@ -4,7 +4,7 @@ export type Paise = number;
 export type DueStatus = "pending" | "partial" | "paid" | "waived";
 export type DueKind = "rent" | "deposit" | "electricity" | "water";
 export type MatchedBy = "due_code" | "amount_date_window" | "manual" | "cash" | "cashfree";
-export type UserRole = "owner" | "tenant" | "manager";
+export type UserRole = "owner" | "tenant" | "manager" | "platform_ops";
 export type TenantStatus = "pending_allocation" | "active" | "vacated";
 export type ContactMode = "self_service" | "cash_only";
 export type JoinStatus = "pending" | "approved" | "rejected";
@@ -1328,4 +1328,91 @@ export interface LeavePolicyUpdateInput {
   working_days_basis: WorkingDaysBasis;
 }
 
+// ─── Platform Finance — Phase 3 ─────────────────────────────────────────────
+
+export interface PlatformRefundDeadLetterItem {
+  command_id: number;
+  command_type: string;
+  command_status: string;
+  property_id: string;
+  refund_id: string;
+  payment_id: string;
+  order_id?: string;
+  cf_refund_id?: string;
+  refund_reference?: string;
+  x_idempotency_key: string;
+  amount_paise: number;
+  refund_status: string;
+  refund_reason?: string;
+  last_error?: string;
+  attempt_count: number;
+  max_attempts: number;
+  fence_token: number;
+  requeue_count: number;
+  last_requeued_at?: string;
+  last_reconciled_at?: string;
+  last_reconcile_outcome?: string;
+  last_provider_status?: string;
+  created_at: string;
+  dead_lettered_at?: string;
+}
+
+export interface PlatformRefundRecoveryAuditEntry {
+  id: number;
+  command_id: number;
+  property_id: string;
+  refund_id: string;
+  actor_id: string;
+  action: string;
+  outcome: string;
+  reason: string;
+  previous_command_status: string;
+  new_command_status: string;
+  previous_refund_status: string;
+  new_refund_status: string;
+  previous_fence_token: number;
+  new_fence_token: number;
+  provider_status?: string;
+  cf_refund_id?: string;
+  refund_reference?: string;
+  x_idempotency_key?: string;
+  evidence_payload?: object;
+  created_at: string;
+}
+
+export interface PlatformRefundDeadLetterDetail {
+  item: PlatformRefundDeadLetterItem;
+  refund?: GatewayRefund;
+  payment?: Payment;
+  audit_history: PlatformRefundRecoveryAuditEntry[];
+}
+
+export interface PlatformRefundRecoveryResult {
+  inconclusive: boolean;
+  outcome: string;
+  item: PlatformRefundDeadLetterItem;
+  audit_entry?: PlatformRefundRecoveryAuditEntry;
+}
+
+export type PayoutReconciliationCaseStatus = "pending" | "approved" | "rejected";
+
+export interface PlatformPayoutReconciliationCase {
+  id: string;
+  payout_item_id: string;
+  proposed_status: string;
+  utr?: string;
+  cf_transfer_id?: string;
+  settled_at?: string;
+  failure_reason?: string;
+  notes: string;
+  evidence_ref: string;
+  evidence_hash: string;
+  maker_id: string;
+  checker_id?: string;
+  status: PayoutReconciliationCaseStatus;
+  rejection_reason?: string;
+  item_snapshot?: string;
+  created_at: string;
+  updated_at: string;
+}
 

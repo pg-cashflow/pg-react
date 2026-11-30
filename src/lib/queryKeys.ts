@@ -111,5 +111,15 @@ export const QUERY_KEYS = {
     ["owner", "attendance", "monthly", month || "current"] as const,
   payrollPreview: (cycleMonth?: string) =>
     ["owner", "payroll", "preview", cycleMonth || "current"] as const,
+
+  // Platform Finance (Phase 3)
+  platformRefundDeadLetters: (status?: string, propertyId?: string) =>
+    ["platform", "refunds", "dead-letters", status || "dead_letter", propertyId || ""] as const,
+  platformRefundDeadLetter: (commandId: number) =>
+    ["platform", "refunds", "dead-letters", commandId] as const,
+  platformPayoutReconciliationCases: (status?: string) =>
+    ["platform", "payouts", "reconcile-cases", status || "all"] as const,
+  platformPayoutExceptions: (limit?: number, offset?: number) =>
+    ["platform", "payouts", "exceptions", limit || 50, offset || 0] as const,
 };
 

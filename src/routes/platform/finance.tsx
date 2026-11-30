@@ -1,0 +1,760 @@
+import React, { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
+import type {
+  PlatformRefundDeadLetterItem,
+  PlatformRefundDeadLetterDetail,
+  PlatformRefundRecoveryAuditEntry,
+  PlatformPayoutReconciliationCase,
+} from "@pg/types";
+import {
+  listPlatformRefundDeadLetters,
+  getPlatformRefundDeadLetter,
+  reconcilePlatformRefundDeadLetter,
+  requeuePlatformRefundDeadLetter,
+  listPlatformPayoutReconciliationCases,
+  approvePlatformPayoutReconciliationCase,
+  rejectPlatformPayoutReconciliationCase,
+} from "@/api/platformFinance";
+import { listPlatformPayoutExceptions } from "@/api/payouts";
+import { QUERY_KEYS } from "@/lib/queryKeys";
+import { formatPaise } from "@/lib/utils";
+import { formatApiError, useLocale } from "@/i18n";
+
+// ─── Shared helpers ──────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status: string }) {
+  const colour =
+    status === "dead_letter" || status === "rejected" || status === "failed"
+      ? "bg-danger/10 text-danger"
+      : status === "pending" || status === "in_flight" || status === "needs_review"
+      ? "bg-warning/10 text-warning"
+      : status === "succeeded" || status === "approved" || status === "settled"
+      ? "bg-success/10 text-success"
+      : "bg-bg text-ink-muted";
+  return (
+    <span className={`inline-block rounded px-2 py-0.5 text-xs font-mono ${colour}`}>
+      {status}
+    </span>
+  );
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return <h1 className="t-h1 text-ink mb-4">{children}</h1>;
+}
+
+function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div className="rounded-xl border border-danger/20 bg-danger/10 p-3 text-sm text-danger flex gap-2 items-start">
+      <XCircle className="mt-0.5 shrink-0" size={16} />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+function InconclusiveBanner() {
+  const { t } = useLocale();
+  return (
+    <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-sm text-warning flex gap-2 items-start">
+      <AlertTriangle className="mt-0.5 shrink-0" size={16} />
+      <span>{t("platform.refund.inconclusiveWarning")}</span>
+    </div>
+  );
+}
+
+function SuccessBanner({ message }: { message: string }) {
+  return (
+    <div className="rounded-xl border border-success/20 bg-success/10 p-3 text-sm text-success flex gap-2 items-start">
+      <CheckCircle2 className="mt-0.5 shrink-0" size={16} />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+// ─── Audit history ───────────────────────────────────────────────────────────
+
+function AuditHistoryList({ entries }: { entries: PlatformRefundRecoveryAuditEntry[] }) {
+  const { t } = useLocale();
+  if (entries.length === 0)
+    return <p className="text-sm text-ink-muted">{t("platform.refund.noAuditHistory")}</p>;
+  return (
+    <ol className="space-y-2">
+      {entries.map((e) => (
+        <li key={e.id} className="rounded-xl border border-hairline bg-surface p-3 text-sm">
+          <div className="flex justify-between gap-2 flex-wrap">
+            <span className="font-mono font-semibold text-ink">{e.action}</span>
+            <span className="text-ink-muted text-xs">{new Date(e.created_at).toLocaleString()}</span>
+          </div>
+          <div className="mt-1 text-ink-muted">
+            {e.previous_command_status} → {e.new_command_status} · outcome:{" "}
+            <span className="font-semibold text-ink">{e.outcome}</span>
+          </div>
+          {e.reason && <div className="mt-1 text-ink-muted italic">{e.reason}</div>}
+          {e.provider_status && (
+            <div className="mt-1">
+              {t("platform.refund.commandStatus")}: <StatusBadge status={e.provider_status} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// ─── Dead-letter detail panel ────────────────────────────────────────────────
+
+interface DeadLetterDetailPanelProps {
+  commandId: number;
+  onDone: () => void;
+}
+
+function DeadLetterDetailPanel({ commandId, onDone }: DeadLetterDetailPanelProps) {
+  const { t } = useLocale();
+  const queryClient = useQueryClient();
+  const [reconcileReason, setReconcileReason] = useState("");
+  const [requeueReason, setRequeueReason] = useState("");
+  const [requeueConfirmed, setRequeueConfirmed] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [inconclusive, setInconclusive] = useState(false);
+
+  const detailQuery = useQuery<PlatformRefundDeadLetterDetail>({
+    queryKey: QUERY_KEYS.platformRefundDeadLetter(commandId),
+    queryFn: () => getPlatformRefundDeadLetter(commandId),
+  });
+
+  const item = detailQuery.data?.item;
+  const auditHistory = detailQuery.data?.audit_history ?? [];
+
+  const reconcileMut = useMutation({
+    mutationFn: () =>
+      reconcilePlatformRefundDeadLetter(commandId, {
+        reason: reconcileReason,
+        expected_fence_token: item?.fence_token,
+      }),
+    onSuccess: (res) => {
+      setActionError(null);
+      setInconclusive(res.inconclusive);
+      if (res.inconclusive) {
+        setActionSuccess(null);
+      } else {
+        setActionSuccess(t("platform.refund.reconcileSuccess"));
+      }
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.platformRefundDeadLetter(commandId) });
+      queryClient.invalidateQueries({ queryKey: ["platform", "refunds", "dead-letters"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  const requeueMut = useMutation({
+    mutationFn: () =>
+      requeuePlatformRefundDeadLetter(commandId, {
+        reason: requeueReason,
+        confirm: requeueConfirmed,
+        expected_fence_token: item?.fence_token,
+      }),
+    onSuccess: (res) => {
+      setActionError(null);
+      setInconclusive(res.inconclusive);
+      if (res.inconclusive) {
+        setActionSuccess(null);
+      } else {
+        setActionSuccess(t("platform.refund.requeueSuccess"));
+      }
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.platformRefundDeadLetter(commandId) });
+      queryClient.invalidateQueries({ queryKey: ["platform", "refunds", "dead-letters"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  if (detailQuery.isLoading)
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 className="animate-spin text-ink-muted" />
+      </div>
+    );
+  if (detailQuery.isError)
+    return <ErrorBanner message={formatApiError(detailQuery.error, t)} />;
+  if (!item) return null;
+
+  const actionsDisabled =
+    item.command_status !== "dead_letter" ||
+    reconcileMut.isPending ||
+    requeueMut.isPending;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-ink">
+          {t("platform.refund.commandStatus")}: <StatusBadge status={item.command_status} />
+        </h3>
+        <button
+          type="button"
+          onClick={onDone}
+          className="text-sm text-ink-muted hover:text-ink underline"
+        >
+          ← {t("platform.finance.back")}
+        </button>
+      </div>
+
+      {/* Core fields */}
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm bg-surface border border-hairline rounded-xl p-4">
+        <dt className="text-ink-muted">{t("platform.refund.commandId")}</dt>
+        <dd className="font-mono text-ink">{item.command_id}</dd>
+        <dt className="text-ink-muted">{t("platform.refund.refundId")}</dt>
+        <dd className="font-mono text-xs text-ink break-all">{item.refund_id}</dd>
+        <dt className="text-ink-muted">{t("platform.refund.paymentId")}</dt>
+        <dd className="font-mono text-xs text-ink break-all">{item.payment_id}</dd>
+        <dt className="text-ink-muted">{t("platform.refund.amount")}</dt>
+        <dd className="text-ink">{formatPaise(item.amount_paise)}</dd>
+        <dt className="text-ink-muted">{t("platform.refund.refundStatus")}</dt>
+        <dd>
+          <StatusBadge status={item.refund_status} />
+        </dd>
+        <dt className="text-ink-muted">{t("platform.refund.fenceToken")}</dt>
+        <dd className="font-mono text-ink">{item.fence_token}</dd>
+        <dt className="text-ink-muted">{t("platform.refund.attempts")}</dt>
+        <dd className="text-ink">
+          {item.attempt_count} / {item.max_attempts}
+        </dd>
+        <dt className="text-ink-muted">{t("platform.refund.requeueCount")}</dt>
+        <dd className="text-ink">{item.requeue_count}</dd>
+        {item.last_error && (
+          <>
+            <dt className="text-ink-muted col-span-2">{t("platform.refund.lastError")}</dt>
+            <dd className="col-span-2 rounded bg-danger/10 p-2 font-mono text-xs text-danger break-all">
+              {item.last_error}
+            </dd>
+          </>
+        )}
+        {item.last_provider_status && (
+          <>
+            <dt className="text-ink-muted">{t("platform.refund.lastProviderStatus")}</dt>
+            <dd>
+              <StatusBadge status={item.last_provider_status} />
+            </dd>
+          </>
+        )}
+        <dt className="text-ink-muted">{t("platform.refund.idempotencyKey")}</dt>
+        <dd className="font-mono text-xs text-ink break-all">{item.x_idempotency_key}</dd>
+      </dl>
+
+      {/* Banners */}
+      {inconclusive && <InconclusiveBanner />}
+      {actionSuccess && <SuccessBanner message={actionSuccess} />}
+      {actionError && <ErrorBanner message={actionError} />}
+
+      {/* Reconcile action */}
+      {item.command_status === "dead_letter" && (
+        <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
+          <h4 className="font-semibold text-sm text-ink">{t("platform.refund.reconcileAction")}</h4>
+          <p className="text-xs text-ink-muted">{t("platform.refund.reconcileDesc")}</p>
+          <textarea
+            className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
+            rows={3}
+            placeholder={t("platform.refund.reasonPlaceholder")}
+            value={reconcileReason}
+            onChange={(e) => setReconcileReason(e.target.value)}
+            disabled={actionsDisabled}
+            aria-label={t("platform.refund.reason")}
+          />
+          <button
+            type="button"
+            className="rounded-lg bg-ink px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+            disabled={actionsDisabled || reconcileReason.trim().length < 3}
+            onClick={() => {
+              setActionError(null);
+              setActionSuccess(null);
+              setInconclusive(false);
+              reconcileMut.mutate();
+            }}
+          >
+            {reconcileMut.isPending && <Loader2 size={14} className="animate-spin" />}
+            {t("platform.refund.reconcileAction")}
+          </button>
+        </div>
+      )}
+
+      {/* Requeue action */}
+      {item.command_status === "dead_letter" && (
+        <div className="rounded-xl border border-warning/30 p-4 space-y-3 bg-warning/10">
+          <h4 className="font-semibold text-sm text-warning">{t("platform.refund.requeueAction")}</h4>
+          <p className="text-xs text-ink-muted">{t("platform.refund.requeueDesc")}</p>
+          <textarea
+            className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm resize-none"
+            rows={3}
+            placeholder={t("platform.refund.reasonPlaceholder")}
+            value={requeueReason}
+            onChange={(e) => setRequeueReason(e.target.value)}
+            disabled={actionsDisabled}
+            aria-label={t("platform.refund.reason")}
+          />
+          <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
+            <input
+              type="checkbox"
+              checked={requeueConfirmed}
+              onChange={(e) => setRequeueConfirmed(e.target.checked)}
+              disabled={actionsDisabled}
+              aria-label={t("platform.refund.confirmRequeue")}
+            />
+            {t("platform.refund.confirmRequeue")}
+          </label>
+          <button
+            type="button"
+            className="rounded-lg bg-warning px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+            disabled={actionsDisabled || requeueReason.trim().length < 3 || !requeueConfirmed}
+            onClick={() => {
+              setActionError(null);
+              setActionSuccess(null);
+              setInconclusive(false);
+              requeueMut.mutate();
+            }}
+          >
+            {requeueMut.isPending && <Loader2 size={14} className="animate-spin" />}
+            {t("platform.refund.requeueAction")}
+          </button>
+        </div>
+      )}
+
+      {/* Audit history */}
+      <div>
+        <h4 className="font-semibold text-sm text-ink mb-2">{t("platform.refund.auditHistory")}</h4>
+        <AuditHistoryList entries={auditHistory} />
+      </div>
+    </div>
+  );
+}
+
+// ─── Dead-letter queue tab ───────────────────────────────────────────────────
+
+function RefundDeadLettersTab() {
+  const { t } = useLocale();
+  const [statusFilter, setStatusFilter] = useState("dead_letter");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  const listQuery = useQuery({
+    queryKey: QUERY_KEYS.platformRefundDeadLetters(statusFilter),
+    queryFn: () => listPlatformRefundDeadLetters({ status: statusFilter, limit: 50, offset: 0 }),
+  });
+
+  const items = listQuery.data?.items ?? [];
+
+  if (selectedId !== null) {
+    return (
+      <DeadLetterDetailPanel
+        commandId={selectedId}
+        onDone={() => setSelectedId(null)}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Filter */}
+      <div className="flex gap-2 flex-wrap">
+        {["dead_letter", "in_flight", "succeeded", "all"].map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={`rounded-lg px-3 py-1 text-sm border ${
+              statusFilter === s
+                ? "bg-ink text-surface border-ink"
+                : "bg-surface text-ink-muted border-hairline hover:text-ink"
+            }`}
+            onClick={() => setStatusFilter(s)}
+          >
+            {s}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="ml-auto text-ink-muted hover:text-ink"
+          onClick={() => listQuery.refetch()}
+          aria-label={t("platform.finance.refresh")}
+        >
+          <RefreshCw size={16} className={listQuery.isFetching ? "animate-spin" : ""} />
+        </button>
+      </div>
+
+      {/* Loading / error */}
+      {listQuery.isLoading && (
+        <div className="flex justify-center py-8">
+          <Loader2 className="animate-spin text-ink-muted" />
+        </div>
+      )}
+      {listQuery.isError && <ErrorBanner message={formatApiError(listQuery.error, t)} />}
+
+      {/* Table */}
+      {!listQuery.isLoading && items.length === 0 && (
+        <p className="text-sm text-ink-muted py-8 text-center">{t("platform.refund.empty")}</p>
+      )}
+      {items.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+          <table className="w-full text-sm">
+            <thead className="bg-bg text-left">
+              <tr>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.commandId")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.refundId")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.amount")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.commandStatus")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.attempts")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.refund.deadLetteredAt")}</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {items.map((item: PlatformRefundDeadLetterItem) => (
+                <tr key={item.command_id} className="hover:bg-bg">
+                  <td className="px-3 py-2 font-mono text-ink">{item.command_id}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-ink max-w-[180px] truncate">
+                    {item.refund_id}
+                  </td>
+                  <td className="px-3 py-2 text-ink">{formatPaise(item.amount_paise)}</td>
+                  <td className="px-3 py-2">
+                    <StatusBadge status={item.command_status} />
+                  </td>
+                  <td className="px-3 py-2 text-center text-ink">
+                    {item.attempt_count}/{item.max_attempts}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-ink-muted">
+                    {item.dead_lettered_at
+                      ? new Date(item.dead_lettered_at).toLocaleDateString()
+                      : "—"}
+                  </td>
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      className="text-accent hover:underline text-xs font-medium"
+                      onClick={() => setSelectedId(item.command_id)}
+                    >
+                      {t("platform.refund.inspectAction")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Payout exceptions tab ───────────────────────────────────────────────────
+
+function PayoutExceptionsTab() {
+  const { t } = useLocale();
+  const exceptionsQuery = useQuery({
+    queryKey: QUERY_KEYS.platformPayoutExceptions(50, 0),
+    queryFn: () => listPlatformPayoutExceptions(50, 0),
+  });
+
+  if (exceptionsQuery.isLoading)
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 className="animate-spin text-ink-muted" />
+      </div>
+    );
+  if (exceptionsQuery.isError)
+    return <ErrorBanner message={formatApiError(exceptionsQuery.error, t)} />;
+
+  const items = exceptionsQuery.data ?? [];
+
+  if (items.length === 0)
+    return (
+      <p className="text-sm text-ink-muted py-8 text-center">{t("platform.payout.exceptionsEmpty")}</p>
+    );
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+      <table className="w-full text-sm">
+        <thead className="bg-bg text-left">
+          <tr>
+            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.itemId")}</th>
+            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.payee")}</th>
+            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.amount")}</th>
+            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.status")}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-hairline">
+          {items.map((item: { id: string; payee_name?: string; amount_paise?: number; status?: string }) => (
+            <tr key={item.id} className="hover:bg-bg">
+              <td className="px-3 py-2 font-mono text-xs text-ink">{item.id}</td>
+              <td className="px-3 py-2 text-ink">{item.payee_name ?? "—"}</td>
+              <td className="px-3 py-2 text-ink">{item.amount_paise != null ? formatPaise(item.amount_paise) : "—"}</td>
+              <td className="px-3 py-2">
+                {item.status ? <StatusBadge status={item.status} /> : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ─── Reconciliation cases tab ────────────────────────────────────────────────
+
+function ReconciliationCasesTab() {
+  const { t } = useLocale();
+  const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
+  const [selectedCase, setSelectedCase] = useState<PlatformPayoutReconciliationCase | null>(null);
+  const [approveNotes, setApproveNotes] = useState("");
+  const [rejectReason, setRejectReason] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const casesQuery = useQuery({
+    queryKey: QUERY_KEYS.platformPayoutReconciliationCases(statusFilter),
+    queryFn: () => listPlatformPayoutReconciliationCases(statusFilter, 50, 0),
+  });
+
+  const cases = casesQuery.data?.cases ?? [];
+
+  const approveMut = useMutation({
+    mutationFn: (caseId: string) =>
+      approvePlatformPayoutReconciliationCase(caseId, approveNotes || undefined),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess(t("platform.recon.approveSuccess"));
+      setSelectedCase(null);
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "reconcile-cases"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  const rejectMut = useMutation({
+    mutationFn: (caseId: string) =>
+      rejectPlatformPayoutReconciliationCase(caseId, rejectReason),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess(t("platform.recon.rejectSuccess"));
+      setSelectedCase(null);
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "reconcile-cases"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  if (casesQuery.isLoading)
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 className="animate-spin text-ink-muted" />
+      </div>
+    );
+  if (casesQuery.isError)
+    return <ErrorBanner message={formatApiError(casesQuery.error, t)} />;
+
+  return (
+    <div className="space-y-4">
+      {/* Filter */}
+      <div className="flex gap-2 flex-wrap">
+        {(["pending", "approved", "rejected", "all"] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            className={`rounded-lg px-3 py-1 text-sm border ${
+              statusFilter === s
+                ? "bg-ink text-surface border-ink"
+                : "bg-surface text-ink-muted border-hairline hover:text-ink"
+            }`}
+            onClick={() => setStatusFilter(s)}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      {/* Banners */}
+      {actionSuccess && <SuccessBanner message={actionSuccess} />}
+      {actionError && <ErrorBanner message={actionError} />}
+
+      {cases.length === 0 && (
+        <p className="text-sm text-ink-muted py-8 text-center">{t("platform.recon.empty")}</p>
+      )}
+
+      {/* Detail dialog */}
+      {selectedCase && (
+        <div className="rounded-xl border border-hairline p-4 space-y-4 bg-surface">
+          <div className="flex justify-between">
+            <h4 className="font-semibold text-sm text-ink">{t("platform.recon.caseDetail")}</h4>
+            <button
+              type="button"
+              className="text-sm text-ink-muted hover:text-ink underline"
+              onClick={() => {
+                setSelectedCase(null);
+                setActionError(null);
+                setActionSuccess(null);
+              }}
+            >
+              {t("platform.finance.close")}
+            </button>
+          </div>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+            <dt className="text-ink-muted">ID</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.id}</dd>
+            <dt className="text-ink-muted">{t("platform.recon.proposedStatus")}</dt>
+            <dd>
+              <StatusBadge status={selectedCase.proposed_status} />
+            </dd>
+            <dt className="text-ink-muted">{t("platform.recon.maker")}</dt>
+            <dd className="font-mono text-xs text-ink">{selectedCase.maker_id}</dd>
+            <dt className="text-ink-muted">{t("platform.recon.notes")}</dt>
+            <dd className="text-ink">{selectedCase.notes || "—"}</dd>
+          </dl>
+          {selectedCase.status === "pending" && (
+            <>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-ink">{t("platform.recon.approveNotes")}</label>
+                <textarea
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
+                  rows={2}
+                  value={approveNotes}
+                  onChange={(e) => setApproveNotes(e.target.value)}
+                  placeholder={t("platform.recon.optionalNotes")}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  disabled={approveMut.isPending || rejectMut.isPending}
+                  onClick={() => {
+                    setActionError(null);
+                    setActionSuccess(null);
+                    approveMut.mutate(selectedCase.id);
+                  }}
+                >
+                  {approveMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                  {t("platform.recon.approveBtn")}
+                </button>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-ink">{t("platform.recon.rejectReason")}</label>
+                <textarea
+                  className="w-full rounded-lg border border-danger/30 bg-bg text-ink p-2 text-sm resize-none"
+                  rows={2}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder={t("platform.recon.rejectReasonPlaceholder")}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  disabled={
+                    approveMut.isPending ||
+                    rejectMut.isPending ||
+                    rejectReason.trim().length < 3
+                  }
+                  onClick={() => {
+                    setActionError(null);
+                    setActionSuccess(null);
+                    rejectMut.mutate(selectedCase.id);
+                  }}
+                >
+                  {rejectMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                  {t("platform.recon.rejectBtn")}
+                </button>
+              </div>
+            </>
+          )}
+          {actionError && <ErrorBanner message={actionError} />}
+        </div>
+      )}
+
+      {/* Table */}
+      {cases.length > 0 && !selectedCase && (
+        <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+          <table className="w-full text-sm">
+            <thead className="bg-bg text-left">
+              <tr>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.recon.caseId")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.recon.proposedStatus")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.recon.status")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.recon.maker")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.recon.created")}</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {cases.map((c: PlatformPayoutReconciliationCase) => (
+                <tr key={c.id} className="hover:bg-bg">
+                  <td className="px-3 py-2 font-mono text-xs text-ink max-w-[120px] truncate">{c.id}</td>
+                  <td className="px-3 py-2">
+                    <StatusBadge status={c.proposed_status} />
+                  </td>
+                  <td className="px-3 py-2">
+                    <StatusBadge status={c.status} />
+                  </td>
+                  <td className="px-3 py-2 font-mono text-xs text-ink">{c.maker_id.slice(0, 8)}…</td>
+                  <td className="px-3 py-2 text-xs text-ink-muted">
+                    {new Date(c.created_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      className="text-accent hover:underline text-xs font-medium"
+                      onClick={() => {
+                        setSelectedCase(c);
+                        setApproveNotes("");
+                        setRejectReason("");
+                        setActionError(null);
+                        setActionSuccess(null);
+                      }}
+                    >
+                      {t("platform.refund.inspectAction")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main view ───────────────────────────────────────────────────────────────
+
+type Tab = "refunds" | "exceptions" | "recon";
+
+export function PlatformFinanceView() {
+  const { t } = useLocale();
+  const [activeTab, setActiveTab] = useState<Tab>("refunds");
+
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "refunds", label: t("platform.finance.refundDeadLetters") },
+    { key: "exceptions", label: t("platform.finance.payoutExceptions") },
+    { key: "recon", label: t("platform.finance.reconciliationCases") },
+  ];
+
+  return (
+    <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
+      <SectionHeading>{t("platform.finance.title")}</SectionHeading>
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-hairline">
+        {tabs.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 transition-colors ${
+              activeTab === key
+                ? "border-accent text-ink"
+                : "border-transparent text-ink-muted hover:text-ink"
+            }`}
+            onClick={() => setActiveTab(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab content */}
+      <div>
+        {activeTab === "refunds" && <RefundDeadLettersTab />}
+        {activeTab === "exceptions" && <PayoutExceptionsTab />}
+        {activeTab === "recon" && <ReconciliationCasesTab />}
+      </div>
+    </div>
+  );
+}

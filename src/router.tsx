@@ -166,6 +166,9 @@ const HazardsView = lazyView(() => import("@/routes/manager/hazards"), "HazardsV
 const ManagerProfileView = lazyView(() => import("@/routes/manager/profile"), "ManagerProfileView");
 const ViolationsView = lazyView(() => import("@/routes/manager/violations"), "ViolationsView");
 
+// Lazy-loaded Platform Ops Views
+const PlatformFinanceView = lazyView(() => import("@/routes/platform/finance"), "PlatformFinanceView");
+
 export const AuthRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, isLoading, role, isPendingJoin, justActivated } = useAuth();
   const navigate = useNavigate();
@@ -241,6 +244,22 @@ export function RequireManager() {
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <LazyManagerShell />
+    </React.Suspense>
+  );
+}
+
+export function RequirePlatformOps() {
+  const { isAuthenticated, isLoading, role } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) navigate({ to: "/landing", replace: true });
+    else if (role !== "platform_ops") navigate({ to: "/denied", replace: true });
+  }, [isAuthenticated, isLoading, role, navigate]);
+  if (isLoading || role !== "platform_ops") return <AppLoadingScreen />;
+  return (
+    <React.Suspense fallback={<AppLoadingScreen />}>
+      <Outlet />
     </React.Suspense>
   );
 }
@@ -706,6 +725,26 @@ const managerViolations = createRoute({
   component: ViolationsView,
 });
 
+const platformRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/platform",
+  component: RequirePlatformOps,
+});
+
+const platformIndex = createRoute({
+  getParentRoute: () => platformRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/platform/finance" });
+  },
+});
+
+const platformFinance = createRoute({
+  getParentRoute: () => platformRoute,
+  path: "/finance",
+  component: PlatformFinanceView,
+});
+
 const rootDashboard = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard",
@@ -825,6 +864,10 @@ const routeTree = rootRoute.addChildren([
     managerHazardDetail,
     managerProfile,
     managerViolations,
+  ]),
+  platformRoute.addChildren([
+    platformIndex,
+    platformFinance,
   ]),
 ]);
 

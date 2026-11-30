@@ -56,7 +56,7 @@ export function parseJwt(token: string): AuthTokenPayload | null {
 }
 
 function isValidRole(role: unknown): role is UserRole {
-  return role === "owner" || role === "tenant" || role === "manager";
+  return role === "owner" || role === "tenant" || role === "manager" || role === "platform_ops";
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
