@@ -13,8 +13,10 @@ import {
   reconcilePlatformRefundDeadLetter,
   requeuePlatformRefundDeadLetter,
   listPlatformPayoutReconciliationCases,
+  listPlatformPayoutReconciliationCaseEvents,
   approvePlatformPayoutReconciliationCase,
   rejectPlatformPayoutReconciliationCase,
+  createPayoutReconciliationCase,
 } from "@/api/platformFinance";
 import { listPlatformPayoutExceptions } from "@/api/payouts";
 import { QUERY_KEYS } from "@/lib/queryKeys";
@@ -331,13 +333,18 @@ function RefundDeadLettersTab() {
   const { t } = useLocale();
   const [statusFilter, setStatusFilter] = useState("dead_letter");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [offset, setOffset] = useState(0);
+  const PAGE_SIZE = 50;
 
   const listQuery = useQuery({
-    queryKey: QUERY_KEYS.platformRefundDeadLetters(statusFilter),
-    queryFn: () => listPlatformRefundDeadLetters({ status: statusFilter, limit: 50, offset: 0 }),
+    queryKey: QUERY_KEYS.platformRefundDeadLetters(statusFilter, offset),
+    queryFn: () => listPlatformRefundDeadLetters({ status: statusFilter, limit: PAGE_SIZE, offset }),
   });
 
   const items = listQuery.data?.items ?? [];
+  const total = listQuery.data?.total ?? 0;
+  const hasMore = offset + items.length < total;
+  const hasPrev = offset > 0;
 
   if (selectedId !== null) {
     return (
@@ -352,7 +359,7 @@ function RefundDeadLettersTab() {
     <div className="space-y-4">
       {/* Filter */}
       <div className="flex gap-2 flex-wrap">
-        {["dead_letter", "in_flight", "succeeded", "all"].map((s) => (
+        {["dead_letter", "pending", "processing", "completed", "failed", "all"].map((s) => (
           <button
             key={s}
             type="button"
@@ -361,7 +368,7 @@ function RefundDeadLettersTab() {
                 ? "bg-ink text-surface border-ink"
                 : "bg-surface text-ink-muted border-hairline hover:text-ink"
             }`}
-            onClick={() => setStatusFilter(s)}
+            onClick={() => { setStatusFilter(s); setOffset(0); }}
           >
             {s}
           </button>
@@ -436,6 +443,36 @@ function RefundDeadLettersTab() {
           </table>
         </div>
       )}
+
+      {/* Pagination */}
+      {total > PAGE_SIZE && (
+        <div className="flex items-center justify-between text-sm text-ink-muted">
+          <span>
+            {t("platform.finance.showingOf")
+              .replace("{from}", String(offset + 1))
+              .replace("{to}", String(offset + items.length))
+              .replace("{total}", String(total))}
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="rounded-lg border border-hairline px-3 py-1 text-xs disabled:opacity-40"
+              disabled={!hasPrev}
+              onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
+            >
+              {t("platform.finance.prev")}
+            </button>
+            <button
+              type="button"
+              className="rounded-lg border border-hairline px-3 py-1 text-xs disabled:opacity-40"
+              disabled={!hasMore}
+              onClick={() => setOffset((o) => o + PAGE_SIZE)}
+            >
+              {t("platform.finance.next")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -444,9 +481,48 @@ function RefundDeadLettersTab() {
 
 function PayoutExceptionsTab() {
   const { t } = useLocale();
+  const queryClient = useQueryClient();
+  const [proposingForId, setProposingForId] = useState<string | null>(null);
+  const [proposalStatus, setProposalStatus] = useState("settled");
+  const [proposalUtr, setProposalUtr] = useState("");
+  const [proposalFailureReason, setProposalFailureReason] = useState("");
+  const [proposalNotes, setProposalNotes] = useState("");
+  const [proposalEvidenceRef, setProposalEvidenceRef] = useState("");
+  const [proposalEvidenceHash, setProposalEvidenceHash] = useState("");
+  const [proposalError, setProposalError] = useState<string | null>(null);
+  const [proposalSuccess, setProposalSuccess] = useState<string | null>(null);
+
   const exceptionsQuery = useQuery({
     queryKey: QUERY_KEYS.platformPayoutExceptions(50, 0),
     queryFn: () => listPlatformPayoutExceptions(50, 0),
+  });
+
+  const createCaseMut = useMutation({
+    mutationFn: (itemId: string) =>
+      createPayoutReconciliationCase(itemId, {
+        proposed_status: proposalStatus,
+        utr: proposalStatus === "settled" ? proposalUtr || undefined : undefined,
+        failure_reason:
+          proposalStatus === "failed" || proposalStatus === "rejected"
+            ? proposalFailureReason || undefined
+            : undefined,
+        notes: proposalNotes,
+        evidence_ref: proposalEvidenceRef,
+        evidence_hash: proposalEvidenceHash,
+      }),
+    onSuccess: () => {
+      setProposalError(null);
+      setProposalSuccess(t("platform.payout.proposalSuccess"));
+      setProposingForId(null);
+      setProposalNotes("");
+      setProposalEvidenceRef("");
+      setProposalEvidenceHash("");
+      setProposalUtr("");
+      setProposalFailureReason("");
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "exceptions"] });
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "reconcile-cases"] });
+    },
+    onError: (err) => setProposalError(formatApiError(err, t)),
   });
 
   if (exceptionsQuery.isLoading)
@@ -466,29 +542,163 @@ function PayoutExceptionsTab() {
     );
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
-      <table className="w-full text-sm">
-        <thead className="bg-bg text-left">
-          <tr>
-            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.itemId")}</th>
-            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.payee")}</th>
-            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.amount")}</th>
-            <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.status")}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-hairline">
-          {items.map((item: { id: string; payee_name?: string; amount_paise?: number; status?: string }) => (
-            <tr key={item.id} className="hover:bg-bg">
-              <td className="px-3 py-2 font-mono text-xs text-ink">{item.id}</td>
-              <td className="px-3 py-2 text-ink">{item.payee_name ?? "—"}</td>
-              <td className="px-3 py-2 text-ink">{item.amount_paise != null ? formatPaise(item.amount_paise) : "—"}</td>
-              <td className="px-3 py-2">
-                {item.status ? <StatusBadge status={item.status} /> : "—"}
-              </td>
+    <div className="space-y-4">
+      {proposalSuccess && <SuccessBanner message={proposalSuccess} />}
+      {proposalError && <ErrorBanner message={proposalError} />}
+
+      <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+        <table className="w-full text-sm">
+          <thead className="bg-bg text-left">
+            <tr>
+              <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.itemId")}</th>
+              <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.payee")}</th>
+              <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.amount")}</th>
+              <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.payout.status")}</th>
+              <th className="px-3 py-2" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-hairline">
+            {items.map((item: { id: string; payee_name?: string; amount_paise?: number; status?: string }) => (
+              <React.Fragment key={item.id}>
+                <tr className="hover:bg-bg">
+                  <td className="px-3 py-2 font-mono text-xs text-ink">{item.id}</td>
+                  <td className="px-3 py-2 text-ink">{item.payee_name ?? "—"}</td>
+                  <td className="px-3 py-2 text-ink">{item.amount_paise != null ? formatPaise(item.amount_paise) : "—"}</td>
+                  <td className="px-3 py-2">
+                    {item.status ? <StatusBadge status={item.status} /> : "—"}
+                  </td>
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      className="text-accent hover:underline text-xs font-medium"
+                      onClick={() => {
+                        setProposingForId(proposingForId === item.id ? null : item.id);
+                        setProposalError(null);
+                        setProposalSuccess(null);
+                      }}
+                    >
+                      {proposingForId === item.id
+                        ? t("platform.finance.close")
+                        : t("platform.payout.createProposal")}
+                    </button>
+                  </td>
+                </tr>
+
+                {/* Inline maker proposal form */}
+                {proposingForId === item.id && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-4 bg-bg">
+                      <div className="space-y-3 max-w-lg">
+                        <h4 className="font-semibold text-sm text-ink">{t("platform.payout.createProposal")}</h4>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.proposedStatus")}</label>
+                          <select
+                            className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
+                            value={proposalStatus}
+                            onChange={(e) => setProposalStatus(e.target.value)}
+                          >
+                            {["settled", "failed", "reversed", "rejected"].map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {proposalStatus === "settled" && (
+                          <div className="space-y-1">
+                            <label className="text-xs font-medium text-ink-muted">{t("platform.payout.utr")}</label>
+                            <input
+                              type="text"
+                              className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
+                              value={proposalUtr}
+                              onChange={(e) => setProposalUtr(e.target.value)}
+                              placeholder="UTR12345..."
+                            />
+                          </div>
+                        )}
+
+                        {(proposalStatus === "failed" || proposalStatus === "rejected") && (
+                          <div className="space-y-1">
+                            <label className="text-xs font-medium text-ink-muted">{t("platform.payout.failureReason")}</label>
+                            <input
+                              type="text"
+                              className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
+                              value={proposalFailureReason}
+                              onChange={(e) => setProposalFailureReason(e.target.value)}
+                              placeholder={t("platform.payout.failureReason")}
+                            />
+                          </div>
+                        )}
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-ink-muted">{t("platform.recon.notes")} *</label>
+                          <textarea
+                            className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm resize-none"
+                            rows={2}
+                            value={proposalNotes}
+                            onChange={(e) => setProposalNotes(e.target.value)}
+                            placeholder={t("platform.refund.reasonPlaceholder")}
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceRef")} *</label>
+                          <input
+                            type="text"
+                            className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
+                            value={proposalEvidenceRef}
+                            onChange={(e) => setProposalEvidenceRef(e.target.value)}
+                            placeholder="s3://bucket/path/to/evidence.pdf"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceHash")} *</label>
+                          <input
+                            type="text"
+                            className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
+                            value={proposalEvidenceHash}
+                            onChange={(e) => setProposalEvidenceHash(e.target.value)}
+                            placeholder="sha256:abc123..."
+                          />
+                        </div>
+
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            className="rounded-lg bg-accent px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                            disabled={
+                              createCaseMut.isPending ||
+                              proposalNotes.trim().length < 3 ||
+                              proposalEvidenceRef.trim().length < 3 ||
+                              proposalEvidenceHash.trim().length < 3
+                            }
+                            onClick={() => {
+                              setProposalError(null);
+                              setProposalSuccess(null);
+                              createCaseMut.mutate(item.id);
+                            }}
+                          >
+                            {createCaseMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                            {t("platform.payout.submitProposal")}
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-lg border border-hairline px-4 py-1.5 text-sm text-ink-muted hover:text-ink"
+                            onClick={() => { setProposingForId(null); setProposalError(null); }}
+                          >
+                            {t("platform.finance.close")}
+                          </button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -510,7 +720,14 @@ function ReconciliationCasesTab() {
     queryFn: () => listPlatformPayoutReconciliationCases(statusFilter, 50, 0),
   });
 
+  const eventsQuery = useQuery({
+    queryKey: QUERY_KEYS.platformPayoutReconciliationCaseEvents(selectedCase?.id ?? ""),
+    queryFn: () => listPlatformPayoutReconciliationCaseEvents(selectedCase!.id),
+    enabled: !!selectedCase,
+  });
+
   const cases = casesQuery.data?.cases ?? [];
+  const caseEvents = eventsQuery.data?.events ?? [];
 
   const approveMut = useMutation({
     mutationFn: (caseId: string) =>
@@ -602,6 +819,30 @@ function ReconciliationCasesTab() {
             <dt className="text-ink-muted">{t("platform.recon.notes")}</dt>
             <dd className="text-ink">{selectedCase.notes || "—"}</dd>
           </dl>
+
+          {/* Lifecycle events timeline */}
+          <div className="space-y-2 border-t border-hairline pt-3">
+            <h5 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              {t("platform.payout.caseHistory")}
+            </h5>
+            {eventsQuery.isLoading ? (
+              <Loader2 size={14} className="animate-spin text-ink-muted" />
+            ) : caseEvents.length === 0 ? (
+              <p className="text-xs text-ink-muted">{t("platform.refund.noAuditHistory")}</p>
+            ) : (
+              <ol className="space-y-1.5">
+                {caseEvents.map((ev) => (
+                  <li key={ev.id} className="rounded-lg border border-hairline bg-bg p-2 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <StatusBadge status={ev.event_type} />
+                      <span className="text-ink-muted">{new Date(ev.created_at).toLocaleString()}</span>
+                    </div>
+                    <div className="mt-1 text-ink">{ev.reason}</div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
           {selectedCase.status === "pending" && (
             <>
               <div className="space-y-2">

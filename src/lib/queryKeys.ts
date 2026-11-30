@@ -113,12 +113,14 @@ export const QUERY_KEYS = {
     ["owner", "payroll", "preview", cycleMonth || "current"] as const,
 
   // Platform Finance (Phase 3)
-  platformRefundDeadLetters: (status?: string, propertyId?: string) =>
-    ["platform", "refunds", "dead-letters", status || "dead_letter", propertyId || ""] as const,
+  platformRefundDeadLetters: (status?: string, offset?: number, propertyId?: string) =>
+    ["platform", "refunds", "dead-letters", status || "dead_letter", offset ?? 0, propertyId || ""] as const,
   platformRefundDeadLetter: (commandId: number) =>
     ["platform", "refunds", "dead-letters", commandId] as const,
   platformPayoutReconciliationCases: (status?: string) =>
     ["platform", "payouts", "reconcile-cases", status || "all"] as const,
+  platformPayoutReconciliationCaseEvents: (caseId: string) =>
+    ["platform", "payouts", "reconcile-cases", caseId, "events"] as const,
   platformPayoutExceptions: (limit?: number, offset?: number) =>
     ["platform", "payouts", "exceptions", limit || 50, offset || 0] as const,
 };

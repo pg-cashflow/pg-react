@@ -4,6 +4,7 @@ import type {
   PlatformRefundDeadLetterDetail,
   PlatformRefundRecoveryResult,
   PlatformPayoutReconciliationCase,
+  PayoutReconciliationCaseEvent,
   PayoutExceptionItem,
 } from "@pg/types";
 
@@ -18,8 +19,7 @@ export interface ListPlatformRefundDeadLettersParams {
 
 export interface PlatformRefundDeadLetterPage {
   items: PlatformRefundDeadLetterItem[];
-  total_count: number;
-  has_more: boolean;
+  total: number;
   limit: number;
   offset: number;
 }
@@ -39,8 +39,7 @@ export const listPlatformRefundDeadLetters = async (
   const items = unwrapList(data as { items: PlatformRefundDeadLetterItem[] }, "items");
   return {
     items,
-    total_count: typeof data.total_count === "number" ? data.total_count : items.length,
-    has_more: data.has_more ?? false,
+    total: typeof data.total === "number" ? data.total : items.length,
     limit: data.limit ?? params?.limit ?? 50,
     offset: data.offset ?? params?.offset ?? 0,
   };
@@ -125,8 +124,16 @@ export const getPlatformPayoutReconciliationCase = async (
   );
 };
 
+export const listPlatformPayoutReconciliationCaseEvents = async (
+  caseId: string
+): Promise<{ events: PayoutReconciliationCaseEvent[] }> => {
+  const data = await apiFetch<{ events?: PayoutReconciliationCaseEvent[] }>(
+    `/platform/payouts/reconcile-cases/${caseId}/events`
+  );
+  return { events: unwrapList(data as { events: PayoutReconciliationCaseEvent[] }, "events") };
+};
+
 export interface CreatePayoutReconciliationCaseInput {
-  payout_item_id: string;
   proposed_status: string;
   utr?: string;
   cf_transfer_id?: string;
@@ -138,10 +145,11 @@ export interface CreatePayoutReconciliationCaseInput {
 }
 
 export const createPayoutReconciliationCase = async (
+  itemId: string,
   input: CreatePayoutReconciliationCaseInput
 ): Promise<{ case: PlatformPayoutReconciliationCase }> => {
   return apiFetch<{ case: PlatformPayoutReconciliationCase }>(
-    "/platform/payouts/reconcile-cases",
+    `/platform/payouts/items/${itemId}/reconcile-case`,
     {
       method: "POST",
       body: JSON.stringify(input),

@@ -1416,3 +1416,15 @@ export interface PlatformPayoutReconciliationCase {
   updated_at: string;
 }
 
+export interface PayoutReconciliationCaseEvent {
+  id: number;
+  case_id: string;
+  event_type: "proposal_created" | "approved" | "rejected" | string;
+  actor_id: string;
+  reason: string;
+  evidence_ref?: string;
+  evidence_hash?: string;
+  metadata?: string;
+  created_at: string;
+}
+

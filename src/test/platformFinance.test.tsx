@@ -32,8 +32,12 @@ async function renderWithQuery(ui: React.ReactElement) {
   });
 }
 
-function setTextareaValue(el: HTMLTextAreaElement, value: string) {
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(el, value);
+function setInputValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  const proto =
+    el instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, value);
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
@@ -82,11 +86,65 @@ describe("Phase 3 Platform Finance UI", () => {
     expect(homeForRole("manager", false)).toBe("/manager/kitchen");
   });
 
+  it("renders valid backend status filters and excludes invalid in_flight/succeeded filters", async () => {
+    vi.spyOn(platformFinanceApi, "listPlatformRefundDeadLetters").mockResolvedValue({
+      items: [sampleDeadLetter],
+      total: 1,
+      limit: 50,
+      offset: 0,
+    });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const filterButtons = Array.from(container.querySelectorAll("button")).map((b) =>
+      b.textContent?.trim()
+    );
+    expect(filterButtons).toContain("dead_letter");
+    expect(filterButtons).toContain("pending");
+    expect(filterButtons).toContain("processing");
+    expect(filterButtons).toContain("completed");
+    expect(filterButtons).toContain("failed");
+    expect(filterButtons).toContain("all");
+    expect(filterButtons).not.toContain("in_flight");
+    expect(filterButtons).not.toContain("succeeded");
+  });
+
+  it("shows pagination controls when total exceeds page size and loads next page", async () => {
+    const listSpy = vi
+      .spyOn(platformFinanceApi, "listPlatformRefundDeadLetters")
+      .mockResolvedValue({
+        items: [sampleDeadLetter],
+        total: 120,
+        limit: 50,
+        offset: 0,
+      });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    expect(container.textContent).toContain("Showing 1–1 of 120");
+    const nextBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Next"
+    )!;
+    expect(nextBtn).toBeTruthy();
+    expect(nextBtn.disabled).toBe(false);
+
+    await act(async () => {
+      nextBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(listSpy).toHaveBeenCalledWith({
+        status: "dead_letter",
+        limit: 50,
+        offset: 50,
+      });
+    });
+  });
+
   it("renders dead-letter queue, inspects command, and shows inconclusive warning on 404 reconcile", async () => {
     vi.spyOn(platformFinanceApi, "listPlatformRefundDeadLetters").mockResolvedValue({
       items: [sampleDeadLetter],
-      total_count: 1,
-      has_more: false,
+      total: 1,
       limit: 50,
       offset: 0,
     });
@@ -95,7 +153,7 @@ describe("Phase 3 Platform Finance UI", () => {
       .spyOn(platformFinanceApi, "reconcilePlatformRefundDeadLetter")
       .mockResolvedValue({
         inconclusive: true,
-        outcome: "inconclusive_needs_review",
+        outcome: "inconclusive_404",
         item: { ...sampleDeadLetter, refund_status: "needs_review" },
       });
 
@@ -115,7 +173,7 @@ describe("Phase 3 Platform Finance UI", () => {
 
     const textareas = container.querySelectorAll("textarea");
     await act(async () => {
-      setTextareaValue(textareas[0], "Checking Cashfree status");
+      setInputValue(textareas[0], "Checking Cashfree status");
     });
 
     const reconcileBtn = Array.from(container.querySelectorAll("button")).find(
@@ -135,22 +193,19 @@ describe("Phase 3 Platform Finance UI", () => {
     });
   });
 
-  it("requires confirmation checkbox and reason before enabling requeue", async () => {
+  it("requires confirmation checkbox and shows blocked error when 404 prevents requeue", async () => {
     vi.spyOn(platformFinanceApi, "listPlatformRefundDeadLetters").mockResolvedValue({
       items: [sampleDeadLetter],
-      total_count: 1,
-      has_more: false,
+      total: 1,
       limit: 50,
       offset: 0,
     });
     vi.spyOn(platformFinanceApi, "getPlatformRefundDeadLetter").mockResolvedValue(sampleDetail);
     const requeueSpy = vi
       .spyOn(platformFinanceApi, "requeuePlatformRefundDeadLetter")
-      .mockResolvedValue({
-        inconclusive: false,
-        outcome: "requeued",
-        item: { ...sampleDeadLetter, command_status: "pending", requeue_count: 1 },
-      });
+      .mockRejectedValue(
+        new Error("Cashfree returned HTTP 404 (inconclusive); refund routed to needs_review")
+      );
 
     await renderWithQuery(<PlatformFinanceView />);
 
@@ -171,9 +226,8 @@ describe("Phase 3 Platform Finance UI", () => {
     expect(requeueBtn.disabled).toBe(true);
 
     await act(async () => {
-      setTextareaValue(textareas[1], "Verified 404, safe single retry");
+      setInputValue(textareas[1], "Attempt requeue after 404");
     });
-    // Still disabled without confirm checkbox
     expect(requeueBtn.disabled).toBe(true);
 
     const checkbox = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
@@ -188,18 +242,107 @@ describe("Phase 3 Platform Finance UI", () => {
 
     await vi.waitFor(() => {
       expect(requeueSpy).toHaveBeenCalledWith(101, {
-        reason: "Verified 404, safe single retry",
+        reason: "Attempt requeue after 404",
         confirm: true,
         expected_fence_token: 3,
       });
+      expect(container.textContent).not.toContain("Dead-letter command requeued");
     });
   });
 
-  it("renders Reconciliation Cases tab and handles checker approve/reject", async () => {
+  it("renders maker proposal form in Payout Exceptions tab and submits to item-scoped route", async () => {
     vi.spyOn(platformFinanceApi, "listPlatformRefundDeadLetters").mockResolvedValue({
       items: [],
-      total_count: 0,
-      has_more: false,
+      total: 0,
+      limit: 50,
+      offset: 0,
+    });
+    vi.spyOn(payoutsApi, "listPlatformPayoutExceptions").mockResolvedValue([
+      {
+        id: "item-exc-1",
+        payee_name: "Owner A",
+        amount_paise: 50000,
+        status: "failed",
+      } as unknown as payoutsApi.PayoutExceptionItem,
+    ]);
+    const createCaseSpy = vi
+      .spyOn(platformFinanceApi, "createPayoutReconciliationCase")
+      .mockResolvedValue({
+        case: {
+          id: "case-new-1",
+          payout_item_id: "item-exc-1",
+          proposed_status: "settled",
+          notes: "Verified bank UTR",
+          evidence_ref: "s3://evidence/utr.pdf",
+          evidence_hash: "sha256:deadbeef",
+          maker_id: "maker-1",
+          status: "pending",
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const excTab = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Payout Exceptions"
+    )!;
+    await act(async () => {
+      excTab.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("item-exc-1");
+    });
+
+    const createProposalBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Create Proposal"
+    )!;
+    expect(createProposalBtn).toBeTruthy();
+
+    await act(async () => {
+      createProposalBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("Submit Proposal");
+    });
+
+    const inputs = container.querySelectorAll("input[type='text']");
+    const textarea = container.querySelector("textarea")!;
+    // inputs[0] = UTR, inputs[1] = evidence_ref, inputs[2] = evidence_hash
+    await act(async () => {
+      setInputValue(inputs[0], "UTR998877");
+      setInputValue(textarea, "Verified bank UTR");
+      setInputValue(inputs[1], "s3://evidence/utr.pdf");
+      setInputValue(inputs[2], "sha256:deadbeef");
+    });
+
+    const submitBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Submit Proposal"
+    )!;
+    expect(submitBtn.disabled).toBe(false);
+    await act(async () => {
+      submitBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(createCaseSpy).toHaveBeenCalledWith("item-exc-1", {
+        proposed_status: "settled",
+        utr: "UTR998877",
+        failure_reason: undefined,
+        notes: "Verified bank UTR",
+        evidence_ref: "s3://evidence/utr.pdf",
+        evidence_hash: "sha256:deadbeef",
+      });
+      expect(container.textContent).toContain("Reconciliation proposal created.");
+    });
+  });
+
+  it("renders Reconciliation Cases tab with lifecycle events and handles checker approve", async () => {
+    vi.spyOn(platformFinanceApi, "listPlatformRefundDeadLetters").mockResolvedValue({
+      items: [],
+      total: 0,
       limit: 50,
       offset: 0,
     });
@@ -223,6 +366,18 @@ describe("Phase 3 Platform Finance UI", () => {
       cases: [sampleCase],
       total_count: 1,
       has_more: false,
+    });
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutReconciliationCaseEvents").mockResolvedValue({
+      events: [
+        {
+          id: 1,
+          case_id: "case-1",
+          event_type: "proposal_created",
+          actor_id: "maker-user-1",
+          reason: "Bank statement verified",
+          created_at: new Date().toISOString(),
+        },
+      ],
     });
     const approveSpy = vi
       .spyOn(platformFinanceApi, "approvePlatformPayoutReconciliationCase")
@@ -252,6 +407,8 @@ describe("Phase 3 Platform Finance UI", () => {
 
     await vi.waitFor(() => {
       expect(container.textContent).toContain("Approve Case");
+      expect(container.textContent).toContain("Case Lifecycle History");
+      expect(container.textContent).toContain("proposal_created");
     });
 
     const approveBtn = Array.from(container.querySelectorAll("button")).find(
