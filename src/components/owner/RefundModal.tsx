@@ -386,7 +386,33 @@ export const RefundModal: React.FC<RefundModalProps> = ({
                 </div>
               )}
 
-              {!["succeeded", "failed", "cancelled"].includes(refundResult.status) && (
+              {refundResult.status === "needs_review" && (
+                <div className="p-4 bg-warning/10 border border-warning/20 rounded-xl text-center space-y-2">
+                  <ShieldAlert className="w-8 h-8 text-warning mx-auto" />
+                  <h3 className="font-semibold text-sm text-ink">{t("owner.refund.needsReview")}</h3>
+                  <p className="text-xs text-ink-muted">
+                    {t("owner.refund.needsReviewModalDesc", { amount: formatPaise(refundResult.amount_paise) })}
+                  </p>
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <a
+                      href="/owner/finance/refunds"
+                      onClick={onClose}
+                      className="px-4 py-2 bg-accent text-white rounded-xl text-xs font-semibold hover:bg-accent/90 transition"
+                    >
+                      {t("owner.refund.openReviewQueue")}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-4 py-2 bg-surface border border-hairline rounded-xl text-xs font-medium text-ink hover:bg-bg transition"
+                    >
+                      {t("common.close")}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!["succeeded", "failed", "cancelled", "needs_review"].includes(refundResult.status) && (
                 <div className="p-4 bg-warning/10 border border-warning/20 rounded-xl text-center space-y-2">
                   <Clock className="w-8 h-8 text-warning mx-auto animate-pulse" />
                   <h3 className="font-semibold text-sm text-ink">{t("owner.refund.initiated")}</h3>

@@ -18,6 +18,8 @@ const OWNER_NAV: NavIndexItem[] = [
   { id: "nav-payments", title: "Payments", path: "/owner/payments", keywords: "collections upi" },
   { id: "nav-recon", title: "Reconciliation", path: "/owner/reconciliation", keywords: "ledger period" },
   { id: "nav-finance", title: "Finance & Ledger", path: "/owner/finance", keywords: "accounting expenses budgets statements capital p&l balance sheet close tie-out" },
+  { id: "nav-unapplied", title: "Unapplied Receipts", path: "/owner/finance/unapplied-receipts", keywords: "cashfree suspense quarantine credit refund" },
+  { id: "nav-finance-refunds", title: "Refunds & Review", path: "/owner/finance/refunds", keywords: "needs_review cashfree refund recovery" },
   { id: "nav-events", title: "Audit log", path: "/owner/events", keywords: "events history" },
   { id: "nav-facility", title: "Facility & Operations", path: "/owner/facility", keywords: "gamification floors" },
   { id: "nav-reminders", title: "Reminders", path: "/owner/reminders", keywords: "sms nudge" },

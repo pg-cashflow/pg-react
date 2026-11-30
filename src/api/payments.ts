@@ -7,6 +7,8 @@ import type {
   OwnerRefundInput,
   Payment,
   ReconciliationSummary,
+  RefundProviderStatus,
+  UnmatchedGatewayReceipt,
 } from "@pg/types";
 
 export interface PaymentsPage {
@@ -213,4 +215,130 @@ export const getDailySettlementHistory = async (
   );
   return data.balances || [];
 };
+
+export interface UnappliedReceiptsListResponse {
+  unapplied_receipts: UnmatchedGatewayReceipt[];
+  count: number;
+}
+
+export const listUnappliedReceipts = async (status?: string): Promise<UnmatchedGatewayReceipt[]> => {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  const data = await apiFetch<Partial<UnappliedReceiptsListResponse>>(`/owner/payments/unapplied-receipts${qs}`);
+  return unwrapList(data as { unapplied_receipts: UnmatchedGatewayReceipt[] }, "unapplied_receipts");
+};
+
+export const getUnappliedReceipt = async (id: string): Promise<UnmatchedGatewayReceipt> => {
+  const data = await apiFetch<{ unapplied_receipt: UnmatchedGatewayReceipt }>(
+    `/owner/payments/unapplied-receipts/${encodeURIComponent(id)}`
+  );
+  return data.unapplied_receipt;
+};
+
+export interface UnappliedCreditInput {
+  idempotency_key: string;
+  notes?: string;
+  step_up_auth?: {
+    otp?: string;
+    step_up_token?: string;
+  };
+}
+
+export const applyUnappliedReceiptCredit = (
+  id: string,
+  input: UnappliedCreditInput
+): Promise<{ status: string; action: string; payment?: Payment; receipt?: UnmatchedGatewayReceipt }> =>
+  apiFetch(`/owner/payments/unapplied-receipts/${encodeURIComponent(id)}/credit`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotency_key,
+    },
+    body: JSON.stringify(input),
+  });
+
+export const requestUnappliedReceiptRefundOTP = (
+  id: string
+): Promise<{ channel: string; destination: string }> =>
+  apiFetch(`/owner/payments/unapplied-receipts/${encodeURIComponent(id)}/refund/request-otp`, {
+    method: "POST",
+    body: "{}",
+  });
+
+export interface UnappliedRefundInput {
+  idempotency_key: string;
+  reason: string;
+  notes?: string;
+  step_up_auth?: {
+    otp?: string;
+    step_up_token?: string;
+  };
+}
+
+export const refundUnappliedReceipt = (
+  id: string,
+  input: UnappliedRefundInput
+): Promise<GatewayRefund | { message: string }> =>
+  apiFetch(`/owner/payments/unapplied-receipts/${encodeURIComponent(id)}/refund`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotency_key,
+    },
+    body: JSON.stringify(input),
+  });
+
+export interface OwnerRefundsListResponse {
+  refunds: GatewayRefund[];
+  count: number;
+  limit: number;
+  offset: number;
+}
+
+export const listOwnerRefunds = async (params?: {
+  status?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<OwnerRefundsListResponse> => {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.limit !== undefined) sp.set("limit", String(params.limit));
+  if (params?.offset !== undefined) sp.set("offset", String(params.offset));
+  const qs = sp.toString();
+  const data = await apiFetch<Partial<OwnerRefundsListResponse>>(`/owner/refunds${qs ? `?${qs}` : ""}`);
+  const refunds = unwrapList(data as { refunds: GatewayRefund[] }, "refunds");
+  return {
+    refunds,
+    count: typeof data.count === "number" ? data.count : refunds.length,
+    limit: typeof data.limit === "number" ? data.limit : params?.limit ?? 50,
+    offset: typeof data.offset === "number" ? data.offset : params?.offset ?? 0,
+  };
+};
+
+export const checkRefundProviderStatus = (
+  paymentId: string,
+  refundId: string
+): Promise<RefundProviderStatus> =>
+  apiFetch<RefundProviderStatus>(
+    `/owner/payments/${encodeURIComponent(paymentId)}/refunds/${encodeURIComponent(refundId)}/provider-status`
+  );
+
+export interface ResolveReviewRefundInput {
+  action: "cancel" | "confirm_succeeded";
+  reason: string;
+  otp?: string;
+  step_up_token?: string;
+}
+
+export const resolveReviewRefund = (
+  paymentId: string,
+  refundId: string,
+  input: ResolveReviewRefundInput
+): Promise<{ message: string; refund: GatewayRefund }> =>
+  apiFetch<{ message: string; refund: GatewayRefund }>(
+    `/owner/payments/${encodeURIComponent(paymentId)}/refunds/${encodeURIComponent(refundId)}/resolve-review`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
 

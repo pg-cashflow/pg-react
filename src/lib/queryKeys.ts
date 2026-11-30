@@ -58,6 +58,15 @@ export const QUERY_KEYS = {
   ownerKYCQueue: ["owner", "kyc", "queue"] as const,
   ownerTenantKYC: (tenantId: string) => ["owner", "tenants", tenantId, "kyc"] as const,
 
+  // Phase 2: Owner Financial Recovery
+  unappliedReceipts: (status?: string) =>
+    status ? (["owner", "unapplied-receipts", status] as const) : (["owner", "unapplied-receipts"] as const),
+  unappliedReceipt: (id: string) => ["owner", "unapplied-receipts", "detail", id] as const,
+  ownerRefunds: (status?: string) =>
+    status ? (["owner", "refunds", status] as const) : (["owner", "refunds"] as const),
+  refundProviderStatus: (paymentId: string, refundId: string) =>
+    ["owner", "refunds", "provider-status", paymentId, refundId] as const,
+
   // Payouts & Money Out
   payoutPayees: ["owner", "payouts", "payees"] as const,
   unbatchedPayoutItems: ["owner", "payouts", "items", "unbatched"] as const,

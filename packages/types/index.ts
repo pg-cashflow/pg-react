@@ -216,7 +216,51 @@ export interface Payment {
   created_at: string;
 }
 
-export type GatewayRefundStatus = "initiated" | "pending" | "on_hold" | "succeeded" | "failed" | "cancelled";
+export type GatewayRefundStatus =
+  | "initiated"
+  | "pending"
+  | "on_hold"
+  | "needs_review"
+  | "succeeded"
+  | "failed"
+  | "cancelled";
+
+export type UnmatchedReceiptStatus = "held" | "resolving" | "resolved";
+
+export interface UnmatchedGatewayReceipt {
+  id: string;
+  property_id?: string;
+  payment_intent_id?: string;
+  due_id?: string;
+  tenant_id?: string;
+  payment_id?: string;
+  provider: string;
+  provider_order_id: string;
+  provider_payment_id: string;
+  cf_payment_id?: string;
+  amount_paise: Paise;
+  currency: string;
+  payment_method?: string;
+  failure_reason: string;
+  status: UnmatchedReceiptStatus;
+  resolved_at?: string;
+  resolved_by?: string;
+  resolution_action?: string;
+  resolution_refund_id?: string;
+  resolution_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RefundProviderStatus {
+  refund_id: string;
+  payment_id: string;
+  local_status: GatewayRefundStatus;
+  provider_status: string;
+  provider_refund_id?: string;
+  refund_reference: string;
+  order_id: string;
+}
 
 export interface GatewayRefund {
   id: string;

@@ -136,6 +136,11 @@ const FinanceCapitalView = lazyView(() => import("@/routes/owner/finance/capital
 const FinanceStatementsView = lazyView(() => import("@/routes/owner/finance/statements"), "FinanceStatementsView");
 const FinanceReportsView = lazyView(() => import("@/routes/owner/finance/reports"), "FinanceReportsView");
 const FinanceCloseView = lazyView(() => import("@/routes/owner/finance/close"), "FinanceCloseView");
+const FinanceUnappliedReceiptsView = lazyView(
+  () => import("@/routes/owner/finance/unapplied-receipts"),
+  "FinanceUnappliedReceiptsView"
+);
+const FinanceRefundsView = lazyView(() => import("@/routes/owner/finance/refunds"), "FinanceRefundsView");
 
 // Lazy-loaded Tenant Views
 const TenantDashboardView = lazyView<React.ComponentType<{ onNavigate: (tab: string) => void }>>(
@@ -449,6 +454,16 @@ const ownerFinanceCapital = createRoute({ getParentRoute: () => ownerRoute, path
 const ownerFinanceStatements = createRoute({ getParentRoute: () => ownerRoute, path: "/finance/statements", component: FinanceStatementsView });
 const ownerFinanceReports = createRoute({ getParentRoute: () => ownerRoute, path: "/finance/reports", component: FinanceReportsView });
 const ownerFinanceClose = createRoute({ getParentRoute: () => ownerRoute, path: "/finance/close", component: FinanceCloseView });
+const ownerFinanceUnappliedReceipts = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: "/finance/unapplied-receipts",
+  component: FinanceUnappliedReceiptsView,
+});
+const ownerFinanceRefunds = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: "/finance/refunds",
+  component: FinanceRefundsView,
+});
 const ownerTieOut = createRoute({
   getParentRoute: () => ownerRoute,
   path: "/finance/tie-out",
@@ -765,6 +780,8 @@ const routeTree = rootRoute.addChildren([
     ownerFinanceStatements,
     ownerFinanceReports,
     ownerFinanceClose,
+    ownerFinanceUnappliedReceipts,
+    ownerFinanceRefunds,
     ownerTieOut,
     ownerTieOutShort,
     ownerEvents,

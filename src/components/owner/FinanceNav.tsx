@@ -8,6 +8,8 @@ import {
   Lock,
   PieChart,
   Receipt,
+  RotateCcw,
+  ShieldAlert,
 } from "lucide-react";
 
 interface TabItem {
@@ -25,6 +27,8 @@ const TABS: TabItem[] = [
   { to: "/owner/finance/statements", label: "Statements", icon: FileSpreadsheet },
   { to: "/owner/finance/reports", label: "Integrity Reports", icon: BookOpen },
   { to: "/owner/finance/close", label: "Month Close", icon: Lock },
+  { to: "/owner/finance/unapplied-receipts", label: "Unapplied Receipts", icon: ShieldAlert },
+  { to: "/owner/finance/refunds", label: "Refunds", icon: RotateCcw },
 ];
 
 export const FinanceNav: React.FC = () => {
