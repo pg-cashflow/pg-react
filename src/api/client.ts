@@ -104,6 +104,66 @@ export async function executeRefresh(failedToken: string | null): Promise<string
   }
 }
 
+const REFRESH_LEASE_KEY = "pg_token_refresh_lock";
+const REFRESH_LEASE_TTL_MS = 10_000;
+
+async function withLocalStorageRefreshLease<T>(fn: () => Promise<T>): Promise<T> {
+  if (typeof localStorage === "undefined") {
+    return fn();
+  }
+  const owner = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const deadline = Date.now() + 5_000;
+  let acquired = false;
+
+  try {
+    while (Date.now() < deadline) {
+      const now = Date.now();
+      let currentOwner: string | null = null;
+      let currentExpires = 0;
+      try {
+        const raw = localStorage.getItem(REFRESH_LEASE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { owner?: string; expiresAt?: number };
+          currentOwner = typeof parsed.owner === "string" ? parsed.owner : null;
+          currentExpires = typeof parsed.expiresAt === "number" ? parsed.expiresAt : 0;
+        }
+      } catch {
+        // Ignore malformed lease payload and overwrite
+      }
+
+      if (!currentOwner || currentExpires <= now) {
+        try {
+          localStorage.setItem(
+            REFRESH_LEASE_KEY,
+            JSON.stringify({ owner, expiresAt: now + REFRESH_LEASE_TTL_MS }),
+          );
+          const verify = localStorage.getItem(REFRESH_LEASE_KEY);
+          if (verify && JSON.parse(verify).owner === owner) {
+            acquired = true;
+            break;
+          }
+        } catch {
+          // Storage blocked/full: proceed without cross-tab lease
+          return fn();
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return await fn();
+  } finally {
+    if (acquired) {
+      try {
+        const raw = localStorage.getItem(REFRESH_LEASE_KEY);
+        if (raw && JSON.parse(raw).owner === owner) {
+          localStorage.removeItem(REFRESH_LEASE_KEY);
+        }
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+  }
+}
+
 export async function requestTokenRefresh(failedToken: string | null): Promise<string | null> {
   const currentToken = getAccessToken();
   if (currentToken && currentToken !== failedToken) {
@@ -123,7 +183,7 @@ export async function requestTokenRefresh(failedToken: string | null): Promise<s
     return activeRefreshPromise;
   }
 
-  activeRefreshPromise = executeRefresh(failedToken).finally(() => {
+  activeRefreshPromise = withLocalStorageRefreshLease(() => executeRefresh(failedToken)).finally(() => {
     activeRefreshPromise = null;
   });
   return activeRefreshPromise;

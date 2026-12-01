@@ -462,6 +462,37 @@ describe("api/client non-JSON error bodies", () => {
       message: "nope",
     });
   });
+
+  it("coordinates refresh via localStorage lease fallback when navigator.locks is unavailable", async () => {
+    const origLocks = navigator.locks;
+    Object.defineProperty(navigator, "locks", {
+      value: undefined,
+      configurable: true,
+    });
+    let sawLeaseDuringFetch = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => {
+        sawLeaseDuringFetch = localStorage.getItem("pg_token_refresh_lock") !== null;
+        return new Response(JSON.stringify({ token: "leased-token", user: { id: "u1", role: "tenant" } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      })
+    );
+
+    try {
+      const tok = await requestTokenRefresh("tok");
+      expect(tok).toBe("leased-token");
+      expect(sawLeaseDuringFetch).toBe(true);
+      expect(localStorage.getItem("pg_token_refresh_lock")).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, "locks", {
+        value: origLocks,
+        configurable: true,
+      });
+    }
+  });
 });
 
 
