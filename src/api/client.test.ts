@@ -3,10 +3,11 @@ import {
   scheduleProactiveRefresh,
   stopProactiveRefresh,
   executeRefresh,
+  getLastRefreshError,
   requestTokenRefresh,
   apiFetch,
 } from "./client";
-import { getAccessToken, setAccessToken } from "../auth/tokenStore";
+import { getAccessToken, handleSyncMessage, setAccessToken } from "../auth/tokenStore";
 import { getStoredUser, setStoredUser } from "../auth/storage";
 
 describe("api/client proactive refresh", () => {
@@ -492,6 +493,153 @@ describe("api/client non-JSON error bodies", () => {
         configurable: true,
       });
     }
+  });
+});
+
+describe("api/client cross-tab refresh coordination", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    stopProactiveRefresh();
+    setAccessToken(null, false);
+    setStoredUser(null);
+    localStorage.clear();
+    sessionStorage.clear();
+    delete (navigator as unknown as { locks?: unknown }).locks;
+  });
+
+  afterEach(() => {
+    stopProactiveRefresh();
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    localStorage.clear();
+    sessionStorage.clear();
+    delete (navigator as unknown as { locks?: unknown }).locks;
+  });
+
+  it("consumes leader BroadcastChannel REFRESH_COMPLETED without calling /auth/refresh or storing token in storage", async () => {
+    setAccessToken("stale-token", false);
+    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    localStorage.setItem(
+      "pg_token_refresh_lock",
+      JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
+    );
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = requestTokenRefresh("stale-token");
+    await vi.advanceTimersByTimeAsync(20);
+
+    // Leader tab finishes refresh and broadcasts result
+    handleSyncMessage({
+      data: {
+        type: "REFRESH_COMPLETED",
+        token: "leader-new-token",
+        user: { id: "u1", role: "owner", phone: "+918008281429" },
+        failedToken: "stale-token",
+      },
+    });
+
+    await vi.advanceTimersByTimeAsync(60);
+    const tok = await pending;
+    expect(tok).toBe("leader-new-token");
+    expect(getAccessToken()).toBe("leader-new-token");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(JSON.stringify(localStorage)).not.toContain("leader-new-token");
+    expect(JSON.stringify(sessionStorage)).not.toContain("leader-new-token");
+    localStorage.removeItem("pg_token_refresh_lock");
+  });
+
+  it("does not trigger competing refresh when another tab holds an active lease until timeout", async () => {
+    setAccessToken("stale-token", false);
+    localStorage.setItem(
+      "pg_token_refresh_lock",
+      JSON.stringify({ owner: "active-leader", expiresAt: Date.now() + 10_000 })
+    );
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = requestTokenRefresh("stale-token");
+    await vi.advanceTimersByTimeAsync(5_100);
+
+    const tok = await pending;
+    expect(tok).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getLastRefreshError()?.message).toContain("timed out");
+    localStorage.removeItem("pg_token_refresh_lock");
+  });
+
+  it("recovers after an expired leader lease", async () => {
+    setAccessToken("stale-token", false);
+    localStorage.setItem(
+      "pg_token_refresh_lock",
+      JSON.stringify({ owner: "crashed-leader", expiresAt: Date.now() - 1_000 })
+    );
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ token: "recovered-token", user: { id: "u1", role: "owner" } }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const tok = await requestTokenRefresh("stale-token");
+    expect(tok).toBe("recovered-token");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem("pg_token_refresh_lock")).toBeNull();
+  });
+
+  it("ignores stale or mismatched-account BroadcastChannel refresh results and propagates REFRESH_FAILED", async () => {
+    setAccessToken("stale-token", false);
+    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    localStorage.setItem(
+      "pg_token_refresh_lock",
+      JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
+    );
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = requestTokenRefresh("stale-token");
+    await vi.advanceTimersByTimeAsync(20);
+
+    // Mismatched failedToken -> ignored
+    handleSyncMessage({
+      data: {
+        type: "REFRESH_COMPLETED",
+        token: "wrong-generation-token",
+        user: { id: "u1", role: "owner" },
+        failedToken: "different-token",
+      },
+    });
+    // Mismatched user account -> ignored
+    handleSyncMessage({
+      data: {
+        type: "REFRESH_COMPLETED",
+        token: "other-account-token",
+        user: { id: "u2", role: "owner" },
+        failedToken: "stale-token",
+      },
+    });
+    expect(getAccessToken()).toBe("stale-token");
+
+    // Matching REFRESH_FAILED -> propagates cleanly without fetch
+    handleSyncMessage({
+      data: {
+        type: "REFRESH_FAILED",
+        failedToken: "stale-token",
+        status: 401,
+        message: "session revoked",
+        code: "auth.accessRevoked",
+      },
+    });
+
+    await vi.advanceTimersByTimeAsync(60);
+    const tok = await pending;
+    expect(tok).toBeNull();
+    expect(getAccessToken()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getLastRefreshError()?.status).toBe(401);
+    localStorage.removeItem("pg_token_refresh_lock");
   });
 });
 

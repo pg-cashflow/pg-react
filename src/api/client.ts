@@ -1,6 +1,13 @@
 import { API_BASE } from "@/lib/constants";
 import { getStoredLocale, getStoredUser, setStoredUser } from "@/auth/storage";
-import { getAccessToken, getAccessTokenRevision, setAccessToken } from "@/auth/tokenStore";
+import {
+  broadcastRefreshResult,
+  getAccessToken,
+  getAccessTokenRevision,
+  onRefreshSyncMessage,
+  setAccessToken,
+  type RefreshSyncMessage,
+} from "@/auth/tokenStore";
 
 export class ApiError extends Error {
   status: number;
@@ -80,6 +87,13 @@ export async function executeRefresh(failedToken: string | null): Promise<string
           );
         }
       }
+      broadcastRefreshResult({
+        type: "REFRESH_FAILED",
+        failedToken,
+        status: res.status,
+        message: errorMsg,
+        code: errorCode,
+      });
       return null;
     }
 
@@ -87,13 +101,20 @@ export async function executeRefresh(failedToken: string | null): Promise<string
     if (revision !== getAccessTokenRevision()) return getAccessToken();
     if (data?.token) {
       // Do not broadcast SESSION_ACTIVE during routine silent refresh;
-      // other tabs retain their own valid access tokens and rotate independently.
+      // share the ephemeral refresh result via BroadcastChannel so waiting tabs
+      // can consume it in memory without re-rotating the shared cookie.
       setAccessToken(data.token, false);
       if (data.user) {
         setStoredUser(data.user);
       }
       scheduleProactiveRefresh();
       lastRefreshError = null;
+      broadcastRefreshResult({
+        type: "REFRESH_COMPLETED",
+        token: data.token,
+        user: data.user ?? null,
+        failedToken,
+      });
       return data.token;
     }
     lastRefreshError = new ApiError(500, "Invalid token response from server");
@@ -107,16 +128,76 @@ export async function executeRefresh(failedToken: string | null): Promise<string
 const REFRESH_LEASE_KEY = "pg_token_refresh_lock";
 const REFRESH_LEASE_TTL_MS = 10_000;
 
-async function withLocalStorageRefreshLease<T>(fn: () => Promise<T>): Promise<T> {
+function applySyncedRefreshMessage(
+  msg: RefreshSyncMessage,
+  failedToken: string | null,
+  revision: number
+): { handled: boolean; token: string | null } {
+  if (revision !== getAccessTokenRevision()) {
+    return { handled: true, token: getAccessToken() };
+  }
+  if (msg.failedToken !== failedToken) {
+    return { handled: false, token: null };
+  }
+  const existingUser = getStoredUser();
+  if (msg.type === "REFRESH_COMPLETED") {
+    const incomingUser = msg.user && typeof msg.user === "object" ? (msg.user as { id?: unknown }) : null;
+    if (existingUser?.id && incomingUser?.id && existingUser.id !== incomingUser.id) {
+      return { handled: false, token: null };
+    }
+    setAccessToken(msg.token, false);
+    if (incomingUser && typeof incomingUser.id === "string") {
+      setStoredUser(msg.user as NonNullable<ReturnType<typeof getStoredUser>>);
+    }
+    scheduleProactiveRefresh();
+    lastRefreshError = null;
+    return { handled: true, token: msg.token };
+  }
+
+  lastRefreshError = new ApiError(msg.status, msg.message, msg.code);
+  if (msg.status === 401 || msg.status === 403) {
+    const hadPriorSession = Boolean(getAccessToken() || existingUser);
+    setAccessToken(null, false);
+    setStoredUser(null);
+    stopProactiveRefresh();
+    if (hadPriorSession && typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("pg:unauthorized", { detail: { reason: "session_ended" } })
+      );
+    }
+  }
+  return { handled: true, token: null };
+}
+
+async function withLocalStorageRefreshLease(
+  failedToken: string | null,
+  revision: number,
+  fn: () => Promise<string | null>
+): Promise<string | null> {
   if (typeof localStorage === "undefined") {
     return fn();
   }
   const owner = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const deadline = Date.now() + 5_000;
   let acquired = false;
+  let syncedResult: { handled: boolean; token: string | null } | null = null;
+
+  const unsubscribe = onRefreshSyncMessage((msg) => {
+    if (syncedResult?.handled) return;
+    const applied = applySyncedRefreshMessage(msg, failedToken, revision);
+    if (applied.handled) {
+      syncedResult = applied;
+    }
+  });
 
   try {
     while (Date.now() < deadline) {
+      if (syncedResult?.handled) {
+        return syncedResult.token;
+      }
+      if (revision !== getAccessTokenRevision()) {
+        return getAccessToken();
+      }
       const now = Date.now();
       let currentOwner: string | null = null;
       let currentExpires = 0;
@@ -143,14 +224,25 @@ async function withLocalStorageRefreshLease<T>(fn: () => Promise<T>): Promise<T>
             break;
           }
         } catch {
-          // Storage blocked/full: proceed without cross-tab lease
-          return fn();
+          // Storage blocked/full: fail closed rather than racing another tab
+          lastRefreshError = new ApiError(409, "Unable to coordinate token refresh");
+          return null;
         }
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
+    if (syncedResult?.handled) {
+      return syncedResult.token;
+    }
+    if (!acquired) {
+      // Another tab holds an active lease and did not finish before the deadline;
+      // fail cleanly instead of triggering a competing refresh request.
+      lastRefreshError = new ApiError(409, "Token refresh coordination timed out");
+      return null;
+    }
     return await fn();
   } finally {
+    unsubscribe();
     if (acquired) {
       try {
         const raw = localStorage.getItem(REFRESH_LEASE_KEY);
@@ -174,16 +266,33 @@ export async function requestTokenRefresh(failedToken: string | null): Promise<s
     return activeRefreshPromise;
   }
 
+  const revision = getAccessTokenRevision();
+  let syncedResult: { handled: boolean; token: string | null } | null = null;
+  const unsubscribe = onRefreshSyncMessage((msg) => {
+    if (syncedResult?.handled) return;
+    const applied = applySyncedRefreshMessage(msg, failedToken, revision);
+    if (applied.handled) {
+      syncedResult = applied;
+    }
+  });
+
   if (typeof navigator !== "undefined" && navigator.locks?.request) {
     activeRefreshPromise = navigator.locks.request("pg_token_refresh", async () => {
+      if (syncedResult?.handled) {
+        return syncedResult.token;
+      }
       return executeRefresh(failedToken);
     }).finally(() => {
+      unsubscribe();
       activeRefreshPromise = null;
     });
     return activeRefreshPromise;
   }
 
-  activeRefreshPromise = withLocalStorageRefreshLease(() => executeRefresh(failedToken)).finally(() => {
+  activeRefreshPromise = withLocalStorageRefreshLease(failedToken, revision, () =>
+    executeRefresh(failedToken)
+  ).finally(() => {
+    unsubscribe();
     activeRefreshPromise = null;
   });
   return activeRefreshPromise;
