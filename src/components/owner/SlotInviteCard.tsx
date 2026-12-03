@@ -22,11 +22,13 @@ import {
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { formatPaise, formatVacantRoomsCount, rupeesToPaise } from "@/lib/utils";
 import { useLocale } from "@/i18n";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import type { FloorOccupancy, RoomOccupancy, SlotInvite } from "@pg/types";
 
 export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) => {
   const { t } = useLocale();
   const queryClient = useQueryClient();
+  const [revokeTarget, setRevokeTarget] = useState<{ id: string; code: string } | null>(null);
 
   const [selectedFloorId, setSelectedFloorId] = useState<string>("");
   const [selectedRoom, setSelectedRoom] = useState<RoomOccupancy | null>(null);
@@ -522,11 +524,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                       <button
                         type="button"
                         disabled={revokeMutation.isPending}
-                        onClick={() => {
-                          if (window.confirm(`Revoke invite code ${inv.code}?`)) {
-                            revokeMutation.mutate(inv.id);
-                          }
-                        }}
+                        onClick={() => setRevokeTarget({ id: inv.id, code: inv.code })}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 transition t-micro font-medium disabled:opacity-50"
                       >
                         <XCircle className="w-3.5 h-3.5" />
@@ -541,6 +539,22 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={revokeTarget !== null}
+        title={t("owner.invites.revokeTitle")}
+        description={revokeTarget ? t("owner.invites.revokeConfirm", { code: revokeTarget.code }) : ""}
+        confirmLabel={t("common.confirm")}
+        cancelLabel={t("common.cancel")}
+        danger
+        busy={revokeMutation.isPending}
+        onCancel={() => setRevokeTarget(null)}
+        onConfirm={() => {
+          if (!revokeTarget) return;
+          const id = revokeTarget.id;
+          setRevokeTarget(null);
+          revokeMutation.mutate(id);
+        }}
+      />
     </section>
   );
 };

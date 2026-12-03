@@ -6,6 +6,7 @@ import { QUERY_KEYS } from "@/lib/queryKeys";
 import { verifyTenantDuePay, verifyTenantOrderPay } from "@/api/pay";
 import { getMyDues } from "@/api/tenant";
 import { useLocale } from "@/i18n";
+import { formatApiError } from "@/i18n/formatError";
 import type { Due } from "@pg/types";
 
 export const TenantPayReturnView: React.FC = () => {
@@ -13,7 +14,8 @@ export const TenantPayReturnView: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [status, setStatus] = useState<"CONFIRMING" | "PAID" | "WAIVED" | "STILL_PENDING">("CONFIRMING");
+  const [status, setStatus] = useState<"CONFIRMING" | "PAID" | "WAIVED" | "STILL_PENDING" | "ERROR">("CONFIRMING");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [recheckCount, setRecheckCount] = useState(0);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -42,7 +44,10 @@ export const TenantPayReturnView: React.FC = () => {
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantDues });
   }, [queryClient]);
 
-  const checkStatus = useCallback(async (): Promise<boolean> => {
+  const checkStatus = useCallback(async (): Promise<{ settled: boolean; error?: unknown }> => {
+    if (!dueId) {
+      return { settled: false };
+    }
     try {
       const data = await queryClient.fetchQuery<Due[]>({
         queryKey: QUERY_KEYS.tenantDues,
@@ -55,40 +60,50 @@ export const TenantPayReturnView: React.FC = () => {
         if (match) {
           if (match.status === "paid") {
             markPaid();
-            return true;
+            return { settled: true };
           }
           if (match.status === "waived") {
             markWaived();
-            return true;
+            return { settled: true };
           }
         }
       }
-    } catch {
-      // transient query error
+      return { settled: false };
+    } catch (err) {
+      return { settled: false, error: err };
     }
-    return false;
   }, [dueId, markPaid, markWaived, queryClient]);
 
   useEffect(() => {
+    if (!orderId && !dueId) {
+      setErrorMsg(t("payreturn.missingRef"));
+      setStatus("ERROR");
+      return;
+    }
+
     let active = true;
     const deadline = Date.now() + 60 * 1000;
     let delay = 1500;
     let inFlight = false;
+    let lastError: unknown = null;
 
     const executeVerify = async (): Promise<boolean> => {
       if (inFlight) return false;
       inFlight = true;
+      lastError = null;
+      let hadSuccess = false;
       try {
         // 1. Order-ID-based verification (standard Cashfree return flow)
         if (orderId) {
           try {
             const res = await verifyTenantOrderPay(orderId);
+            hadSuccess = true;
             if (active && res.paid) {
               markPaid();
               return true;
             }
-          } catch {
-            // ignore error; proceed to due verify or dues polling
+          } catch (err) {
+            lastError = err;
           }
         }
 
@@ -96,17 +111,27 @@ export const TenantPayReturnView: React.FC = () => {
         if (dueId) {
           try {
             const res = await verifyTenantDuePay(dueId);
+            hadSuccess = true;
             if (active && res.paid) {
               markPaid();
               return true;
             }
-          } catch {
-            // ignore error; proceed to dues polling
+          } catch (err) {
+            lastError = err;
           }
         }
 
         // 3. Check dues list for settled status
-        return await checkStatus();
+        const checkRes = await checkStatus();
+        if (checkRes.error) {
+          if (!hadSuccess) lastError = checkRes.error;
+        } else if (dueId) {
+          hadSuccess = true;
+        }
+        if (hadSuccess) {
+          lastError = null;
+        }
+        return checkRes.settled;
       } finally {
         inFlight = false;
       }
@@ -119,7 +144,12 @@ export const TenantPayReturnView: React.FC = () => {
       if (isSettled || !active) return;
 
       if (Date.now() >= deadline) {
-        setStatus("STILL_PENDING");
+        if (lastError) {
+          setErrorMsg(formatApiError(lastError, t, "payreturn.verifyFailed"));
+          setStatus("ERROR");
+        } else {
+          setStatus("STILL_PENDING");
+        }
         return;
       }
 
@@ -140,7 +170,7 @@ export const TenantPayReturnView: React.FC = () => {
         clearTimeout(pollTimerRef.current);
       }
     };
-  }, [checkStatus, dueId, orderId, markPaid, recheckCount]);
+  }, [checkStatus, dueId, orderId, markPaid, recheckCount, t]);
 
   return (
     <div className="max-w-md mx-auto p-4 space-y-6 pt-12">
@@ -197,6 +227,39 @@ export const TenantPayReturnView: React.FC = () => {
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {t("payreturn.viewDues")}
           </button>
+        </div>
+      ) : status === "ERROR" ? (
+        <div role="alert" className="p-6 rounded-[16px] border border-danger/20 bg-danger-tint text-center space-y-4">
+          <AlertCircle className="w-10 h-10 text-danger mx-auto" />
+          <div>
+            <p className="t-h3 font-semibold text-ink">{t("common.error")}</p>
+            <p className="t-body-sm text-ink-muted mt-1">
+              {errorMsg || t("payreturn.verifyFailed")}
+            </p>
+          </div>
+          <div className="space-y-2.5">
+            {(orderId || dueId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setStatus("CONFIRMING");
+                  setRecheckCount((c) => c + 1);
+                }}
+                className="w-full h-12 rounded-[10px] bg-accent text-accent-contrast font-semibold t-body-sm inline-flex items-center justify-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                {t("paypanel.checkAgainBtn")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/tenant/dues" })}
+              className="w-full h-12 rounded-[10px] border border-hairline bg-surface text-ink font-semibold t-body-sm"
+            >
+              {t("payreturn.backToDues")}
+            </button>
+          </div>
         </div>
       ) : status === "STILL_PENDING" ? (
         <div className="p-6 rounded-[16px] border border-hairline bg-surface text-center space-y-4">

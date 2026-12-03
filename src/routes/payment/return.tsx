@@ -6,6 +6,7 @@ import { QUERY_KEYS } from "@/lib/queryKeys";
 import { verifyOrderPay, verifyTenantDuePay, verifyTenantOrderPay } from "@/api/pay";
 import { getMyDues } from "@/api/tenant";
 import { useLocale } from "@/i18n";
+import { formatApiError } from "@/i18n/formatError";
 import { useAuth } from "@/auth/context";
 import type { Due } from "@pg/types";
 
@@ -15,7 +16,8 @@ export const PaymentReturnView: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [status, setStatus] = useState<"CONFIRMING" | "PAID" | "WAIVED" | "STILL_PENDING">("CONFIRMING");
+  const [status, setStatus] = useState<"CONFIRMING" | "PAID" | "WAIVED" | "STILL_PENDING" | "ERROR">("CONFIRMING");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [recheckCount, setRecheckCount] = useState(0);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -53,8 +55,8 @@ export const PaymentReturnView: React.FC = () => {
     }
   }, [queryClient, role]);
 
-  const checkStatus = useCallback(async (): Promise<boolean> => {
-    if (role !== "owner") {
+  const checkStatus = useCallback(async (): Promise<{ settled: boolean; error?: unknown }> => {
+    if (role !== "owner" && dueId) {
       try {
         const data = await queryClient.fetchQuery<Due[]>({
           queryKey: QUERY_KEYS.tenantDues,
@@ -67,30 +69,39 @@ export const PaymentReturnView: React.FC = () => {
           if (match) {
             if (match.status === "paid") {
               markPaid();
-              return true;
+              return { settled: true };
             }
             if (match.status === "waived") {
               markWaived();
-              return true;
+              return { settled: true };
             }
           }
         }
-      } catch {
-        // transient query error
+      } catch (err) {
+        return { settled: false, error: err };
       }
     }
-    return false;
+    return { settled: false };
   }, [dueId, markPaid, markWaived, queryClient, role]);
 
   useEffect(() => {
+    if (!orderId && !dueId) {
+      setErrorMsg(t("payreturn.missingRef"));
+      setStatus("ERROR");
+      return;
+    }
+
     let active = true;
     const deadline = Date.now() + 60 * 1000;
     let delay = 1500;
     let inFlight = false;
+    let lastError: unknown = null;
 
     const executeVerify = async (): Promise<boolean> => {
       if (inFlight) return false;
       inFlight = true;
+      lastError = null;
+      let hadSuccess = false;
       try {
         // 1. Order-ID-based verification (tenant-scoped for tenants, owner-scoped for owners)
         if (orderId) {
@@ -99,12 +110,13 @@ export const PaymentReturnView: React.FC = () => {
               role === "owner"
                 ? await verifyOrderPay(orderId)
                 : await verifyTenantOrderPay(orderId);
+            hadSuccess = true;
             if (active && res.paid) {
               markPaid();
               return true;
             }
-          } catch {
-            // ignore error; proceed to dues polling
+          } catch (err) {
+            lastError = err;
           }
         }
 
@@ -112,17 +124,27 @@ export const PaymentReturnView: React.FC = () => {
         if (dueId && role !== "owner") {
           try {
             const res = await verifyTenantDuePay(dueId);
+            hadSuccess = true;
             if (active && res.paid) {
               markPaid();
               return true;
             }
-          } catch {
-            // ignore error; proceed to dues polling
+          } catch (err) {
+            lastError = err;
           }
         }
 
         // 3. Check dues list for settled status
-        return await checkStatus();
+        const checkRes = await checkStatus();
+        if (checkRes.error) {
+          if (!hadSuccess) lastError = checkRes.error;
+        } else if (dueId && role !== "owner") {
+          hadSuccess = true;
+        }
+        if (hadSuccess) {
+          lastError = null;
+        }
+        return checkRes.settled;
       } finally {
         inFlight = false;
       }
@@ -135,7 +157,12 @@ export const PaymentReturnView: React.FC = () => {
       if (isSettled || !active) return;
 
       if (Date.now() >= deadline) {
-        setStatus("STILL_PENDING");
+        if (lastError) {
+          setErrorMsg(formatApiError(lastError, t, "payreturn.verifyFailed"));
+          setStatus("ERROR");
+        } else {
+          setStatus("STILL_PENDING");
+        }
         return;
       }
 
@@ -156,7 +183,7 @@ export const PaymentReturnView: React.FC = () => {
         clearTimeout(pollTimerRef.current);
       }
     };
-  }, [checkStatus, dueId, orderId, markPaid, role, recheckCount]);
+  }, [checkStatus, dueId, orderId, markPaid, role, recheckCount, t]);
 
   const handleReturn = () => {
     if (role === "owner") {
@@ -207,6 +234,38 @@ export const PaymentReturnView: React.FC = () => {
           <div>
             <h2 className="t-h3 font-semibold text-ink">{t("payreturn.verifying")}</h2>
             <p className="t-body text-ink-muted mt-1">{t("payreturn.verifyingDesc")}</p>
+          </div>
+        </div>
+      ) : status === "ERROR" ? (
+        <div role="alert" className="p-6 rounded-[16px] bg-danger-tint border border-danger/20 text-center space-y-4">
+          <AlertCircle className="w-12 h-12 text-danger mx-auto" />
+          <div>
+            <h2 className="t-h3 font-semibold text-ink">{t("common.error")}</h2>
+            <p className="t-body text-ink-muted mt-1">{errorMsg || t("payreturn.verifyFailed")}</p>
+          </div>
+          <div className="space-y-2.5">
+            {(orderId || dueId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setStatus("CONFIRMING");
+                  setRecheckCount((count) => count + 1);
+                }}
+                className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                {t("paypanel.checkAgainBtn")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleReturn}
+              className="w-full h-11 inline-flex items-center justify-center rounded-[10px] border border-hairline bg-surface text-ink font-semibold hover:bg-bg transition-colors gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              {t("payreturn.backToDues")}
+            </button>
           </div>
         </div>
       ) : (

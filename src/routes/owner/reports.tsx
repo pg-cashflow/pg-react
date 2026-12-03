@@ -6,14 +6,17 @@ import { getTenants } from "@/api/tenants";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { QueryState } from "@/components/shared/QueryState";
 import { AmountBadge } from "@/components/shared/AmountBadge";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { formatDate } from "@/lib/utils";
 import { useLocale } from "@/i18n";
+import type { PaymentReport } from "@pg/types";
 
 export const ReportsView: React.FC = () => {
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [rejectId, setRejectId] = useState<string | null>(null);
+  const [confirmReport, setConfirmReport] = useState<PaymentReport | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
 
@@ -104,10 +107,7 @@ export const ReportsView: React.FC = () => {
         e.preventDefault();
         const selected = rows[selectedIndex];
         if (selected && !confirmMutation.isPending) {
-          const tenantName = tenantMap.get(selected.tenant_id) || t("owner.reports.tenantFallback");
-          if (window.confirm(t("owner.reports.confirmTitle", { tenant: tenantName, utr: selected.upi_txn_id }))) {
-            confirmMutation.mutate(selected.id);
-          }
+          setConfirmReport(selected);
         }
       } else if (e.key === "r" || e.key === "R") {
         const selected = rows[selectedIndex];
@@ -200,7 +200,7 @@ export const ReportsView: React.FC = () => {
                       disabled={confirmMutation.isPending}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (window.confirm(t("owner.reports.confirmMatchDue"))) confirmMutation.mutate(r.id);
+                        setConfirmReport(r);
                       }}
                       className="px-3.5 py-2 rounded-xl bg-success text-white text-sm font-semibold hover:bg-success/90 active:scale-95 transition disabled:opacity-50 flex items-center gap-1.5"
                     >
@@ -247,6 +247,28 @@ export const ReportsView: React.FC = () => {
           </div>
         </QueryState>
       </div>
+      <ConfirmDialog
+        open={confirmReport !== null}
+        title={t("common.confirm")}
+        description={
+          confirmReport
+            ? t("owner.reports.confirmTitle", {
+                tenant: tenantMap.get(confirmReport.tenant_id) || t("owner.reports.tenantFallback"),
+                utr: confirmReport.upi_txn_id,
+              })
+            : ""
+        }
+        confirmLabel={t("common.confirm")}
+        cancelLabel={t("common.cancel")}
+        busy={confirmMutation.isPending}
+        onCancel={() => setConfirmReport(null)}
+        onConfirm={() => {
+          if (!confirmReport) return;
+          const id = confirmReport.id;
+          setConfirmReport(null);
+          confirmMutation.mutate(id);
+        }}
+      />
     </div>
   );
 };

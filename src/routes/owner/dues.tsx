@@ -9,6 +9,7 @@ import { AmountBadge } from "@/components/shared/AmountBadge";
 import { StatusPill } from "@/components/shared/StatusPill";
 import { QRModal } from "@/components/shared/QRModal";
 import { QueryState } from "@/components/shared/QueryState";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { displayDueStatus, downloadTextFile, formatDate, formatDaysOverdue, getDaysOverdue, isOverdue, paiseToRupeeInput, rupeesToPaise } from "@/lib/utils";
 import { useLocale, type MessageKey } from "@/i18n";
 import { getPayments } from "@/api/payments";
@@ -169,6 +170,12 @@ export const DuesView: React.FC = () => {
   const [payModalDue, setPayModalDue] = useState<Due | null>(null);
   const [waiveModalDue, setWaiveModalDue] = useState<Due | null>(null);
   const [matchDueRow, setMatchDueRow] = useState<Due | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<
+    | { kind: "cash"; due: Due; amount: Paise; note?: string }
+    | { kind: "waive"; due: Due }
+    | { kind: "match"; due: Due; utr: string }
+    | null
+  >(null);
   const [matchUtr, setMatchUtr] = useState("");
   const [payAmountRupees, setPayAmountRupees] = useState("");
   const [payNotes, setPayNotes] = useState("");
@@ -303,9 +310,9 @@ export const DuesView: React.FC = () => {
       setModalError("Cash must equal the remaining due (no partial cash).");
       return;
     }
-    if (!window.confirm("Record cash for the full remaining amount?")) return;
-    payMutation.mutate({
-      dueId: payModalDue.id,
+    setPendingConfirm({
+      kind: "cash",
+      due: payModalDue,
       amount: amountNum,
       note: payNotes.trim() || undefined,
     });
@@ -647,9 +654,7 @@ export const DuesView: React.FC = () => {
                 {t("common.cancel")}
               </button>
               <button
-                onClick={() => {
-                  if (window.confirm(t("owner.dues.waiveConfirm"))) waiveMutation.mutate(waiveModalDue.id);
-                }}
+                onClick={() => setPendingConfirm({ kind: "waive", due: waiveModalDue })}
                 disabled={waiveMutation.isPending}
                 className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger text-white font-semibold text-sm disabled:opacity-50"
               >
@@ -669,10 +674,9 @@ export const DuesView: React.FC = () => {
                 setModalError(t("owner.dues.utrRequired"));
                 return;
               }
-              if (!window.confirm(t("owner.dues.matchConfirm"))) return;
-              matchMutation.mutate({
-                dueId: matchDueRow.id,
-                amount: matchDueRow.amount,
+              setPendingConfirm({
+                kind: "match",
+                due: matchDueRow,
                 utr: matchUtr.trim(),
               });
             }}
@@ -705,6 +709,51 @@ export const DuesView: React.FC = () => {
           </form>
         </div>
       )}
+      <ConfirmDialog
+        open={pendingConfirm !== null}
+        title={
+          pendingConfirm?.kind === "cash"
+            ? t("owner.dues.recordCashTitle")
+            : pendingConfirm?.kind === "waive"
+              ? t("owner.dues.waiveTitle")
+              : t("owner.dues.matchTitle")
+        }
+        description={
+          pendingConfirm?.kind === "cash"
+            ? t("owner.dues.recordCashConfirm", {
+                tenant: tenantMap.get(pendingConfirm.due.tenant_id) ?? "",
+                amount: paiseToRupeeInput(pendingConfirm.amount),
+              })
+            : pendingConfirm?.kind === "waive"
+              ? `${t("owner.dues.waiveConfirm")} (${tenantMap.get(pendingConfirm.due.tenant_id) ?? ""} · ₹${paiseToRupeeInput(pendingConfirm.due.amount)})`
+              : pendingConfirm?.kind === "match"
+                ? `${t("owner.dues.matchConfirm")} (${tenantMap.get(pendingConfirm.due.tenant_id) ?? ""} · ₹${paiseToRupeeInput(pendingConfirm.due.amount)} · UTR: ${pendingConfirm.utr})`
+                : ""
+        }
+        confirmLabel={
+          pendingConfirm?.kind === "cash"
+            ? t("owner.dues.confirmPayment")
+            : pendingConfirm?.kind === "waive"
+              ? t("owner.dues.waiveTitle")
+              : t("owner.dues.matchTitle")
+        }
+        cancelLabel={t("common.cancel")}
+        danger={pendingConfirm?.kind === "waive"}
+        busy={payMutation.isPending || waiveMutation.isPending || matchMutation.isPending}
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => {
+          if (!pendingConfirm) return;
+          const target = pendingConfirm;
+          setPendingConfirm(null);
+          if (target.kind === "cash") {
+            payMutation.mutate({ dueId: target.due.id, amount: target.amount, note: target.note });
+          } else if (target.kind === "waive") {
+            waiveMutation.mutate(target.due.id);
+          } else {
+            matchMutation.mutate({ dueId: target.due.id, amount: target.due.amount, utr: target.utr });
+          }
+        }}
+      />
     </div>
   );
 };
