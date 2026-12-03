@@ -641,6 +641,39 @@ describe("api/client cross-tab refresh coordination", () => {
     expect(getLastRefreshError()?.status).toBe(401);
     localStorage.removeItem("pg_token_refresh_lock");
   });
+
+  it("aborts waiting refresh on logout (SESSION_ENDED) and ignores subsequent REFRESH_COMPLETED", async () => {
+    setAccessToken("stale-token", false);
+    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    localStorage.setItem(
+      "pg_token_refresh_lock",
+      JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
+    );
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = requestTokenRefresh("stale-token");
+    await vi.advanceTimersByTimeAsync(20);
+
+    // Another tab logs out while this tab is waiting
+    handleSyncMessage({ data: { type: "SESSION_ENDED" } });
+    // Even if a late REFRESH_COMPLETED arrives, it must be ignored
+    handleSyncMessage({
+      data: {
+        type: "REFRESH_COMPLETED",
+        token: "post-logout-token",
+        user: { id: "u1", role: "owner" },
+        failedToken: "stale-token",
+      },
+    });
+
+    await vi.advanceTimersByTimeAsync(60);
+    const tok = await pending;
+    expect(tok).toBeNull();
+    expect(getAccessToken()).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    localStorage.removeItem("pg_token_refresh_lock");
+  });
 });
 
 

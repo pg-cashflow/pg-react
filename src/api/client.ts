@@ -142,7 +142,7 @@ function applySyncedRefreshMessage(
   const existingUser = getStoredUser();
   if (msg.type === "REFRESH_COMPLETED") {
     const incomingUser = msg.user && typeof msg.user === "object" ? (msg.user as { id?: unknown }) : null;
-    if (existingUser?.id && incomingUser?.id && existingUser.id !== incomingUser.id) {
+    if (existingUser?.id && (!incomingUser || typeof incomingUser.id !== "string" || existingUser.id !== incomingUser.id)) {
       return { handled: false, token: null };
     }
     setAccessToken(msg.token, false);
