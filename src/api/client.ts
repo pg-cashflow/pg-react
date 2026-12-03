@@ -180,20 +180,25 @@ async function withLocalStorageRefreshLease(
   const owner = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const deadline = Date.now() + 5_000;
   let acquired = false;
-  let syncedResult: { handled: boolean; token: string | null } | null = null;
+  // Keep callback-mutated state behind an object property. TypeScript's control-flow
+  // analysis does not model assignments performed by onRefreshSyncMessage callbacks,
+  // and can incorrectly narrow a captured local variable to `never` after registration.
+  const syncedResult: { current: { handled: boolean; token: string | null } | null } = {
+    current: null,
+  };
 
   const unsubscribe = onRefreshSyncMessage((msg) => {
-    if (syncedResult?.handled) return;
+    if (syncedResult.current?.handled) return;
     const applied = applySyncedRefreshMessage(msg, failedToken, revision);
     if (applied.handled) {
-      syncedResult = applied;
+      syncedResult.current = applied;
     }
   });
 
   try {
     while (Date.now() < deadline) {
-      if (syncedResult?.handled) {
-        return syncedResult.token;
+      if (syncedResult.current?.handled) {
+        return syncedResult.current.token;
       }
       if (revision !== getAccessTokenRevision()) {
         return getAccessToken();
@@ -231,8 +236,8 @@ async function withLocalStorageRefreshLease(
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    if (syncedResult?.handled) {
-      return syncedResult.token;
+    if (syncedResult.current?.handled) {
+      return syncedResult.current.token;
     }
     if (!acquired) {
       // Another tab holds an active lease and did not finish before the deadline;
@@ -267,19 +272,23 @@ export async function requestTokenRefresh(failedToken: string | null): Promise<s
   }
 
   const revision = getAccessTokenRevision();
-  let syncedResult: { handled: boolean; token: string | null } | null = null;
+  // Keep callback-mutated state behind an object property; TypeScript cannot
+  // observe assignments made by the message callback during control-flow analysis.
+  const syncedResult: { current: { handled: boolean; token: string | null } | null } = {
+    current: null,
+  };
   const unsubscribe = onRefreshSyncMessage((msg) => {
-    if (syncedResult?.handled) return;
+    if (syncedResult.current?.handled) return;
     const applied = applySyncedRefreshMessage(msg, failedToken, revision);
     if (applied.handled) {
-      syncedResult = applied;
+      syncedResult.current = applied;
     }
   });
 
   if (typeof navigator !== "undefined" && navigator.locks?.request) {
     activeRefreshPromise = navigator.locks.request("pg_token_refresh", async () => {
-      if (syncedResult?.handled) {
-        return syncedResult.token;
+      if (syncedResult.current?.handled) {
+        return syncedResult.current.token;
       }
       return executeRefresh(failedToken);
     }).finally(() => {
