@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/auth/context";
 import { getManagerKitchenHeadcount, listManagerInspections } from "@/api/gamification";
@@ -49,6 +50,13 @@ export const KitchenHeadcountView: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <QueryErrorBanner
+        isError={headcountQuery.isError || inspectionsQuery.isError}
+        onRetry={() => {
+          if (headcountQuery.isError) headcountQuery.refetch();
+          if (inspectionsQuery.isError) inspectionsQuery.refetch();
+        }}
+      />
       <div className="flex items-center justify-between">
         <button
           type="button"

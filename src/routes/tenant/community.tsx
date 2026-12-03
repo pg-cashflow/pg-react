@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import {
   getTenantMealRSVP,
   submitTenantMealRSVP,
@@ -135,6 +136,24 @@ export const TenantCommunityView: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <QueryErrorBanner
+        isError={
+          rsvpQuery.isError ||
+          pollQuery.isError ||
+          inspectionsQuery.isError ||
+          leaderboardQuery.isError ||
+          referralsQuery.isError ||
+          violationsQuery.isError
+        }
+        onRetry={() => {
+          if (rsvpQuery.isError) rsvpQuery.refetch();
+          if (pollQuery.isError) pollQuery.refetch();
+          if (inspectionsQuery.isError) inspectionsQuery.refetch();
+          if (leaderboardQuery.isError) leaderboardQuery.refetch();
+          if (referralsQuery.isError) referralsQuery.refetch();
+          if (violationsQuery.isError) violationsQuery.refetch();
+        }}
+      />
       {/* Header Tabs */}
       <div className="flex items-center gap-2 p-1.5 bg-surface border border-hairline rounded-2xl overflow-x-auto">
         <button

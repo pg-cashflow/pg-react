@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/auth/context";
 import { listOwnerFloors, listOwnerRooms, submitManagerInspection } from "@/api/gamification";
@@ -182,6 +183,13 @@ export const InspectionNewView: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <QueryErrorBanner
+        isError={roomsQuery.isError || floorsQuery.isError}
+        onRetry={() => {
+          if (roomsQuery.isError) roomsQuery.refetch();
+          if (floorsQuery.isError) floorsQuery.refetch();
+        }}
+      />
       <div className="flex items-center justify-between">
         <button
           type="button"

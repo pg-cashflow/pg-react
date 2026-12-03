@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import {
   listOwnerFloors,
   createOwnerFloor,
@@ -212,6 +213,22 @@ export const OwnerFacilityView: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <QueryErrorBanner
+        isError={
+          propertiesQuery.isError ||
+          floorsQuery.isError ||
+          roomsQuery.isError ||
+          settingsQuery.isError ||
+          managersQuery.isError
+        }
+        onRetry={() => {
+          if (propertiesQuery.isError) propertiesQuery.refetch();
+          if (floorsQuery.isError) floorsQuery.refetch();
+          if (roomsQuery.isError) roomsQuery.refetch();
+          if (settingsQuery.isError) settingsQuery.refetch();
+          if (managersQuery.isError) managersQuery.refetch();
+        }}
+      />
       {/* Property Selector & Subnav */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-hairline rounded-2xl p-5">
         <div>

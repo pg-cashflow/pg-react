@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import { useAuth } from "@/auth/context";
 import {
   listOwnerFloors,
@@ -91,6 +92,13 @@ export const MetersView: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <QueryErrorBanner
+        isError={roomsQuery.isError || floorsQuery.isError}
+        onRetry={() => {
+          if (roomsQuery.isError) roomsQuery.refetch();
+          if (floorsQuery.isError) floorsQuery.refetch();
+        }}
+      />
       <h1 className="t-h1">{t("manager.meters.meterReading")}</h1>
       <div className="grid grid-cols-2 gap-2">
         {(["electricity", "water"] as const).map((k) => (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { QueryErrorBanner } from "@/components/shared/QueryState";
 import {
   Loader2,
   AlertCircle,
@@ -220,6 +221,15 @@ export const JoinWaitingPage: React.FC = () => {
     <div className="min-h-screen bg-bg text-ink flex flex-col items-center justify-center p-4 sm:p-6 relative transition-colors">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
+      </div>
+      <div className="w-full max-w-md mb-3">
+        <QueryErrorBanner
+          isError={meQuery.isError || inviteQuery.isError}
+          onRetry={() => {
+            if (meQuery.isError) meQuery.refetch();
+            if (inviteQuery.isError) inviteQuery.refetch();
+          }}
+        />
       </div>
 
       <div className="w-full max-w-lg bg-surface border border-hairline rounded-3xl shadow-xl p-6 sm:p-8 relative z-10 space-y-6 transition-colors">
