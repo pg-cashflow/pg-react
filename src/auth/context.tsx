@@ -30,6 +30,8 @@ interface AuthContextType {
   confirmPhoneOtp: (otp: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   reExchangeFirebase: () => Promise<void>;
+  redirectError: unknown | null;
+  clearRedirectError: () => void;
   updateUser: (patch: Partial<User>) => void;
   logout: () => void;
   clearLocalSession: () => void;
@@ -72,6 +74,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [justActivated, setJustActivated] = useState<boolean>(false);
+  const [redirectError, setRedirectError] = useState<unknown | null>(null);
+
+  const clearRedirectError = useCallback(() => {
+    setRedirectError(null);
+  }, []);
 
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>(() =>
     initialStored ? "degraded" : "anon"
@@ -310,7 +317,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setIsLoading(false);
             return;
           }
-        } catch {
+        } catch (err: unknown) {
+          setRedirectError(err);
           // Fall through to normal stored-session evaluation; user can retry login if needed
         }
       }
@@ -424,6 +432,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       confirmPhoneOtp: handleConfirmPhoneOtp,
       loginWithGoogle: handleGoogleLogin,
       reExchangeFirebase,
+      redirectError,
+      clearRedirectError,
       updateUser,
       logout,
       clearLocalSession,
@@ -447,6 +457,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       handleConfirmPhoneOtp,
       handleGoogleLogin,
       reExchangeFirebase,
+      redirectError,
+      clearRedirectError,
       updateUser,
       logout,
       clearLocalSession,

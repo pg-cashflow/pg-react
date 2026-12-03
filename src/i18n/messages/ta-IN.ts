@@ -400,6 +400,7 @@ export const taIN: Record<MessageKey, string> = {
   "error.auth.invalidInvite": "தவறான அல்லது காலாவதியான அழைப்புக் குறியீடு.",
   "error.auth.firebaseNotConfigured": "தொலைபேசி அங்கீகாரம் தற்காலிகமாக கிடைக்கவில்லை.",
   "error.auth.emailNotVerified": "மின்னஞ்சல் முகவரி சரிபார்க்கப்படவில்லை.",
+  "error.auth.identityMergeRequired": "இந்த மின்னஞ்சலுக்கு ஏற்கனவே கணக்கு உள்ளது. உங்கள் தற்போதைய முறையில் உள்நுழைந்து Profile → Security இலிருந்து Google ஐ இணைக்கவும்.",
   "error.auth.invalidFirebaseToken": "அங்கீகாரம் தோல்வியடைந்தது. மீண்டும் உள்நுழையவும்.",
   "error.auth.unauthorized": "அமர்வு காலாவதியானது அல்லது அங்கீகரிக்கப்படவில்லை.",
   "error.auth.noPropertyScope": "எந்த சொத்தும் தேர்ந்தெடுக்கப்படவில்லை.",

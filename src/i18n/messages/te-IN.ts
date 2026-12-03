@@ -400,6 +400,7 @@ export const teIN: Record<MessageKey, string> = {
   "error.auth.invalidInvite": "చెల్లని లేదా గడువు ముగిసిన ఆహ్వాన కోడ్.",
   "error.auth.firebaseNotConfigured": "ఫోన్ ప్రామాణీకరణ తాత్కాలికంగా అందుబాటులో లేదు.",
   "error.auth.emailNotVerified": "ఈమెయిల్ చిరునామా ధృవీకరించబడలేదు.",
+  "error.auth.identityMergeRequired": "ఈ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. మీ ఉన్న పద్ధతితో సైన్ ఇన్ చేసి Profile → Security నుండి Google ను లింక్ చేయండి.",
   "error.auth.invalidFirebaseToken": "ప్రామాణీకరణ విఫలమైంది. దయచేసి మళ్ళీ లాగిన్ చేయండి.",
   "error.auth.unauthorized": "సెషన్ గడువు ముగిసింది లేదా అనుమతి లేదు.",
   "error.auth.noPropertyScope": "ఎటువంటి ప్రాపర్టీ ఎంపిక చేయబడలేదు.",

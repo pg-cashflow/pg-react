@@ -31,7 +31,7 @@ const GoogleMark: React.FC = () => (
 
 export const LoginPage: React.FC = () => {
   const { t } = useLocale();
-  const { sendPhoneOtp, confirmPhoneOtp, loginWithGoogle } = useAuth();
+  const { sendPhoneOtp, confirmPhoneOtp, loginWithGoogle, redirectError, clearRedirectError } = useAuth();
   const [invite, setInvite] = useState<string | null>(() => getInviteCode() || null);
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
@@ -51,6 +51,13 @@ export const LoginPage: React.FC = () => {
     }, 1000);
     return () => clearInterval(timer);
   }, [resendCooldown]);
+
+  useEffect(() => {
+    if (!redirectError) return;
+    setError(formatAuthFlowError(redirectError, t));
+    setSessionNotice(null);
+    clearRedirectError();
+  }, [redirectError, clearRedirectError, t]);
 
   useEffect(() => {
     const handleUnauthorized = (e: Event) => {

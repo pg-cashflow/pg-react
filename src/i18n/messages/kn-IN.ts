@@ -401,6 +401,7 @@ export const knIN: Record<MessageKey, string> = {
   "error.auth.invalidInvite": "ಅಮಾನ್ಯ ಅಥವಾ ಅವಧಿ ಮೀರಿದ ಆಹ್ವಾನ ಕೋಡ್.",
   "error.auth.firebaseNotConfigured": "ದೂರವಾಣಿ ದೃಢೀಕರಣವು ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ.",
   "error.auth.emailNotVerified": "ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ.",
+  "error.auth.identityMergeRequired": "ಈ ಇಮೇಲ್‌ಗೆ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ. ನಿಮ್ಮ ಪ್ರಸ್ತುತ ವಿಧಾನದಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ Profile → Security ನಿಂದ Google ಅನ್ನು ಲಿಂಕ್ ಮಾಡಿ.",
   "error.auth.invalidFirebaseToken": "ದೃಢೀಕರಣ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
   "error.auth.unauthorized": "ಸೆಷನ್ ಅವಧಿ ಮೀರಿದೆ ಅಥವಾ ಅನಧಿಕೃತವಾಗಿದೆ.",
   "error.auth.noPropertyScope": "ಯಾವುದೇ ಆಸ್ತಿಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ.",

@@ -397,6 +397,7 @@ export const enIN = {
   "error.auth.invalidInvite": "Invalid or expired invite code.",
   "error.auth.firebaseNotConfigured": "Phone authentication is temporarily unavailable.",
   "error.auth.emailNotVerified": "Email address not verified.",
+  "error.auth.identityMergeRequired": "An account already exists for this email. Sign in with your existing method and link Google from Profile → Security.",
   "error.auth.invalidFirebaseToken": "Authentication failed. Please sign in again.",
   "error.auth.unauthorized": "Session expired or unauthorized.",
   "error.auth.noPropertyScope": "No property selected.",
