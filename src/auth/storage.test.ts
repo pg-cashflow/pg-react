@@ -4,7 +4,7 @@ import {
   setAccessToken,
 } from "./tokenStore";
 import {
-  getPendingLogout,
+  isPendingLogout,
   getStoredUser,
   setPendingLogout,
   setStoredUser,
@@ -16,6 +16,7 @@ describe("auth logout and reload session state", () => {
     setStoredUser(null);
     setPendingLogout(false);
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it("clears in-memory token and stored user on logout and preserves pending-logout across reload", () => {
@@ -35,9 +36,9 @@ describe("auth logout and reload session state", () => {
     setPendingLogout(true);
 
     // Simulate page reload before /auth/logout completes:
-    // memory token is null, stored user is null, pendingLogout survives in sessionStorage.
+    // memory token is null, stored user is null, pendingLogout survives in localStorage.
     expect(getAccessToken()).toBeNull();
     expect(getStoredUser()).toBeNull();
-    expect(getPendingLogout()).toBe(true);
+    expect(isPendingLogout()).toBe(true);
   });
 });
