@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { browserSessionPersistence, getAuth, setPersistence } from "firebase/auth";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 
 const firebaseConfig = {
@@ -30,6 +30,10 @@ assertFirebaseConfig();
 
 export const firebaseApp = getApps().length ? getApps()[0]! : initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(firebaseApp);
+
+if (typeof window !== "undefined") {
+  void setPersistence(firebaseAuth, browserSessionPersistence).catch(() => {});
+}
 
 // Initialize Firebase App Check if site key is configured
 const appCheckKey = import.meta.env.VITE_FIREBASE_APPCHECK_KEY;

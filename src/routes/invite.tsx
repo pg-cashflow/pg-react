@@ -49,7 +49,7 @@ export const InvitePage: React.FC = () => {
       <AuthLayout
         icon={Building2}
         title="Join a property"
-        subtitle="Enter the invite from your owner. Owners can skip and sign in."
+        subtitle="Enter your invite code, or sign in if you already have an account."
         footer={
           <button
             type="button"
@@ -59,7 +59,7 @@ export const InvitePage: React.FC = () => {
             }}
             className="text-ink-muted hover:text-ink text-sm underline"
           >
-            I am the owner — sign in
+            Already have an account? Sign in
           </button>
         }
       >
