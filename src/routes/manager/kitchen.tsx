@@ -8,6 +8,9 @@ import { QUERY_KEYS } from "@/lib/queryKeys";
 import { useManagerAction } from "@/components/layout/ManagerShell";
 import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/i18n";
+import { getBusinessCalendarDate } from "@/lib/utils";
+
+const DEFAULT_PROPERTY_TIMEZONE = "Asia/Kolkata";
 
 export const KitchenHeadcountView: React.FC = () => {
   const { t } = useLocale();
@@ -21,10 +24,16 @@ export const KitchenHeadcountView: React.FC = () => {
     return () => setAction(null);
   }, [setAction]);
 
-  const date = new Date();
-  date.setDate(date.getDate() + dayOffset);
-  const iso = date.toISOString().slice(0, 10);
-  const dateLabel = date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+  const now = new Date();
+  const propertyTimezone = DEFAULT_PROPERTY_TIMEZONE;
+  const iso = getBusinessCalendarDate(now, dayOffset, propertyTimezone);
+  const [yr, mo, dy] = iso.split("-").map(Number);
+  const dateLabel = new Date(Date.UTC(yr, mo - 1, dy, 12, 0, 0)).toLocaleDateString("en-IN", {
+    timeZone: propertyTimezone,
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+  });
 
   const headcountQuery = useQuery({
     queryKey: QUERY_KEYS.managerHeadcount(propertyId, iso),
@@ -39,7 +48,7 @@ export const KitchenHeadcountView: React.FC = () => {
 
   const hc = headcountQuery.data?.headcount;
   const flagged = (inspectionsQuery.data ?? [])
-    .filter((r) => new Date(r.inspected_at).toDateString() === date.toDateString())
+    .filter((r) => getBusinessCalendarDate(new Date(r.inspected_at), 0, propertyTimezone) === iso)
     .reduce((n, r) => n + (r.items?.filter((i) => !i.passed).length ?? (r.passed ? 0 : 1)), 0);
 
   const meals = [

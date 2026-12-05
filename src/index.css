@@ -7,7 +7,7 @@
   --raw-surface: #FFFFFF;         --raw-surface-dark: #1E1B16;
   --raw-ink: #1B1A18;             --raw-ink-dark: #F2EFE9;
   --raw-ink-muted: #635F58;       --raw-ink-muted-dark: #A69F92;
-  --raw-ink-faint: #B4AFA6;       --raw-ink-faint-dark: #5C574C;
+  --raw-ink-faint: #736E66;       --raw-ink-faint-dark: #8C8579;
   --raw-hairline: #E7E2D9;        --raw-hairline-dark: #332F27;
 
   --raw-teal: #0E5C4F;            --raw-teal-dark-mode: #4FBBA0;
@@ -15,7 +15,7 @@
   --raw-teal-tint-dark: rgba(79, 187, 160, 0.14);
 
   --raw-marigold: #E8A324;        --raw-marigold-dark-mode: #F2B94D;
-  --raw-marigold-pressed: #B87D12; --raw-marigold-tint: #FBF0D9;
+  --raw-marigold-pressed: #8F5D06; --raw-marigold-tint: #FBF0D9;
   --raw-marigold-tint-dark: rgba(242, 185, 77, 0.14);
 
   --raw-graphite: #3E4650;        --raw-graphite-dark-mode: #A7B0BC;
@@ -24,7 +24,7 @@
   --raw-red: #B23A2E;             --raw-red-dark-mode: #E2695C;
   --raw-red-tint: #F7E6E3;        --raw-red-tint-dark: rgba(226, 105, 92, 0.14);
 
-  --raw-green: #2F7D5C;           --raw-green-dark-mode: #5FC095;
+  --raw-green: #246A4D;           --raw-green-dark-mode: #5FC095;
   --raw-green-tint: #E3F0EA;      --raw-green-tint-dark: rgba(95, 192, 149, 0.14);
 
   /* ---- Semantic tokens: light mode + default (public/no portal) accent ---- */

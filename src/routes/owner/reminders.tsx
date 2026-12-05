@@ -41,7 +41,7 @@ export const OwnerRemindersView: React.FC = () => {
           due: d,
           tenant: t,
           sendOn,
-          status: sent[d.id] ? "sent" : "scheduled",
+          status: sent[d.id] ? "draft_opened" : "scheduled",
         };
       })
       .sort((a, b) => a.sendOn.getTime() - b.sendOn.getTime());
@@ -52,13 +52,21 @@ export const OwnerRemindersView: React.FC = () => {
     setError(null);
     try {
       const token = await createDueToken(dueId);
+      const targetUrl = token.wa_me || token.url;
+      if (!targetUrl) {
+        setError(t("owner.reminders.popupBlocked"));
+        return;
+      }
+      const win = window.open(targetUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        setError(t("owner.reminders.popupBlocked"));
+        return;
+      }
       const next = { ...sent, [dueId]: new Date().toISOString() };
       try {
         localStorage.setItem(SENT_KEY, JSON.stringify(next));
       } catch {}
       setSent(next);
-      if (token.wa_me) window.open(token.wa_me, "_blank");
-      else if (token.url) window.open(token.url, "_blank");
     } catch (err) {
       setError(
         err instanceof Error
@@ -98,25 +106,27 @@ export const OwnerRemindersView: React.FC = () => {
               <AmountBadge amount={r.due.amount} />
               <div className="text-right w-32">
                 <span className="inline-flex rounded-full px-2.5 py-0.5 t-caption font-medium bg-accent-tint text-accent">
-                  {r.status === "sent" ? "Sent" : "Scheduled"}
+                  {r.status === "draft_opened" ? t("owner.reminders.draftOpened") : t("owner.reminders.scheduled")}
                 </span>
                 <div className="t-date text-ink-faint mt-1">
-                  {r.status === "sent" ? "Sent" : `Sends ${formatDate(r.sendOn.toISOString(), locale)}`}
+                  {r.status === "draft_opened"
+                    ? t("owner.reminders.draftOpened")
+                    : `Sends ${formatDate(r.sendOn.toISOString(), locale)}`}
                 </div>
               </div>
-              {r.status === "scheduled" ? (
-                <button
-                  type="button"
-                  disabled={busyId === r.due.id || !r.tenant?.phone}
-                  onClick={() => sendNow(r.due.id)}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-accent px-3 py-1.5 t-caption font-semibold text-white disabled:opacity-50"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  {busyId === r.due.id ? "Sending…" : "Send now"}
-                </button>
-              ) : (
-                <span className="t-caption text-ink-faint">{t("owner.reminders.delivered")}</span>
-              )}
+              <button
+                type="button"
+                disabled={busyId === r.due.id || !r.tenant?.phone}
+                onClick={() => sendNow(r.due.id)}
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-accent px-3 py-1.5 t-caption font-semibold text-white disabled:opacity-50"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {busyId === r.due.id
+                  ? t("owner.reminders.sending")
+                  : r.status === "draft_opened"
+                    ? t("owner.reminders.openAgain")
+                    : t("owner.reminders.sendNow")}
+              </button>
               {!r.tenant?.phone && r.status === "scheduled" && (
                 <p className="w-full t-caption text-danger">{t("owner.reminders.noPhone")}</p>
               )}

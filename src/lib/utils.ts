@@ -74,6 +74,27 @@ export function localDateInputValue(date = new Date()): string {
   return format(date, "yyyy-MM-dd");
 }
 
+/**
+ * Business-timezone calendar date (YYYY-MM-DD), avoiding UTC-midnight off-by-one drift.
+ */
+export function getBusinessCalendarDate(
+  date = new Date(),
+  dayOffset = 0,
+  timeZone = "Asia/Kolkata"
+): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const year = Number(parts.find((p) => p.type === "year")?.value);
+  const month = Number(parts.find((p) => p.type === "month")?.value);
+  const day = Number(parts.find((p) => p.type === "day")?.value);
+  const shifted = new Date(Date.UTC(year, month - 1, day + dayOffset));
+  return shifted.toISOString().slice(0, 10);
+}
+
 /** Normalize Indian phone input to E.164 (+91...) for Firebase and API */
 export function toE164IndianPhone(input: string): string {
   const trimmed = input.trim().replace(/[\s-]/g, "");

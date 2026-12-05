@@ -17,6 +17,7 @@ import { formatPaise, rupeesToPaise, paiseToRupeeInput, localDateInputValue, for
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Search, Loader2, Phone, ShieldCheck, Clock, AlertTriangle } from "lucide-react";
 import { getOwnerTenantKYC } from "@/api/kyc";
+import { createTenantDeparture, settleDeparture, disburseDepartureCash } from "@/api/payouts";
 import type { Tenant } from "@pg/types";
 import { useLocale } from "@/i18n";
 
@@ -93,6 +94,13 @@ export const TenantsView: React.FC = () => {
   const [editDue, setEditDue] = useState(1);
   const [phone, setPhone] = useState("");
   const [vacateDate, setVacateDate] = useState(localDateInputValue());
+  const [settlementMode, setSettlementMode] = useState<"payout" | "offline_cash">("payout");
+  const [departureId, setDepartureId] = useState<string | null>(null);
+  const [settledNetRefundPaise, setSettledNetRefundPaise] = useState<number | null>(null);
+  const [cashReceiptRef, setCashReceiptRef] = useState("");
+  const [cashOtp, setCashOtp] = useState("");
+  const [departureBusy, setDepartureBusy] = useState(false);
+  const [departureNotice, setDepartureNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ title: string; description: string; run: () => void } | null>(null);
 
@@ -110,6 +118,11 @@ export const TenantsView: React.FC = () => {
     setEditRent(paiseToRupeeInput(t.rent_amount));
     setEditDue(t.due_day ?? 5);
     setPhone("");
+    setDepartureId(null);
+    setSettledNetRefundPaise(null);
+    setCashReceiptRef("");
+    setCashOtp("");
+    setDepartureNotice(null);
     setError(null);
   };
 
@@ -187,10 +200,30 @@ export const TenantsView: React.FC = () => {
                       key={tItem.id}
                       ref={rowVirtualizer.measureElement}
                       data-index={virtualRow.index}
-                      className="hover:bg-accent-tint cursor-pointer"
+                      tabIndex={0}
+                      aria-label={tItem.name}
+                      className="hover:bg-accent-tint cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
                       onClick={() => open(tItem)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          open(tItem);
+                        }
+                      }}
                     >
-                      <td className="px-6 py-4 font-medium">{tItem.name}</td>
+                      <td className="px-6 py-4 font-medium">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            open(tItem);
+                          }}
+                          className="text-left font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+                        >
+                          {tItem.name}
+                        </button>
+                      </td>
                       <td className="px-6 py-4 font-mono text-xs">{tItem.phone || t("owner.tenants.cashOnly")}</td>
                       <td className="px-6 py-4">{tItem.room_number || "—"}</td>
                       <td className="px-6 py-4">{formatPaise(tItem.rent_amount)}</td>
@@ -353,6 +386,115 @@ export const TenantsView: React.FC = () => {
               >
                 Prorate
               </button>
+            </div>
+
+            <div className="pt-3 border-t border-hairline space-y-2">
+              <div className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+                {t("owner.departure.sectionTitle")}
+              </div>
+              <div className="flex flex-wrap gap-2 items-center">
+                <select
+                  value={settlementMode}
+                  onChange={(e) => setSettlementMode(e.target.value as "payout" | "offline_cash")}
+                  aria-label={t("owner.departure.sectionTitle")}
+                  className="px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-hairline"
+                >
+                  <option value="payout">{t("owner.departure.modePayout")}</option>
+                  <option value="offline_cash">{t("owner.departure.modeCash")}</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={departureBusy}
+                  onClick={async () => {
+                    setDepartureBusy(true);
+                    setError(null);
+                    setDepartureNotice(null);
+                    try {
+                      let depId = departureId;
+                      if (!depId) {
+                        const created = await createTenantDeparture(selected.id, {
+                          planned_vacate_date: vacateDate,
+                        });
+                        depId = created.departure.id;
+                        setDepartureId(depId);
+                      }
+                      const res = await settleDeparture(depId, {
+                        actual_vacate_date: vacateDate,
+                        settlement_mode: settlementMode,
+                      });
+                      setSettledNetRefundPaise(res.net_refund_paise);
+                      if (res.net_refund_paise <= 0) {
+                        setDepartureNotice(t("owner.departure.settledNoRefund"));
+                      } else if (settlementMode === "payout") {
+                        setDepartureNotice(
+                          t("owner.departure.routedToPayout", { amount: formatPaise(res.net_refund_paise) })
+                        );
+                      } else {
+                        setDepartureNotice(
+                          t("owner.departure.cashReady", { amount: formatPaise(res.net_refund_paise) })
+                        );
+                      }
+                      invalidate();
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : t("common.error"));
+                    } finally {
+                      setDepartureBusy(false);
+                    }
+                  }}
+                  className="px-3 py-2 rounded-xl bg-accent text-accent-contrast text-sm font-medium disabled:opacity-50"
+                >
+                  {departureBusy ? t("owner.departure.settling") : t("owner.departure.settleBtn")}
+                </button>
+              </div>
+
+              {departureNotice && (
+                <p className="text-xs text-ink-muted bg-surface rounded-lg px-3 py-2 border border-hairline">
+                  {departureNotice}
+                </p>
+              )}
+
+              {departureId && settlementMode === "offline_cash" && (settledNetRefundPaise ?? 0) > 0 && (
+                <div className="flex flex-wrap gap-2 items-center">
+                  <input
+                    type="text"
+                    value={cashReceiptRef}
+                    onChange={(e) => setCashReceiptRef(e.target.value)}
+                    placeholder={t("owner.departure.receiptPlaceholder")}
+                    className="flex-1 min-w-[160px] px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-hairline"
+                  />
+                  <input
+                    type="text"
+                    value={cashOtp}
+                    onChange={(e) => setCashOtp(e.target.value)}
+                    placeholder={t("owner.departure.otpPlaceholder")}
+                    className="w-40 px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-hairline"
+                  />
+                  <button
+                    type="button"
+                    disabled={departureBusy || !cashReceiptRef.trim()}
+                    onClick={async () => {
+                      setDepartureBusy(true);
+                      setError(null);
+                      try {
+                        await disburseDepartureCash(departureId, {
+                          receipt_ref: cashReceiptRef.trim(),
+                          otp: cashOtp.trim() || undefined,
+                        });
+                        setDepartureNotice(t("owner.departure.disbursedSuccess"));
+                        setSettledNetRefundPaise(0);
+                        invalidate();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : t("common.error"));
+                      } finally {
+                        setDepartureBusy(false);
+                      }
+                    }}
+                    className="px-3 py-2 rounded-xl bg-success-tint text-success text-sm font-medium disabled:opacity-50"
+                  >
+                    {departureBusy ? t("owner.departure.disbursing") : t("owner.departure.disburseBtn")}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -33,7 +33,7 @@ interface DueTableRowProps {
   rowRef: (el: HTMLTableRowElement | null) => void;
 }
 
-const DueTableRow = React.memo<DueTableRowProps>(function DueTableRow({
+export const DueTableRow = React.memo<DueTableRowProps>(function DueTableRow({
   due,
   isSelected,
   tenantName,
@@ -52,8 +52,16 @@ const DueTableRow = React.memo<DueTableRowProps>(function DueTableRow({
     <tr
       ref={rowRef}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
       tabIndex={0}
-      className={`transition cursor-pointer outline-none ${
+      aria-selected={isSelected}
+      className={`transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${
         isSelected
           ? "bg-accent-tint/60 ring-2 ring-accent ring-inset"
           : "hover:bg-accent-tint/30"

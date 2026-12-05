@@ -148,6 +148,57 @@ export const exportPayoutBatchCSV = async (batchId: string): Promise<Blob> => {
   return apiFetchBlob(`/owner/payouts/batches/${batchId}/export`);
 };
 
+export interface CreateDepartureInput {
+  planned_vacate_date: string;
+  deposit_amount_paise?: number;
+  notes?: string;
+}
+
+export const createTenantDeparture = async (
+  tenantId: string,
+  input: CreateDepartureInput
+): Promise<{ departure: TenantDeparture }> => {
+  return apiFetch<{ departure: TenantDeparture }>(
+    `/owner/tenants/${tenantId}/departures`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
+};
+
+export interface SettleDepartureInput {
+  actual_vacate_date: string;
+  prorated_rent_paise?: number;
+  payee_id?: string;
+  settlement_mode?: "payout" | "offline_cash";
+  notes?: string;
+}
+
+export interface SettleDepartureResponse {
+  departure: TenantDeparture;
+  payout_item?: PayoutItem | null;
+  outstanding_dues_netted_paise?: number;
+  unused_rent_refund_paise?: number;
+  prorated_rent_owed_paise?: number;
+  deductions_paise?: number;
+  net_refund_paise: number;
+  receivable_balance_paise?: number;
+}
+
+export const settleDeparture = async (
+  departureId: string,
+  input: SettleDepartureInput
+): Promise<SettleDepartureResponse> => {
+  return apiFetch<SettleDepartureResponse>(
+    `/owner/departures/${departureId}/settle`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
+};
+
 export interface DisburseCashInput {
   receipt_ref: string;
   notes?: string;
