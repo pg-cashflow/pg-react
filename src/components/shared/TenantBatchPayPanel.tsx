@@ -45,6 +45,19 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
   const [lastDueIds, setLastDueIds] = useState<string[]>([]);
   const inFlightRef = useRef(false);
+  const stateRef = useRef<BatchState>("READY");
+  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  stateRef.current = state;
+
+  const clearTimer = useCallback(() => {
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimer, [clearTimer]);
 
   const activeType = useMemo<PaymentOptionType | null>(() => {
     if (selectedType && options.some((o) => o.option_type === selectedType)) {
@@ -65,11 +78,11 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
   }, [options.length]);
 
   const verifyOrder = useCallback(
-    async (orderId: string, expectedDueIds: string[]) => {
-      setState("CHECKING");
+    async (orderId: string, expectedDueIds: string[]): Promise<boolean> => {
       try {
         const res = await verifyTenantOrderPay(orderId);
         if (res.paid && sameDueSet(res.due_ids, expectedDueIds)) {
+          clearTimer();
           setState("PAID");
           setError(null);
           queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantDues });
@@ -77,25 +90,72 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
           queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantPayments });
           queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantProfile });
           onPaid?.();
-          return;
+          return true;
         }
-        setState("STILL_PENDING");
+        return false;
       } catch (err) {
         setError(formatApiError(err, t));
-        setState("STILL_PENDING");
+        return false;
       }
     },
-    [onPaid, queryClient, t]
+    [clearTimer, onPaid, queryClient, t]
   );
+
+  const startPolling = useCallback(
+    (orderId: string, expectedDueIds: string[], maxDurationMs: number, onTimeoutState: BatchState) => {
+      clearTimer();
+      const deadline = Date.now() + maxDurationMs;
+      const intervals = [2000, 2000, 3000, 4000, 5000];
+      let attempt = 0;
+
+      const tick = async () => {
+        if (stateRef.current === "PAID") return;
+        const settled = await verifyOrder(orderId, expectedDueIds);
+        if (settled) return;
+
+        if (Date.now() >= deadline) {
+          setState(onTimeoutState);
+          return;
+        }
+
+        const delay = intervals[Math.min(attempt, intervals.length - 1)];
+        attempt++;
+        pollTimerRef.current = setTimeout(() => void tick(), delay);
+      };
+
+      const initialDelay = intervals[0];
+      attempt++;
+      pollTimerRef.current = setTimeout(() => void tick(), initialDelay);
+    },
+    [clearTimer, verifyOrder]
+  );
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (
+        document.visibilityState === "visible" &&
+        lastOrderId &&
+        (stateRef.current === "CHECKING" || stateRef.current === "CHECKOUT_OPEN")
+      ) {
+        void verifyOrder(lastOrderId, lastDueIds);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [lastDueIds, lastOrderId, verifyOrder]);
 
   const handlePayBatch = async () => {
     if (!selectedOption || inFlightRef.current || state === "STILL_PENDING") return;
     inFlightRef.current = true;
     setError(null);
     setState("OPENING");
+    let orderIdForCatch: string | null = null;
 
     try {
-      const idempKey = `batch_${selectedOption.option_type}_${selectedOption.due_ids.join("_")}`;
+      const idempKey =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `batch_${crypto.randomUUID()}`
+          : `batch_${selectedOption.option_type}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
       const intent: PayIntent = await createTenantDuePayBatch(
         {
           option_type: selectedOption.option_type,
@@ -118,19 +178,30 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
       }
 
       const orderId = intent.order_id;
+      orderIdForCatch = orderId;
       setLastOrderId(orderId);
       setLastDueIds(selectedOption.due_ids);
       setState("CHECKOUT_OPEN");
 
-      await startCashfreeCheckout(intent.payment_session_id);
-      if (orderId) {
-        await verifyOrder(orderId, selectedOption.due_ids);
-      } else {
+      const result = await startCashfreeCheckout(intent.payment_session_id);
+      if (result.kind === "completed") {
+        setState("CHECKING");
+        if (!(await verifyOrder(orderId, selectedOption.due_ids))) {
+          startPolling(orderId, selectedOption.due_ids, 60 * 1000, "STILL_PENDING");
+        }
+      } else if (result.kind === "redirect") {
         setState("STILL_PENDING");
+      } else if (result.kind === "ambiguous") {
+        setState("CHECKING");
+        startPolling(orderId, selectedOption.due_ids, 10 * 1000, "STILL_PENDING");
+      } else {
+        setState("CHECKING");
+        startPolling(orderId, selectedOption.due_ids, 10 * 1000, "READY");
       }
     } catch (err) {
+      clearTimer();
       setError(formatApiError(err, t));
-      setState(lastOrderId ? "STILL_PENDING" : "READY");
+      setState(orderIdForCatch ? "STILL_PENDING" : "READY");
     } finally {
       inFlightRef.current = false;
     }
@@ -249,7 +320,12 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
           {lastOrderId && (
             <button
               type="button"
-              onClick={() => void verifyOrder(lastOrderId, lastDueIds)}
+              onClick={async () => {
+                setState("CHECKING");
+                if (!(await verifyOrder(lastOrderId, lastDueIds))) {
+                  setState("STILL_PENDING");
+                }
+              }}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-warning/40 font-medium hover:bg-warning-tint/60 shrink-0"
             >
               <RefreshCw className="w-3.5 h-3.5" />

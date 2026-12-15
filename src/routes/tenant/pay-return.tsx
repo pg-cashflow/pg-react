@@ -102,6 +102,15 @@ export const TenantPayReturnView: React.FC = () => {
               markPaid();
               return true;
             }
+            if (active && res.status?.toUpperCase() === "FAILED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.verifyFailed"));
+              setStatus("ERROR");
+              return true;
+            }
           } catch (err) {
             lastError = err;
           }
@@ -114,6 +123,15 @@ export const TenantPayReturnView: React.FC = () => {
             hadSuccess = true;
             if (active && res.paid) {
               markPaid();
+              return true;
+            }
+            if (active && res.status?.toUpperCase() === "FAILED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.verifyFailed"));
+              setStatus("ERROR");
               return true;
             }
           } catch (err) {

@@ -115,6 +115,15 @@ export const PaymentReturnView: React.FC = () => {
               markPaid();
               return true;
             }
+            if (active && res.status?.toUpperCase() === "FAILED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.verifyFailed"));
+              setStatus("ERROR");
+              return true;
+            }
           } catch (err) {
             lastError = err;
           }
@@ -127,6 +136,15 @@ export const PaymentReturnView: React.FC = () => {
             hadSuccess = true;
             if (active && res.paid) {
               markPaid();
+              return true;
+            }
+            if (active && res.status?.toUpperCase() === "FAILED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.verifyFailed"));
+              setStatus("ERROR");
               return true;
             }
           } catch (err) {
@@ -235,6 +253,12 @@ export const PaymentReturnView: React.FC = () => {
             <h2 className="t-h3 font-semibold text-ink">{t("payreturn.verifying")}</h2>
             <p className="t-body text-ink-muted mt-1">{t("payreturn.verifyingDesc")}</p>
           </div>
+          <button
+            onClick={handleReturn}
+            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] border border-hairline text-ink font-medium hover:bg-bg transition-colors"
+          >
+            {t("payreturn.backToDues")}
+          </button>
         </div>
       ) : status === "ERROR" ? (
         <div role="alert" className="p-6 rounded-[16px] bg-danger-tint border border-danger/20 text-center space-y-4">

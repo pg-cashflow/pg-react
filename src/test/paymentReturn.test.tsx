@@ -163,4 +163,20 @@ describe("PaymentReturnView", () => {
     vi.useRealTimers();
   });
 
+  it("short-circuits to ERROR immediately when gateway returns FAILED status", async () => {
+    window.history.pushState({}, "", "/payment/return?order_id=order_fail_1");
+    const verifySpy = vi.spyOn(payApi, "verifyTenantOrderPay").mockResolvedValue({
+      paid: false,
+      status: "FAILED",
+    });
+
+    await renderWithProviders("tenant");
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(verifySpy).toHaveBeenCalledTimes(1);
+    expect(container?.querySelector('[role="alert"]')).toBeTruthy();
+  });
 });
