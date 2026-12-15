@@ -93,7 +93,7 @@ export const InspectionNewView: React.FC = () => {
       (current.passed === false &&
         !current.photoError &&
         !isValidatingPhoto &&
-        (!!current.photo || !!current.notes.trim()))
+        !!current.photo)
     : false;
   const stepReady = isScope ? scopeReady : isReview ? true : itemReady;
 
@@ -357,7 +357,7 @@ export const InspectionNewView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-ink mb-1.5">
-                  Failure Notes {current.photo ? "(Optional)" : "(Required if no photo)"}
+                  Failure Notes (Optional)
                 </label>
                 <textarea
                   value={current.notes}

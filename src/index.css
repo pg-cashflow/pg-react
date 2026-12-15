@@ -181,7 +181,17 @@ body {
   animation: pg-flame-flicker 3s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pg-flame-flicker { animation: none; }
+  .pg-flame-flicker,
+  .pg-shimmer,
+  .pg-fetching,
+  .animate-shake {
+    animation: none;
+  }
+  .animate-step-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes pg-shimmer {
