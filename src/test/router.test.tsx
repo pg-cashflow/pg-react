@@ -6,6 +6,8 @@ import {
   RequireManager,
   RequireOwner,
   RequireTenant,
+  RequirePlatformOps,
+  RequireJoin,
   RequireActivation,
   AuthRedirect,
 } from "../router";
@@ -19,6 +21,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...actual,
+    Outlet: () => <div data-testid="outlet">Outlet</div>,
     useNavigate: () => mockNavigate,
     useRouterState: ({ select }: { select?: (s: any) => any } = {}) => {
       const state = { location: { pathname: mockPathname } };
@@ -387,5 +390,127 @@ describe("Feature routes and redirect aliases", () => {
     } catch (err: any) {
       expect(err?.options?.to).toBe("/tenant");
     }
+  });
+});
+
+describe("RequirePlatformOps Guard (C2-AUTH-002)", () => {
+  it("redirects unauthenticated user to /landing with replace: true", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+      role: null,
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequirePlatformOps />);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/landing", replace: true });
+    expect(container?.querySelector("[data-testid='loading-screen']")).not.toBeNull();
+  });
+
+  it("redirects non-platform_ops role to /denied with replace: true", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      role: "owner",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequirePlatformOps />);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/denied", replace: true });
+    expect(container?.querySelector("[data-testid='loading-screen']")).not.toBeNull();
+  });
+
+  it("renders outlet when role is platform_ops", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      role: "platform_ops",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequirePlatformOps />);
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(container?.querySelector("[data-testid='loading-screen']")).toBeNull();
+  });
+});
+
+describe("RequireJoin Guard (C2-AUTH-002)", () => {
+  it("redirects unauthenticated user to /landing with replace: true", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+      isPendingJoin: false,
+      role: null,
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequireJoin />);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/landing", replace: true });
+  });
+
+  it("redirects owner to /owner/dashboard and manager to /manager/kitchen", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      isPendingJoin: false,
+      role: "owner",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequireJoin />);
+    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/owner/dashboard", replace: true });
+
+    mockNavigate.mockClear();
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      isPendingJoin: false,
+      role: "manager",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequireJoin />);
+    });
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/manager/kitchen", replace: true });
+  });
+
+  it("redirects allocated tenant (isPendingJoin=false) to /tenant", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      isPendingJoin: false,
+      role: "tenant",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequireJoin />);
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith({ to: "/tenant", replace: true });
+  });
+
+  it("renders JoinWaitingPage when pending tenant (isPendingJoin=true)", async () => {
+    vi.spyOn(authContext, "useAuth").mockReturnValue({
+      isAuthenticated: true,
+      isLoading: false,
+      isPendingJoin: true,
+      role: "tenant",
+    } as any);
+
+    await act(async () => {
+      root!.render(<RequireJoin />);
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(container?.querySelector("[data-testid='join-waiting']")).not.toBeNull();
   });
 });

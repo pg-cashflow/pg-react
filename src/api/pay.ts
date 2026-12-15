@@ -54,7 +54,7 @@ export const verifyOrderPay = async (
   orderId: string
 ): Promise<{ paid: boolean; status: string; due_ids?: string[] }> => {
   return await apiFetch<{ paid: boolean; status: string; due_ids?: string[] }>(
-    `/payments/orders/${encodeURIComponent(orderId)}/verify`,
+    `/owner/payments/orders/${encodeURIComponent(orderId)}/verify`,
     {
       method: "POST",
       body: "{}",

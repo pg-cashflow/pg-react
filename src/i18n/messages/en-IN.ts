@@ -848,6 +848,7 @@ export const enIN = {
   "payreturn.verifyingDesc": "Please wait while we confirm your transaction. Do not close this browser window.",
   "payreturn.missingRef": "No payment reference was found in the return URL.",
   "payreturn.verifyFailed": "Could not verify payment status right now. Please check again or view your dues.",
+  "payreturn.expired": "This payment attempt has expired. Please start a new payment.",
   "owner.invites.revokeTitle": "Revoke Invite Code",
   "owner.invites.revokeConfirm": "Revoke invite code {code}? Tenants will no longer be able to join using this code.",
   "notifications.markRead": "Mark read",

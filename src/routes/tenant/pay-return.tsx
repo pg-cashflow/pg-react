@@ -102,7 +102,17 @@ export const TenantPayReturnView: React.FC = () => {
               markPaid();
               return true;
             }
-            if (active && res.status?.toUpperCase() === "FAILED") {
+            const upperStatus = res.status?.toUpperCase();
+            if (active && upperStatus === "EXPIRED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.expired"));
+              setStatus("ERROR");
+              return true;
+            }
+            if (active && upperStatus === "FAILED") {
               if (pollTimerRef.current) {
                 clearTimeout(pollTimerRef.current);
                 pollTimerRef.current = null;
@@ -125,7 +135,17 @@ export const TenantPayReturnView: React.FC = () => {
               markPaid();
               return true;
             }
-            if (active && res.status?.toUpperCase() === "FAILED") {
+            const upperStatus = res.status?.toUpperCase();
+            if (active && upperStatus === "EXPIRED") {
+              if (pollTimerRef.current) {
+                clearTimeout(pollTimerRef.current);
+                pollTimerRef.current = null;
+              }
+              setErrorMsg(t("payreturn.expired"));
+              setStatus("ERROR");
+              return true;
+            }
+            if (active && upperStatus === "FAILED") {
               if (pollTimerRef.current) {
                 clearTimeout(pollTimerRef.current);
                 pollTimerRef.current = null;

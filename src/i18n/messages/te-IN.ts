@@ -851,6 +851,7 @@ export const teIN: Record<MessageKey, string> = {
   "payreturn.verifyingDesc": "మేము మీ లావాదేవీని నిర్ధారించే వరకు వేచి ఉండండి. ఈ బ్రౌజర్ విండోను మూసివేయవద్దు.",
   "payreturn.missingRef": "రిటర్న్ URLలో చెల్లింపు రిఫరెన్స్ కనుగొనబడలేదు.",
   "payreturn.verifyFailed": "ప్రస్తుతం చెల్లింపు స్థితిని ధృవీకరించలేకపోయాము. దయచేసి మళ్ళీ తనిఖీ చేయండి లేదా మీ బకాయిలను చూడండి.",
+  "payreturn.expired": "ఈ చెల్లింపు ప్రయత్నం గడువు ముగిసింది. దయచేసి కొత్త చెల్లింపును ప్రారంభించండి.",
   "owner.invites.revokeTitle": "ఆహ్వాన కోడ్‌ను రద్దు చేయండి",
   "owner.invites.revokeConfirm": "ఆహ్వాన కోడ్ {code}ను రద్దు చేయాలా? ఇకపై అద్దెదారులు ఈ కోడ్‌తో చేరలేరు.",
   "notifications.markRead": "చదివినట్లు గుర్తుంచు",
