@@ -268,7 +268,7 @@ export const LoginPage: React.FC = () => {
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
             <div className="text-xs leading-relaxed">
               <span>{error}</span>
-              {error.includes("Blaze") && (
+              {import.meta.env.DEV && error.includes("Blaze") && (
                 <p className="mt-1 text-ink-muted">
                   Tip: Use a test number added to Firebase Auth &gt; Phone numbers for testing (e.g. +91 90000 00000 with OTP 123456).
                 </p>
