@@ -37,13 +37,26 @@ export const TenantDuesView: React.FC = () => {
   const canTransactOnline = isOnline && !duesQuery.isError;
   const awaitingAllocation = profileQuery.data?.status === "pending_allocation";
   const kyc = kycQuery.data?.verification;
-  const isKycVerified = kyc?.status === "verified";
-  const isKycPendingReview = kyc?.status === "pending_manual_review";
+  const isKycReady = !kycQuery.isLoading && !kycQuery.isError;
+  const isKycVerified = isKycReady && kyc?.status === "verified";
+  const isKycPendingReview = isKycReady && kyc?.status === "pending_manual_review";
 
   return (
     <div className="space-y-4">
       {/* KYC Status Reminder Banner */}
-      {!isKycVerified && (
+      {kycQuery.isError && (
+        <div role="status" className="rounded-[14px] border border-warning/30 bg-warning-tint p-4 flex items-center justify-between gap-3">
+          <p className="t-body-sm font-semibold text-warning">{t("tenant.dues.apiErrorFallbackTitle")}</p>
+          <button
+            type="button"
+            onClick={() => void kycQuery.refetch()}
+            className="h-9 px-3 rounded-[10px] border border-warning/30 t-caption font-semibold text-warning shrink-0"
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      )}
+      {isKycReady && !isKycVerified && (
         <button
           type="button"
           onClick={() => setShowKycModal(true)}
@@ -133,7 +146,8 @@ export const TenantDuesView: React.FC = () => {
         >
           <div className="space-y-2.5">
             {dues.map((d) => {
-              const canPay = canTransactOnline && d.status !== "paid" && d.status !== "waived" && d.amount > 0;
+              const isPayableDue = canTransactOnline && d.status !== "paid" && d.status !== "waived" && d.amount > 0;
+              const canPay = isKycVerified && isPayableDue;
               return (
                 <div key={d.id} className="rounded-[14px] border border-hairline bg-surface p-4 space-y-3">
                   <div className="flex items-center justify-between gap-3">
@@ -163,6 +177,20 @@ export const TenantDuesView: React.FC = () => {
                       }`}
                     >
                       {openId === d.id ? t("tenant.dues.hidePay") : t("tenant.dues.pay")}
+                    </button>
+                  )}
+                  {isPayableDue && !isKycVerified && isKycPendingReview && (
+                    <div className="w-full min-h-11 rounded-[10px] border border-warning/30 bg-warning-tint/30 px-3 flex items-center justify-center t-caption font-semibold text-warning">
+                      {t("tenant.dashboard.kycReviewTitle")}
+                    </div>
+                  )}
+                  {isPayableDue && isKycReady && !isKycVerified && !isKycPendingReview && (
+                    <button
+                      type="button"
+                      onClick={() => setShowKycModal(true)}
+                      className="w-full min-h-11 rounded-[10px] border border-accent/30 bg-accent-tint t-body font-semibold text-accent"
+                    >
+                      {t("tenant.dashboard.kycRequiredTitle")}
                     </button>
                   )}
                   {openId === d.id && canPay && (

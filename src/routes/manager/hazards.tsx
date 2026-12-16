@@ -26,7 +26,7 @@ export const HazardsView: React.FC = () => {
 
   const resolveMut = useMutation({
     mutationFn: (id: string) => resolveManagerHazard(id, "resolved"),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.managerHazards(propertyId) }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.managerHazards(propertyId) }),
   });
 
   return (
@@ -39,6 +39,14 @@ export const HazardsView: React.FC = () => {
       onRetry={() => q.refetch()}
     >
       <div className="space-y-3">
+        {resolveMut.isError ? (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-danger/30 bg-danger/10 px-3 py-2 t-body-sm text-danger"
+          >
+            {(resolveMut.error as Error)?.message}
+          </div>
+        ) : null}
         {(q.data ?? []).map((h) => (
           <div key={h.id} className="rounded-[14px] border border-hairline bg-surface p-4">
             <div className="flex justify-between gap-3">
@@ -53,10 +61,11 @@ export const HazardsView: React.FC = () => {
             {h.status === "open" || h.status === "in_progress" ? (
               <button
                 type="button"
+                disabled={resolveMut.isPending}
                 onClick={() => resolveMut.mutate(h.id)}
-                className="mt-3 h-10 px-3 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold"
+                className="mt-3 h-10 px-3 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold disabled:opacity-50"
               >
-                Mark resolved
+                {resolveMut.isPending && resolveMut.variables === h.id ? "Resolving..." : "Mark resolved"}
               </button>
             ) : null}
           </div>
