@@ -228,10 +228,10 @@ export const LoginPage: React.FC = () => {
             <div className="pt-2 border-t border-accent/15 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => fillTestNumber("+918008281429", "123456")}
+                onClick={() => fillTestNumber("+910000000000", "123456")}
                 className="px-2.5 py-1 rounded-lg bg-surface border border-hairline t-micro text-ink font-mono hover:bg-accent-tint transition"
               >
-                Owner: +91 80082 81429
+                Owner: +91 00000 00000
               </button>
               <button
                 type="button"

@@ -32,7 +32,7 @@ const server = setupServer(
     }
     return HttpResponse.json({
       token: "jwt-owner",
-      user: { id: "u0", phone: "+918008281429", role: "owner", property_id: "prop-1" },
+      user: { id: "u0", phone: "+910000000000", role: "owner", property_id: "prop-1" },
     });
   }),
   http.post(`${API}/owner/join-requests/:id/activate`, async ({ request }) => {

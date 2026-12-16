@@ -29,13 +29,13 @@ describe("api/client proactive refresh", () => {
 
   it("proactive refresh fires at minute 12 and rotates token into tokenStore", async () => {
     setAccessToken("old-access-token");
-    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    setStoredUser({ id: "u1", role: "owner", phone: "+910000000000" });
 
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
         token: "fresh-access-token-12m",
-        user: { id: "u1", role: "owner", phone: "+918008281429" },
+        user: { id: "u1", role: "owner", phone: "+910000000000" },
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -71,7 +71,7 @@ describe("api/client proactive refresh", () => {
       ok: true,
       json: async () => ({
         token: "new-token-locked",
-        user: { id: "u1", role: "owner", phone: "+918008281429" },
+        user: { id: "u1", role: "owner", phone: "+910000000000" },
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -90,7 +90,7 @@ describe("api/client proactive refresh", () => {
       ok: true,
       json: async () => ({
         token: "reactive-refreshed-token",
-        user: { id: "u1", role: "owner", phone: "+918008281429" },
+        user: { id: "u1", role: "owner", phone: "+910000000000" },
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -410,7 +410,7 @@ describe("api/client proactive refresh", () => {
 describe("api/client non-JSON error bodies", () => {
   beforeEach(() => {
     setAccessToken("tok");
-    setStoredUser({ id: "u1", role: "tenant", phone: "+918008281429" });
+    setStoredUser({ id: "u1", role: "tenant", phone: "+910000000000" });
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -519,7 +519,7 @@ describe("api/client cross-tab refresh coordination", () => {
 
   it("consumes leader BroadcastChannel REFRESH_COMPLETED without calling /auth/refresh or storing token in storage", async () => {
     setAccessToken("stale-token", false);
-    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    setStoredUser({ id: "u1", role: "owner", phone: "+910000000000" });
     localStorage.setItem(
       "pg_token_refresh_lock",
       JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
@@ -535,7 +535,7 @@ describe("api/client cross-tab refresh coordination", () => {
       data: {
         type: "REFRESH_COMPLETED",
         token: "leader-new-token",
-        user: { id: "u1", role: "owner", phone: "+918008281429" },
+        user: { id: "u1", role: "owner", phone: "+910000000000" },
         failedToken: "stale-token",
       },
     });
@@ -591,7 +591,7 @@ describe("api/client cross-tab refresh coordination", () => {
 
   it("ignores stale or mismatched-account BroadcastChannel refresh results and propagates REFRESH_FAILED", async () => {
     setAccessToken("stale-token", false);
-    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    setStoredUser({ id: "u1", role: "owner", phone: "+910000000000" });
     localStorage.setItem(
       "pg_token_refresh_lock",
       JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
@@ -644,7 +644,7 @@ describe("api/client cross-tab refresh coordination", () => {
 
   it("aborts waiting refresh on logout (SESSION_ENDED) and ignores subsequent REFRESH_COMPLETED", async () => {
     setAccessToken("stale-token", false);
-    setStoredUser({ id: "u1", role: "owner", phone: "+918008281429" });
+    setStoredUser({ id: "u1", role: "owner", phone: "+910000000000" });
     localStorage.setItem(
       "pg_token_refresh_lock",
       JSON.stringify({ owner: "other-tab", expiresAt: Date.now() + 10_000 })
