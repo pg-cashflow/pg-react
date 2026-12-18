@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "firebase/app";
 import { browserSessionPersistence, getAuth, setPersistence } from "firebase/auth";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { initializeAppCheck, getToken, ReCaptchaEnterpriseProvider, type AppCheck } from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -35,16 +35,39 @@ if (typeof window !== "undefined") {
   void setPersistence(firebaseAuth, browserSessionPersistence).catch(() => {});
 }
 
-// Initialize Firebase App Check if site key is configured
+// Initialize Firebase App Check (fail-closed in production/staging builds)
 const appCheckKey = import.meta.env.VITE_FIREBASE_APPCHECK_KEY;
-if (typeof window !== "undefined" && appCheckKey) {
-  try {
-    initializeAppCheck(firebaseApp, {
-      provider: new ReCaptchaEnterpriseProvider(appCheckKey),
-      isTokenAutoRefreshEnabled: true,
-    });
-  } catch (err) {
-    console.warn("Firebase App Check initialization error:", err);
+let appCheckInstance: AppCheck | null = null;
+if (typeof window !== "undefined") {
+  if (appCheckKey) {
+    try {
+      appCheckInstance = initializeAppCheck(firebaseApp, {
+        provider: new ReCaptchaEnterpriseProvider(appCheckKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    } catch (err) {
+      if (import.meta.env.PROD) {
+        throw err instanceof Error ? err : new Error("Firebase App Check initialization failed");
+      }
+      console.warn("Firebase App Check initialization error:", err);
+    }
+  } else if (import.meta.env.PROD) {
+    throw new Error("Missing VITE_FIREBASE_APPCHECK_KEY in production/staging build");
   }
+}
+
+export async function getAppCheckToken(): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  if (!appCheckInstance) {
+    if (import.meta.env.PROD) {
+      throw new Error("Firebase App Check is not initialized");
+    }
+    return null;
+  }
+  const result = await getToken(appCheckInstance, false);
+  if (!result?.token) {
+    throw new Error("Failed to obtain Firebase App Check token");
+  }
+  return result.token;
 }
 

@@ -2,14 +2,18 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import type { User, UserRole, AuthTokenPayload } from "@pg/types";
 import { getStoredUser, setStoredUser, getInviteCode, setInviteCode, isPendingLogout, setPendingLogout, getSessionHint, setSessionHint } from "./storage";
 import { getAccessToken, setAccessToken, onAccessTokenChange } from "./tokenStore";
-import { exchangeFirebaseToken, refreshSession, logoutSession } from "@/api/auth";
+import { exchangeFirebaseToken, refreshSession, logoutSession, getMfaStatus } from "@/api/auth";
 import { scheduleProactiveRefresh, stopProactiveRefresh, ApiError } from "@/api/client";
 import { queryClient } from "@/lib/queryClient";
 import { clearServiceWorkerCaches } from "@/lib/session";
 import { clearPassbookCache } from "@/lib/passbookCache";
 import { toE164IndianPhone } from "@/lib/utils";
 
-export type SessionStatus = "online" | "degraded" | "anon";
+export type SessionStatus = "online" | "mfa_required" | "degraded" | "anon";
+
+function isPrivilegedRole(role: unknown): boolean {
+  return role === "owner" || role === "manager" || role === "platform_ops";
+}
 
 interface AuthContextType {
   token: string | null;
@@ -19,13 +23,17 @@ interface AuthContextType {
   tenantId: string | null;
   isPendingJoin: boolean;
   isAuthenticated: boolean;
+  mfaPending: boolean;
+  mfaEnrolled: boolean | null;
   isLoading: boolean;
   sessionStatus: SessionStatus;
   isDegraded: boolean;
   justActivated: boolean;
   consumeActivation: () => void;
   triggerActivation: () => void;
-  applySession: (rawToken: string, sessionUser: User, payload?: AuthTokenPayload) => void;
+  applySession: (rawToken: string, sessionUser: User, payload?: AuthTokenPayload, mfaFlags?: { mfa_required?: boolean; mfa_verified?: boolean }) => void;
+  completeMfaElevation: (rawToken: string, sessionUser: User) => void;
+  refreshMfaStatus: () => Promise<void>;
   sendPhoneOtp: (phone: string) => Promise<void>;
   confirmPhoneOtp: (otp: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
@@ -83,6 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>(() =>
     initialStored ? "degraded" : "anon"
   );
+  const [mfaEnrolled, setMfaEnrolled] = useState<boolean | null>(null);
   const sessionStatusRef = useRef<SessionStatus>(sessionStatus);
   sessionStatusRef.current = sessionStatus;
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -157,6 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUserId(null);
     setTenantId(null);
     setJustActivated(false);
+    setMfaEnrolled(null);
     setSessionStatus("anon");
     setSessionHint(null);
     setInviteCode("");
@@ -176,7 +186,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     endSession(true);
   }, [endSession]);
 
-  const applySession = useCallback((rawToken: string, sessionUser: User, payload?: AuthTokenPayload) => {
+  const refreshMfaStatus = useCallback(async () => {
+    try {
+      const st = await getMfaStatus();
+      setMfaEnrolled(st.enrolled);
+      if (st.required && !st.session_verified) {
+        setSessionStatus("mfa_required");
+      } else if (st.session_verified) {
+        setSessionStatus("online");
+      }
+    } catch {
+      setMfaEnrolled(null);
+    }
+  }, []);
+
+  const applySession = useCallback((
+    rawToken: string,
+    sessionUser: User,
+    payload?: AuthTokenPayload,
+    mfaFlags?: { mfa_required?: boolean; mfa_verified?: boolean }
+  ) => {
     clearRetryTimer();
     retryAttemptRef.current = 0;
     if (getStoredUser()?.id !== sessionUser.id) {
@@ -186,6 +215,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const jwtPayload = payload ?? parseJwt(rawToken);
     const resolvedRole = sessionUser.role ?? jwtPayload?.role;
     const tid = sessionUser.tenant_id || jwtPayload?.tenant_id || null;
+    const privileged = isPrivilegedRole(resolvedRole);
+    const mfaVerified = mfaFlags?.mfa_verified ?? jwtPayload?.mfa_verified ?? !privileged;
+    const mfaRequired = mfaFlags?.mfa_required ?? jwtPayload?.mfa_required ?? (privileged && !mfaVerified);
+
     setAccessToken(rawToken);
     setTokenState(rawToken);
     setUser(sessionUser);
@@ -196,10 +229,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUserId(sessionUser.id || jwtPayload?.user_id || jwtPayload?.sub || null);
     setTenantId(resolvedRole === "tenant" ? tid : null);
     setStoredUser(sessionUser);
-    setSessionStatus("online");
-    scheduleProactiveRefresh();
+
+    if (privileged && (mfaRequired || !mfaVerified)) {
+      setSessionStatus("mfa_required");
+      void refreshMfaStatus();
+    } else {
+      setSessionStatus("online");
+      scheduleProactiveRefresh();
+    }
     setIsLoading(false);
-  }, [clearRetryTimer]);
+  }, [clearRetryTimer, refreshMfaStatus]);
+
+  const completeMfaElevation = useCallback((rawToken: string, sessionUser: User) => {
+    const payload = parseJwt(rawToken) ?? undefined;
+    setMfaEnrolled(true);
+    applySession(rawToken, sessionUser, payload, { mfa_required: false, mfa_verified: true });
+  }, [applySession]);
 
   const updateUser = useCallback((patch: Partial<User>) => {
     setUser((prev) => {
@@ -302,7 +347,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isFirstEntry && (res.user.role === "owner" || res.user.role === "manager")) {
       setJustActivated(true);
     }
-    applySession(res.token, res.user, payload);
+    applySession(res.token, res.user, payload, {
+      mfa_required: res.mfa_required,
+      mfa_verified: res.mfa_verified,
+    });
     setInviteCode("");
   }, [applySession]);
 
@@ -410,7 +458,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isPendingJoin = role === "tenant" && !tenantId;
   const isDegraded = sessionStatus === "degraded";
-  const isAuthenticated = !isLoading && !!role && (!!token || isDegraded);
+  const mfaPending = sessionStatus === "mfa_required";
+  const isAuthenticated = !isLoading && !!role && !mfaPending && (!!token || isDegraded);
 
   const contextValue = useMemo<AuthContextType>(
     () => ({
@@ -421,6 +470,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       tenantId,
       isPendingJoin,
       isAuthenticated,
+      mfaPending,
+      mfaEnrolled,
       isLoading,
       sessionStatus,
       isDegraded,
@@ -428,6 +479,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       consumeActivation,
       triggerActivation,
       applySession,
+      completeMfaElevation,
+      refreshMfaStatus,
       sendPhoneOtp: handleSendPhoneOtp,
       confirmPhoneOtp: handleConfirmPhoneOtp,
       loginWithGoogle: handleGoogleLogin,
@@ -446,6 +499,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       tenantId,
       isPendingJoin,
       isAuthenticated,
+      mfaPending,
+      mfaEnrolled,
       isLoading,
       sessionStatus,
       isDegraded,
@@ -453,6 +508,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       consumeActivation,
       triggerActivation,
       applySession,
+      completeMfaElevation,
+      refreshMfaStatus,
       handleSendPhoneOtp,
       handleConfirmPhoneOtp,
       handleGoogleLogin,

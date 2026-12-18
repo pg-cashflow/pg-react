@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/common/ThemeToggle";
 import AuthLayout from "@/components/layout/AuthLayout";
 import { useLocale, formatAuthFlowError } from "@/i18n";
 import { OtpInput } from "@/components/shared/OtpInput";
+import { MfaChallengePanel } from "@/components/auth/MfaChallengePanel";
 import { isEmbeddedWebView } from "@/auth/firebaseGoogle";
 
 const GoogleMark: React.FC = () => (
@@ -31,7 +32,7 @@ const GoogleMark: React.FC = () => (
 
 export const LoginPage: React.FC = () => {
   const { t } = useLocale();
-  const { sendPhoneOtp, confirmPhoneOtp, loginWithGoogle, redirectError, clearRedirectError } = useAuth();
+  const { sendPhoneOtp, confirmPhoneOtp, loginWithGoogle, redirectError, clearRedirectError, mfaPending } = useAuth();
   const [invite, setInvite] = useState<string | null>(() => getInviteCode() || null);
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
@@ -277,7 +278,9 @@ export const LoginPage: React.FC = () => {
           </div>
         )}
 
-        {step === "phone" ? (
+        {mfaPending ? (
+          <MfaChallengePanel />
+        ) : step === "phone" ? (
           <form key="phone-form" onSubmit={handleSendOtp} className="space-y-4 animate-step-in">
             <div>
               <label className="block text-xs font-medium text-ink-muted mb-1.5 uppercase tracking-wider">

@@ -544,11 +544,15 @@ export interface AuthTokenPayload {
   exp: number;
   tenant_id?: string;
   property_id?: string;
+  mfa_required?: boolean;
+  mfa_verified?: boolean;
 }
 
 export interface LoginResponse {
   token: string;
   user: User;
+  mfa_required?: boolean;
+  mfa_verified?: boolean;
 }
 
 export interface TenantMeResponse extends Tenant {

@@ -55,12 +55,14 @@ export async function executeRefresh(failedToken: string | null): Promise<string
   }
 
   try {
+    const refreshHeaders = await buildRequestHeaders({
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
     const res = await timedFetch(`${API_BASE}/auth/refresh`, {
       method: "POST",
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: refreshHeaders,
     });
 
     if (!res.ok) {
@@ -508,6 +510,22 @@ function authHeaders(options: RequestInit): Record<string, string> {
   return headers;
 }
 
+async function buildRequestHeaders(options: RequestInit): Promise<Record<string, string>> {
+  const headers = authHeaders(options);
+  try {
+    const { getAppCheckToken } = await import("@/lib/firebase");
+    const appCheckToken = await getAppCheckToken();
+    if (appCheckToken) {
+      headers["X-Firebase-AppCheck"] = appCheckToken;
+    }
+  } catch (err) {
+    if (import.meta.env.PROD) {
+      throw err;
+    }
+  }
+  return headers;
+}
+
 function resolveUrl(path: string): string {
   let cleanPath = path.startsWith("/") ? path : `/${path}`;
   if (API_BASE.endsWith("/api") && cleanPath.startsWith("/api/")) {
@@ -592,7 +610,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     const res = await timedFetch(url, {
       ...options,
       credentials: options.credentials ?? "include",
-      headers: authHeaders(options),
+      headers: await buildRequestHeaders(options),
     });
 
     const isAuthEndpoint = path.startsWith("/auth/") || path === "/auth" || path.startsWith("/api/auth/") || path === "/api/auth";
@@ -635,7 +653,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
         const retryRes = await timedFetch(url, {
           ...options,
           credentials: options.credentials ?? "include",
-          headers: authHeaders(options),
+          headers: await buildRequestHeaders(options),
         });
         return await handleResponse(retryRes, () => retryRes.json() as Promise<T>, {
           allowSessionClearOn401: false,
@@ -669,7 +687,7 @@ export async function apiFetchBlob(path: string, options: RequestInit = {}): Pro
     const res = await timedFetch(url, {
       ...options,
       credentials: options.credentials ?? "include",
-      headers: authHeaders(options),
+      headers: await buildRequestHeaders(options),
     });
 
     const isAuthEndpoint = path.startsWith("/auth/") || path === "/auth" || path.startsWith("/api/auth/") || path === "/api/auth";
@@ -707,7 +725,7 @@ export async function apiFetchBlob(path: string, options: RequestInit = {}): Pro
         const retryRes = await timedFetch(url, {
           ...options,
           credentials: options.credentials ?? "include",
-          headers: authHeaders(options),
+          headers: await buildRequestHeaders(options),
         });
         return await handleResponse(retryRes, () => retryRes.blob(), {
           allowSessionClearOn401: false,

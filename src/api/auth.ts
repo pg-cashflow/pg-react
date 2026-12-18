@@ -130,9 +130,10 @@ export const getMfaStatus = (): Promise<MfaStatusResponse> => {
   return apiFetch<MfaStatusResponse>("/auth/mfa/status");
 };
 
-export const beginMfaEnroll = (): Promise<MfaEnrollResponse> => {
+export const beginMfaEnroll = (bootstrapToken: string): Promise<MfaEnrollResponse> => {
   return apiFetch<MfaEnrollResponse>("/auth/mfa/enroll", {
     method: "POST",
+    body: JSON.stringify({ bootstrap_token: bootstrapToken }),
   });
 };
 
