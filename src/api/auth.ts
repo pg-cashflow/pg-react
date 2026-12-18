@@ -109,3 +109,50 @@ export const mergeAuthIdentity = (
     }),
   });
 };
+
+export interface MfaStatusResponse {
+  required: boolean;
+  enrolled: boolean;
+  session_verified: boolean;
+}
+
+export interface MfaEnrollResponse {
+  secret: string;
+  otpauth_uri: string;
+}
+
+export interface MfaVerifyResponse extends LoginResponse {
+  mfa_verified: boolean;
+  recovery_codes?: string[];
+}
+
+export const getMfaStatus = (): Promise<MfaStatusResponse> => {
+  return apiFetch<MfaStatusResponse>("/auth/mfa/status");
+};
+
+export const beginMfaEnroll = (): Promise<MfaEnrollResponse> => {
+  return apiFetch<MfaEnrollResponse>("/auth/mfa/enroll", {
+    method: "POST",
+  });
+};
+
+export const confirmMfaEnroll = (code: string): Promise<MfaVerifyResponse> => {
+  return apiFetch<MfaVerifyResponse>("/auth/mfa/enroll/confirm", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+};
+
+export const verifyMfaTotp = (code: string): Promise<MfaVerifyResponse> => {
+  return apiFetch<MfaVerifyResponse>("/auth/mfa/verify", {
+    method: "POST",
+    body: JSON.stringify({ code }),
+  });
+};
+
+export const verifyMfaRecovery = (recoveryCode: string): Promise<MfaVerifyResponse> => {
+  return apiFetch<MfaVerifyResponse>("/auth/mfa/recovery", {
+    method: "POST",
+    body: JSON.stringify({ recovery_code: recoveryCode }),
+  });
+};
