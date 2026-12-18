@@ -82,8 +82,6 @@
   "preferences.invalidLocale",
   "preferences.invalidTheme",
   "preferences.noFields",
-  "push.endpointInvalid",
-  "push.endpointConflict",
   "payment.refundReasonLength",
   "payment.refundReasonCharacters",
   "payment.refundManagerLimitExceeded",

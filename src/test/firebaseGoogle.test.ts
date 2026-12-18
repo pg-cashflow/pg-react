@@ -5,9 +5,11 @@ const signInWithRedirectMock = vi.fn();
 const getRedirectResultMock = vi.fn();
 
 vi.mock("firebase/auth", () => ({
-  GoogleAuthProvider: vi.fn(() => ({
-    setCustomParameters: vi.fn(),
-  })),
+  GoogleAuthProvider: vi.fn(function () {
+    return {
+      setCustomParameters: vi.fn(),
+    };
+  }),
   signInWithPopup: signInWithPopupMock,
   signInWithRedirect: signInWithRedirectMock,
   getRedirectResult: getRedirectResultMock,
