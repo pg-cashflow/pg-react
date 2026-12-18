@@ -388,3 +388,21 @@ export const updateOwnerManagerCapabilities = (
     }
   );
 
+export interface OwnerManagerMfaBootstrapResponse {
+  bootstrap_token: string;
+  expires_at: string;
+  manager_id: string;
+}
+
+export const issueOwnerManagerMfaBootstrap = (
+  propertyId: string,
+  managerId: string
+): Promise<OwnerManagerMfaBootstrapResponse> =>
+  apiFetch<OwnerManagerMfaBootstrapResponse>(
+    `/owner/managers/${encodeURIComponent(managerId)}/mfa-bootstrap?property_id=${encodeURIComponent(propertyId)}`,
+    {
+      method: "POST",
+      headers: { "X-Property-ID": propertyId },
+    }
+  );
+

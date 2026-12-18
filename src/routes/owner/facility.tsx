@@ -29,11 +29,13 @@ import {
   Sparkles,
   ShieldCheck,
   CreditCard,
+  KeyRound,
 } from "lucide-react";
 import type { PropertyGamificationSettings } from "@pg/types";
 import { AddPropertyModal } from "@/components/owner/AddPropertyModal";
 import { QuickLayoutModal } from "@/components/owner/QuickLayoutModal";
 import { PaymentGatewaySettingsCard } from "@/components/owner/PaymentGatewaySettingsCard";
+import { ManagerMfaBootstrapModal } from "@/components/owner/ManagerMfaBootstrapModal";
 import { useLocale } from "@/i18n";
 
 export const OwnerFacilityView: React.FC = () => {
@@ -47,6 +49,7 @@ export const OwnerFacilityView: React.FC = () => {
   });
   const properties = propertiesQuery.data;
   const [propertyId, setPropertyId] = useState<string>("");
+  const [mfaBootstrapManager, setMfaBootstrapManager] = useState<{ id: string; phone: string } | null>(null);
 
   React.useEffect(() => {
     if (!propertyId && properties && properties.length > 0) {
@@ -57,6 +60,7 @@ export const OwnerFacilityView: React.FC = () => {
   }, [properties, propertyId]);
 
   const handlePropertyChange = async (newId: string) => {
+    setMfaBootstrapManager(null);
     setPropertyId(newId);
     setMsg(null);
     try {
@@ -564,23 +568,33 @@ export const OwnerFacilityView: React.FC = () => {
                             Active Warden · Added {new Date(m.created_at).toLocaleDateString()}
                           </div>
                         </div>
-                        {hasAll ? (
-                          <span className="inline-flex items-center gap-1 t-micro font-semibold text-success bg-success-tint px-2 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-3 h-3" /> Full Access
-                          </span>
-                        ) : (
+                        <div className="flex items-center gap-2">
                           <button
-                            onClick={() => updateCapsMutation.mutate({ managerId: m.id, grant: ALL_DELEGABLE_CAPS })}
-                            disabled={updateCapsMutation.isPending}
-                            className="t-micro font-semibold text-accent hover:underline flex items-center gap-1"
+                            type="button"
+                            onClick={() => setMfaBootstrapManager({ id: m.id, phone: m.phone })}
+                            className="t-micro font-semibold text-accent border border-accent/30 bg-accent-tint px-2.5 py-1 rounded-lg hover:bg-accent/15 flex items-center gap-1"
                           >
-                            {updateCapsMutation.isPending ? (
-                              <Loader2 className="w-3 h-3 animate-spin" />
-                            ) : (
-                              "Grant All Permissions"
-                            )}
+                            <KeyRound className="w-3 h-3" />
+                            Issue MFA Token
                           </button>
-                        )}
+                          {hasAll ? (
+                            <span className="inline-flex items-center gap-1 t-micro font-semibold text-success bg-success-tint px-2 py-0.5 rounded-full">
+                              <CheckCircle2 className="w-3 h-3" /> Full Access
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => updateCapsMutation.mutate({ managerId: m.id, grant: ALL_DELEGABLE_CAPS })}
+                              disabled={updateCapsMutation.isPending}
+                              className="t-micro font-semibold text-accent hover:underline flex items-center gap-1"
+                            >
+                              {updateCapsMutation.isPending ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                "Grant All Permissions"
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap gap-1.5 pt-1">
@@ -724,6 +738,11 @@ export const OwnerFacilityView: React.FC = () => {
         onSuccess={() => {
           setMsg({ type: "ok", text: "Floors and rooms generated successfully!" });
         }}
+      />
+      <ManagerMfaBootstrapModal
+        manager={mfaBootstrapManager}
+        propertyId={propertyId}
+        onClose={() => setMfaBootstrapManager(null)}
       />
     </div>
   );
