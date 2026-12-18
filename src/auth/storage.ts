@@ -96,7 +96,12 @@ export const setInviteCode = (code: string): void => {
   }
 };
 
+let inMemoryPendingLogout = false;
+
 export const isPendingLogout = (): boolean => {
+  if (inMemoryPendingLogout) {
+    return true;
+  }
   try {
     return localStorage.getItem(PENDING_LOGOUT_KEY) === "1";
   } catch {
@@ -105,6 +110,7 @@ export const isPendingLogout = (): boolean => {
 };
 
 export const setPendingLogout = (pending: boolean): void => {
+  inMemoryPendingLogout = pending;
   try {
     if (pending) {
       localStorage.setItem(PENDING_LOGOUT_KEY, "1");
@@ -112,7 +118,7 @@ export const setPendingLogout = (pending: boolean): void => {
       localStorage.removeItem(PENDING_LOGOUT_KEY);
     }
   } catch {
-    // ignore
+    // storage disabled or quota exceeded; in-memory flag remains authoritative
   }
 };
 
