@@ -1,4 +1,4 @@
-import { API_BASE } from "@/lib/constants";
+import { apiFetch } from "@/api/client";
 import { getAccessToken } from "@/auth/tokenStore";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -31,11 +31,7 @@ export async function subscribeToPush(): Promise<boolean> {
 
   const reg = await navigator.serviceWorker.ready;
 
-  const vapidRes = await fetch(`${API_BASE}/push/vapid-public-key`);
-  if (!vapidRes.ok) {
-    throw new Error("Failed to fetch VAPID public key from backend");
-  }
-  const { public_key: vapidKey } = (await vapidRes.json()) as { public_key: string };
+  const { public_key: vapidKey } = await apiFetch<{ public_key: string }>("/push/vapid-public-key");
   if (!vapidKey) {
     throw new Error("VAPID public key missing from backend response");
   }
@@ -46,12 +42,8 @@ export async function subscribeToPush(): Promise<boolean> {
   });
 
   const body = subscription.toJSON();
-  const res = await fetch(`${API_BASE}/tenant/push/subscribe`, {
+  await apiFetch("/tenant/push/subscribe", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify({
       endpoint: body.endpoint,
       keys: {
@@ -60,10 +52,6 @@ export async function subscribeToPush(): Promise<boolean> {
       },
     }),
   });
-
-  if (!res.ok) {
-    throw new Error("Failed to register subscription with server");
-  }
 
   return true;
 }
