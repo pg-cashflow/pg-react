@@ -55,10 +55,13 @@ export async function executeRefresh(failedToken: string | null): Promise<string
   }
 
   try {
-    const refreshHeaders = await buildRequestHeaders({
+    const refreshOpts: RequestInit = {
       headers: { "Content-Type": "application/json" },
       body: "{}",
-    });
+    };
+    const refreshHeaders = shouldAttachAppCheck()
+      ? await buildRequestHeaders(refreshOpts)
+      : authHeaders(refreshOpts);
     const res = await timedFetch(`${API_BASE}/auth/refresh`, {
       method: "POST",
       credentials: "include",
@@ -510,8 +513,15 @@ function authHeaders(options: RequestInit): Record<string, string> {
   return headers;
 }
 
+function shouldAttachAppCheck(): boolean {
+  return Boolean(import.meta.env.VITE_FIREBASE_APPCHECK_KEY) || Boolean(import.meta.env.PROD);
+}
+
 async function buildRequestHeaders(options: RequestInit): Promise<Record<string, string>> {
   const headers = authHeaders(options);
+  if (!shouldAttachAppCheck()) {
+    return headers;
+  }
   try {
     const { getAppCheckToken } = await import("@/lib/firebase");
     const appCheckToken = await getAppCheckToken();
@@ -607,10 +617,13 @@ async function timedFetch(url: string, init: RequestInit): Promise<Response> {
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = resolveUrl(path);
   try {
+    const reqHeaders = shouldAttachAppCheck()
+      ? await buildRequestHeaders(options)
+      : authHeaders(options);
     const res = await timedFetch(url, {
       ...options,
       credentials: options.credentials ?? "include",
-      headers: await buildRequestHeaders(options),
+      headers: reqHeaders,
     });
 
     const isAuthEndpoint = path.startsWith("/auth/") || path === "/auth" || path.startsWith("/api/auth/") || path === "/api/auth";
@@ -650,10 +663,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
       const canReplay = isSafeMethod || Boolean(getIdempotencyHeader(options.headers));
 
       if (newToken && canReplay) {
+        const retryHeaders = shouldAttachAppCheck()
+          ? await buildRequestHeaders(options)
+          : authHeaders(options);
         const retryRes = await timedFetch(url, {
           ...options,
           credentials: options.credentials ?? "include",
-          headers: await buildRequestHeaders(options),
+          headers: retryHeaders,
         });
         return await handleResponse(retryRes, () => retryRes.json() as Promise<T>, {
           allowSessionClearOn401: false,
@@ -684,10 +700,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 export async function apiFetchBlob(path: string, options: RequestInit = {}): Promise<Blob> {
   const url = resolveUrl(path);
   try {
+    const reqHeaders = shouldAttachAppCheck()
+      ? await buildRequestHeaders(options)
+      : authHeaders(options);
     const res = await timedFetch(url, {
       ...options,
       credentials: options.credentials ?? "include",
-      headers: await buildRequestHeaders(options),
+      headers: reqHeaders,
     });
 
     const isAuthEndpoint = path.startsWith("/auth/") || path === "/auth" || path.startsWith("/api/auth/") || path === "/api/auth";
@@ -722,10 +741,13 @@ export async function apiFetchBlob(path: string, options: RequestInit = {}): Pro
       const newToken = await requestTokenRefresh(originalToken);
       const canReplay = isSafeMethod || Boolean(getIdempotencyHeader(options.headers));
       if (newToken && canReplay) {
+        const retryHeaders = shouldAttachAppCheck()
+          ? await buildRequestHeaders(options)
+          : authHeaders(options);
         const retryRes = await timedFetch(url, {
           ...options,
           credentials: options.credentials ?? "include",
-          headers: await buildRequestHeaders(options),
+          headers: retryHeaders,
         });
         return await handleResponse(retryRes, () => retryRes.blob(), {
           allowSessionClearOn401: false,
