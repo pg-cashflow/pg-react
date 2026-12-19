@@ -180,7 +180,7 @@ export const MfaChallengePanel: React.FC = () => {
           </p>
           <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs space-y-1 break-all">
             <div className="font-mono font-semibold">{enrollSecret}</div>
-            {enrollUri && <div className="text-ink-muted text-[11px]">{enrollUri}</div>}
+            {enrollUri && <div className="text-ink-muted t-micro">{enrollUri}</div>}
           </div>
           <input
             type="text"
