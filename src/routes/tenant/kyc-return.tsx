@@ -11,7 +11,7 @@ export const TenantKYCReturnView: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [status, setStatus] = useState<"CONFIRMING" | "VERIFIED" | "AADHAAR_NOT_LINKED" | "PENDING_MANUAL_REVIEW" | "FAILED" | "STILL_PENDING">("CONFIRMING");
+  const [status, setStatus] = useState<"CONFIRMING" | "VERIFIED" | "AADHAAR_NOT_LINKED" | "PENDING_MANUAL_REVIEW" | "FAILED" | "EXPIRED" | "REVOKED" | "STILL_PENDING">("CONFIRMING");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,6 +70,28 @@ export const TenantKYCReturnView: React.FC = () => {
         }
         setStatus("FAILED");
         setErrorMessage("Identity verification was rejected.");
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
+        return true;
+      }
+
+      if (v.status === "expired") {
+        if (pollTimerRef.current) {
+          clearTimeout(pollTimerRef.current);
+          pollTimerRef.current = null;
+        }
+        setStatus("EXPIRED");
+        setErrorMessage("Your DigiLocker verification session expired. Please restart KYC or upload a document.");
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
+        return true;
+      }
+
+      if (v.status === "revoked") {
+        if (pollTimerRef.current) {
+          clearTimeout(pollTimerRef.current);
+          pollTimerRef.current = null;
+        }
+        setStatus("REVOKED");
+        setErrorMessage("Your KYC consent was revoked and stored identity data has been cleared. You may start a fresh verification at any time.");
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;
       }
@@ -201,6 +223,26 @@ export const TenantKYCReturnView: React.FC = () => {
             className="w-full py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink/90 transition-colors"
           >
             {t("kyc.digilocker.tryAgain")}
+          </button>
+        </div>
+      )}
+
+      {(status === "EXPIRED" || status === "REVOKED") && (
+        <div className="p-6 rounded-[16px] bg-warning-tint border border-warning/20 text-center space-y-4">
+          <Clock className="w-12 h-12 text-warning mx-auto" />
+          <div>
+            <p className="t-h2 font-semibold text-warning">
+              {status === "EXPIRED" ? "Verification session expired" : "KYC consent revoked"}
+            </p>
+            <p className="t-body-sm text-ink-muted mt-1">
+              {errorMessage}
+            </p>
+          </div>
+          <button
+            onClick={() => navigate({ to: "/tenant" })}
+            className="w-full py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand/90 transition-colors"
+          >
+            {status === "EXPIRED" ? t("kyc.digilocker.uploadFallback") : t("kyc.digilocker.tryAgain")}
           </button>
         </div>
       )}
