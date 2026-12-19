@@ -139,7 +139,7 @@ describe("AUTH-02 logout reliability", () => {
     });
 
     setAccessToken("access-jwt");
-    logoutSessionMock.mockResolvedValue({ ok: true });
+    logoutSessionMock.mockResolvedValue({ ok: true, revoked: true });
 
     await renderProvider();
 
@@ -156,6 +156,7 @@ describe("AUTH-02 logout reliability", () => {
     });
 
     expect(logoutSessionMock).toHaveBeenCalledTimes(1);
+    expect(logoutSessionMock).toHaveBeenCalledWith("access-jwt");
     expect(result).toEqual({ status: "revoked", sessionCleared: true });
     expect(latestAuth!.logoutStatus).toBe("revoked");
     expect(isPendingLogout()).toBe(false);
@@ -167,7 +168,7 @@ describe("AUTH-02 logout reliability", () => {
     });
 
     setAccessToken("access-jwt");
-    logoutSessionMock.mockResolvedValue({ ok: true });
+    logoutSessionMock.mockResolvedValue({ ok: true, revoked: true });
 
     await renderProvider();
 
@@ -244,7 +245,7 @@ describe("AUTH-02 logout reliability", () => {
   it("transitions status to revoked when a retry succeeds", async () => {
     logoutSessionMock
       .mockRejectedValueOnce(new Error("temporary 503"))
-      .mockResolvedValueOnce({ ok: true });
+      .mockResolvedValueOnce({ ok: true, revoked: true });
 
     await renderProvider();
 
@@ -270,10 +271,10 @@ describe("AUTH-02 logout reliability", () => {
   });
 
   it("deduplicates concurrent logout calls into one revocation workflow", async () => {
-    let resolveLogout!: (v: { ok: boolean }) => void;
+    let resolveLogout!: (v: { ok: boolean; revoked: boolean }) => void;
     logoutSessionMock.mockImplementation(
       () =>
-        new Promise<{ ok: boolean }>((resolve) => {
+        new Promise<{ ok: boolean; revoked: boolean }>((resolve) => {
           resolveLogout = resolve;
         })
     );
@@ -294,7 +295,7 @@ describe("AUTH-02 logout reliability", () => {
     expect(logoutSessionMock).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolveLogout({ ok: true });
+      resolveLogout({ ok: true, revoked: true });
       const [r1, r2] = await Promise.all([p1, p2]);
       expect(r1).toEqual({ status: "revoked", sessionCleared: true });
       expect(r2).toEqual({ status: "revoked", sessionCleared: true });
@@ -304,7 +305,7 @@ describe("AUTH-02 logout reliability", () => {
   it("continues pending logout retries after AuthProvider unmounts", async () => {
     logoutSessionMock
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce({ ok: true });
+      .mockResolvedValueOnce({ ok: true, revoked: true });
 
     await renderProvider();
 
@@ -346,4 +347,51 @@ describe("AUTH-02 logout reliability", () => {
     expect(logoutSessionMock).toHaveBeenCalled();
     expect(latestAuth!.logoutStatus).toBe("unconfirmed");
   });
+  it("marks an explicit revoked=false response unconfirmed without retrying", async () => {
+    setAccessToken("access-jwt");
+    logoutSessionMock.mockResolvedValue({ ok: true, revoked: false });
+
+    await renderProvider();
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    let result: Awaited<ReturnType<NonNullable<typeof latestAuth>["logout"]>> | undefined;
+    await act(async () => {
+      result = await latestAuth!.logout();
+    });
+
+    expect(logoutSessionMock).toHaveBeenCalledTimes(1);
+    expect(logoutSessionMock).toHaveBeenCalledWith("access-jwt");
+    expect(result).toEqual({ status: "unconfirmed", sessionCleared: true });
+    expect(latestAuth!.logoutStatus).toBe("unconfirmed");
+    expect(isPendingLogout()).toBe(false);
+  });
+
+  it("reuses the captured Bearer token after a transient logout failure", async () => {
+    setAccessToken("access-jwt");
+    logoutSessionMock
+      .mockRejectedValueOnce(new Error("temporary 503"))
+      .mockResolvedValueOnce({ ok: true, revoked: true });
+
+    await renderProvider();
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    let result: Awaited<ReturnType<NonNullable<typeof latestAuth>["logout"]>> | undefined;
+    act(() => {
+      void latestAuth!.logout().then((value) => {
+        result = value;
+      });
+    });
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(logoutSessionMock).toHaveBeenNthCalledWith(1, "access-jwt");
+    expect(logoutSessionMock).toHaveBeenNthCalledWith(2, "access-jwt");
+    expect(result).toEqual({ status: "revoked", sessionCleared: true });
+  });
+
 });

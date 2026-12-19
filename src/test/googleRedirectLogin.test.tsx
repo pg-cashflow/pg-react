@@ -25,7 +25,7 @@ vi.mock("@/api/auth", () => ({
     const { ApiError: ClientApiError } = await import("@/api/client");
     throw new ClientApiError(401, "missing refresh token");
   },
-  logoutSession: vi.fn().mockResolvedValue({ ok: true }),
+  logoutSession: vi.fn().mockResolvedValue({ ok: true, revoked: true }),
 }));
 
 vi.mock("@/components/layout/AuthLayout", () => ({

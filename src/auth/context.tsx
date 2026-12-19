@@ -146,8 +146,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [endSession]);
 
   const logout = useCallback((): Promise<LogoutResult> => {
+    const accessToken = getAccessToken();
     endSession();
-    return requestServerLogout();
+    return requestServerLogout(accessToken);
   }, [endSession]);
 
   const refreshMfaStatus = useCallback(async () => {

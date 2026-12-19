@@ -35,16 +35,24 @@ export const refreshSession = async (): Promise<LoginResponse> => {
   return { token, user };
 };
 
-export const logoutSession = async (): Promise<{ ok: boolean }> => {
-  const result = await apiFetch<{ ok: boolean }>("/auth/logout", {
-    method: "POST",
-  });
-  // Some older servers return a 2xx response with ok=false when revocation
-  // fails. Treat that as a retryable failure, not a completed logout.
-  if (result?.ok !== true) {
-    throw new ApiError(503, "Server-side session revocation is still pending.");
+export interface LogoutSessionResponse {
+  ok: true;
+  revoked: boolean;
+}
+
+export const logoutSession = async (accessToken: string | null = null): Promise<LogoutSessionResponse> => {
+  const headers: Record<string, string> = {};
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
   }
-  return result;
+  const result = await apiFetch<{ ok: boolean; revoked?: unknown }>("/auth/logout", {
+    method: "POST",
+    headers,
+  });
+  if (result?.ok !== true || typeof result.revoked !== "boolean") {
+    throw new ApiError(503, "Server-side session revocation is still unconfirmed.");
+  }
+  return { ok: true, revoked: result.revoked };
 };
 
 export interface ActiveSession {

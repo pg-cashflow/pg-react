@@ -29,6 +29,49 @@ describe("logoutSession", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ ok: true, revoked: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+    );
+
+    await expect(logoutSession()).resolves.toEqual({ ok: true, revoked: true });
+  });
+  it("sends the captured access token as a Bearer header", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, revoked: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(logoutSession("logout-access-token")).resolves.toEqual({ ok: true, revoked: true });
+
+    const requestInit = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    const headers = new Headers(requestInit?.headers);
+    expect(headers.get("Authorization")).toBe("Bearer logout-access-token");
+  });
+
+  it("preserves an explicit unconfirmed revocation result", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ ok: true, revoked: false }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+    );
+
+    await expect(logoutSession(null)).resolves.toEqual({ ok: true, revoked: false });
+  });
+
+  it("rejects a response that omits the revocation confirmation", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
         new Response(JSON.stringify({ ok: true }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
@@ -36,6 +79,10 @@ describe("logoutSession", () => {
       )
     );
 
-    await expect(logoutSession()).resolves.toEqual({ ok: true });
+    await expect(logoutSession(null)).rejects.toMatchObject({
+      name: "ApiError",
+      status: 503,
+    } satisfies Partial<ApiError>);
   });
+
 });
