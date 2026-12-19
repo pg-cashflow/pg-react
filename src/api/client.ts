@@ -347,6 +347,10 @@ function getIdempotencyHeader(headers?: HeadersInit): string | undefined {
   }
 }
 
+function isAccessRevokedError(errorCode: string | undefined, errorMsg: string): boolean {
+  return errorCode === "auth.accessRevoked" || /access revoked/i.test(errorMsg);
+}
+
 async function handleResponse<T>(
   res: Response,
   parse: () => Promise<T>,
@@ -370,15 +374,18 @@ async function handleResponse<T>(
     }
 
     const isStepUp = isStepUpAuthChallenge(401, errorCode, errorMsg);
+    const isRevoked = isAccessRevokedError(errorCode, errorMsg);
 
     if (opts.allowSessionClearOn401 !== false && !isStepUp) {
       const hadPriorSession = Boolean(getAccessToken() || getStoredUser());
       setAccessToken(null);
       setStoredUser(null);
       stopProactiveRefresh();
-      if (hadPriorSession) {
+      if (hadPriorSession || isRevoked) {
         window.dispatchEvent(
-          new CustomEvent("pg:unauthorized", { detail: { reason: "session_ended" } })
+          new CustomEvent("pg:unauthorized", {
+            detail: { reason: isRevoked ? "access_revoked" : "session_ended" },
+          })
         );
       }
     }
@@ -653,6 +660,15 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
       if (isStepUp) {
         throw new ApiError(401, errorMsg || "Step-up authorization required", errorCode, details);
       }
+      if (isAccessRevokedError(errorCode, errorMsg)) {
+        setAccessToken(null);
+        setStoredUser(null);
+        stopProactiveRefresh();
+        window.dispatchEvent(
+          new CustomEvent("pg:unauthorized", { detail: { reason: "access_revoked" } })
+        );
+        throw new ApiError(401, mapApiErrorMessage(401, errorMsg || "Access revoked"), errorCode, details);
+      }
 
       const originalToken = getAccessToken();
       const hasPriorSession = Boolean(originalToken || getStoredUser());
@@ -735,6 +751,15 @@ export async function apiFetchBlob(path: string, options: RequestInit = {}): Pro
 
       if (isStepUp) {
         throw new ApiError(401, errorMsg || "Step-up authorization required", errorCode, details);
+      }
+      if (isAccessRevokedError(errorCode, errorMsg)) {
+        setAccessToken(null);
+        setStoredUser(null);
+        stopProactiveRefresh();
+        window.dispatchEvent(
+          new CustomEvent("pg:unauthorized", { detail: { reason: "access_revoked" } })
+        );
+        throw new ApiError(401, mapApiErrorMessage(401, errorMsg || "Access revoked"), errorCode, details);
       }
 
       const originalToken = getAccessToken();
@@ -965,6 +990,24 @@ export async function apiUpload<T>(
   const initial = await sendXhr(buildHeaders(options.headers));
 
   if (initial.status === 401 && !isAuthEndpoint) {
+    let errorMsg = "";
+    let errorCode: string | undefined;
+    try {
+      const data = JSON.parse(initial.text);
+      errorMsg = data.message || data.error || "";
+      if (typeof data.code === "string") errorCode = data.code;
+    } catch {
+      // ignore non-json
+    }
+    if (isAccessRevokedError(errorCode, errorMsg)) {
+      setAccessToken(null);
+      setStoredUser(null);
+      stopProactiveRefresh();
+      window.dispatchEvent(
+        new CustomEvent("pg:unauthorized", { detail: { reason: "access_revoked" } })
+      );
+      throw new ApiError(401, mapApiErrorMessage(401, errorMsg || "Access revoked"), errorCode);
+    }
     const originalToken = getAccessToken();
     const hasPriorSession = Boolean(originalToken || getStoredUser());
     if (hasPriorSession) {

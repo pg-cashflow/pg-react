@@ -6,6 +6,8 @@ import {
   getLastRefreshError,
   requestTokenRefresh,
   apiFetch,
+  apiFetchBlob,
+  apiUpload,
 } from "./client";
 import { getAccessToken, handleSyncMessage, setAccessToken } from "../auth/tokenStore";
 import { getStoredUser, setStoredUser } from "../auth/storage";
@@ -673,6 +675,153 @@ describe("api/client cross-tab refresh coordination", () => {
     expect(getAccessToken()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     localStorage.removeItem("pg_token_refresh_lock");
+  });
+});
+
+describe("C2-FE-01 terminal 401 auth.accessRevoked handling", () => {
+  beforeEach(() => {
+    stopProactiveRefresh();
+    setAccessToken("active-token", false);
+    setStoredUser({ id: "u1", role: "owner", phone: "+910000000000" });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("apiFetch terminates session on 401 auth.accessRevoked without calling refresh", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      clone() {
+        return {
+          json: async () => ({ error: "access revoked", code: "auth.accessRevoked" }),
+        };
+      },
+      json: async () => ({ error: "access revoked", code: "auth.accessRevoked" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const events: CustomEvent[] = [];
+    const listener = (e: Event) => events.push(e as CustomEvent);
+    window.addEventListener("pg:unauthorized", listener);
+
+    await expect(apiFetch("/api/owner/dashboard")).rejects.toMatchObject({
+      status: 401,
+      code: "auth.accessRevoked",
+    });
+
+    window.removeEventListener("pg:unauthorized", listener);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBeNull();
+    expect(events).toHaveLength(1);
+    expect(events[0].detail?.reason).toBe("access_revoked");
+  });
+
+  it("apiFetchBlob terminates session on 401 auth.accessRevoked without calling refresh", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      clone() {
+        return {
+          json: async () => ({ error: "access revoked", code: "auth.accessRevoked" }),
+        };
+      },
+      json: async () => ({ error: "access revoked", code: "auth.accessRevoked" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const events: CustomEvent[] = [];
+    const listener = (e: Event) => events.push(e as CustomEvent);
+    window.addEventListener("pg:unauthorized", listener);
+
+    await expect(apiFetchBlob("/api/owner/receipts/1/pdf")).rejects.toMatchObject({
+      status: 401,
+      code: "auth.accessRevoked",
+    });
+
+    window.removeEventListener("pg:unauthorized", listener);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBeNull();
+    expect(events).toHaveLength(1);
+    expect(events[0].detail?.reason).toBe("access_revoked");
+  });
+
+  it("apiUpload terminates session on 401 auth.accessRevoked without background refresh", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    class MockXHR {
+      status = 401;
+      responseText = JSON.stringify({ error: "access revoked", code: "auth.accessRevoked" });
+      timeout = 0;
+      withCredentials = false;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+      ontimeout: (() => void) | null = null;
+      upload = { onprogress: null as ((e: ProgressEvent) => void) | null };
+      open() {}
+      setRequestHeader() {}
+      send() {
+        queueMicrotask(() => this.onload?.());
+      }
+      abort() {}
+    }
+    vi.stubGlobal("XMLHttpRequest", MockXHR);
+
+    const events: CustomEvent[] = [];
+    const listener = (e: Event) => events.push(e as CustomEvent);
+    window.addEventListener("pg:unauthorized", listener);
+
+    const fd = new FormData();
+    fd.append("file", new Blob(["abc"], { type: "text/plain" }), "test.txt");
+    await expect(apiUpload("/api/tenant/kyc/upload", fd)).rejects.toMatchObject({
+      status: 401,
+      code: "auth.accessRevoked",
+    });
+
+    window.removeEventListener("pg:unauthorized", listener);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getAccessToken()).toBeNull();
+    expect(events).toHaveLength(1);
+    expect(events[0].detail?.reason).toBe("access_revoked");
+  });
+
+  it("apiFetch retains refresh flow on ordinary expired 401 without auth.accessRevoked", async () => {
+    const fetchMock = vi
+      .fn()
+      // 1st call: expired token
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        clone() {
+          return { json: async () => ({ error: "token expired", code: "auth.tokenExpired" }) };
+        },
+        json: async () => ({ error: "token expired", code: "auth.tokenExpired" }),
+      })
+      // 2nd call: /api/auth/refresh succeeds
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          token: "refreshed-token",
+          user: { id: "u1", role: "owner", phone: "+910000000000" },
+        }),
+      })
+      // 3rd call: retried GET succeeds
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiFetch<{ ok: boolean }>("/api/owner/dashboard");
+    expect(result).toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(getAccessToken()).toBe("refreshed-token");
   });
 });
 
