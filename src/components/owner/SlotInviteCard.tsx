@@ -147,10 +147,10 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
         <div>
           <h3 className="font-semibold text-base text-ink flex items-center gap-2">
             <DoorOpen className="w-5 h-5 text-accent" />
-            Room-Bound Slot Invites
+            {t("owner.slotInvites.title")}
           </h3>
           <p className="text-xs text-ink-muted mt-0.5">
-            Create tenant invite links bound to specific property rooms with verified bed capacity.
+            {t("owner.slotInvites.subtitle")}
           </p>
         </div>
 
@@ -158,7 +158,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
           <div className="flex items-center gap-2 text-xs bg-bg border border-hairline rounded-xl px-3 py-1.5 self-start sm:self-auto">
             <Users className="w-3.5 h-3.5 text-accent" />
             <span>
-              <strong>{occupancyQuery.data.occupied_beds}</strong> / {occupancyQuery.data.capacity_beds} beds occupied
+              <strong>{occupancyQuery.data.occupied_beds}</strong> / {occupancyQuery.data.capacity_beds} {t("owner.slotInvites.bedsOccupied")}
             </span>
             <span className="text-hairline">|</span>
             <span className="text-success font-medium">
@@ -178,17 +178,17 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
       {/* Step 1: Select Floor & Room */}
       <div className="space-y-3">
         <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider block">
-          1. Select Floor & Room
+          {t("owner.slotInvites.step1Title")}
         </label>
 
         {occupancyQuery.isLoading ? (
           <div className="flex items-center gap-2 text-xs text-ink-muted py-4">
             <Loader2 className="w-4 h-4 animate-spin" />
-            Loading floor and room occupancy...
+            {t("owner.slotInvites.loadingOccupancy")}
           </div>
         ) : floors.length === 0 ? (
           <p className="text-xs text-ink-muted py-2">
-            No rooms registered for this property yet. Add rooms in Property Settings first.
+            {t("owner.slotInvites.noRooms")}
           </p>
         ) : (
           <div className="space-y-3">
@@ -211,7 +211,10 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                         : "bg-bg text-ink border-hairline hover:bg-hairline/20"
                     }`}
                   >
-                    {fl.floor_name || `Floor ${fl.floor_number}`} ({fl.vacant_beds} vacant)
+                    {t("owner.slotInvites.floorOption", {
+                      floor: fl.floor_name || t("owner.slotInvites.floorNumber", { num: fl.floor_number }),
+                      vacant: fl.vacant_beds,
+                    })}
                   </button>
                 );
               })}
@@ -240,7 +243,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   >
                     <div className="flex items-start justify-between gap-1">
                       <span className="font-semibold text-sm text-ink">
-                        Room {rm.room_number}
+                        {t("owner.slotInvites.roomLabel", { room: rm.room_number })}
                       </span>
                       <span
                         className={`t-micro font-semibold px-2 py-0.5 rounded-full ${
@@ -249,13 +252,13 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                             : "bg-success/10 text-success border border-success/20"
                         }`}
                       >
-                        {isFull ? "Full" : `${rm.vacant_beds} bed free`}
+                        {isFull ? t("owner.slotInvites.full") : t("owner.slotInvites.bedsFree", { count: rm.vacant_beds })}
                       </span>
                     </div>
 
                     <div className="text-xs text-ink-muted mt-1.5 flex items-center justify-between">
-                      <span>Capacity: {rm.capacity} beds</span>
-                      <span>Occupied: {rm.occupied_beds}</span>
+                      <span>{t("owner.slotInvites.capacityLabel", { count: rm.capacity })}</span>
+                      <span>{t("owner.slotInvites.occupiedLabel", { count: rm.occupied_beds })}</span>
                     </div>
 
                     {rm.tenant_names && rm.tenant_names.length > 0 && (
@@ -276,17 +279,17 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
         <div className="p-4 rounded-xl bg-bg border border-hairline space-y-4">
           <div className="flex items-center justify-between border-b border-hairline pb-2.5">
             <span className="text-xs font-semibold text-ink">
-              Invite Settings for Room {selectedRoom.room_number}
+              {t("owner.slotInvites.settingsForRoom", { room: selectedRoom.room_number })}
             </span>
             <span className="t-micro text-ink-muted">
-              Capacity: {selectedRoom.capacity} beds ({selectedRoom.occupied_beds} occupied)
+              {t("owner.slotInvites.capacityOccupied", { capacity: selectedRoom.capacity, occupied: selectedRoom.occupied_beds })}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="text-xs font-medium text-ink-muted block mb-1">
-                Monthly Rent (₹)
+                {t("owner.slotInvites.monthlyRent")}
               </label>
               <input
                 type="number"
@@ -302,7 +305,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
 
             <div>
               <label className="text-xs font-medium text-ink-muted block mb-1">
-                Security Deposit (₹)
+                {t("owner.slotInvites.securityDeposit")}
               </label>
               <input
                 type="number"
@@ -318,7 +321,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
 
             <div>
               <label className="text-xs font-medium text-ink-muted block mb-1">
-                Due Day of Month (1–28)
+                {t("owner.slotInvites.dueDay")}
               </label>
               <input
                 type="number"
@@ -338,7 +341,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
             <div className="space-y-2 p-3 rounded-xl bg-danger/10 border border-danger/20 text-xs text-danger">
               <div className="flex items-center gap-2 font-medium">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
-                This room is currently at maximum capacity ({selectedRoom.capacity} beds).
+                {t("owner.slotInvites.maxCapacityWarning", { count: selectedRoom.capacity })}
               </div>
               <label className="flex items-center gap-2 cursor-pointer mt-1">
                 <input
@@ -348,13 +351,13 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   className="rounded border-hairline text-accent focus:ring-accent"
                 />
                 <span className="font-semibold text-ink">
-                  Allow over-capacity assignment for this invite
+                  {t("owner.slotInvites.allowOverCapacity")}
                 </span>
               </label>
               {allowOverCapacity && (
                 <input
                   type="text"
-                  placeholder="Reason for extra bed / over-capacity..."
+                  placeholder={t("owner.slotInvites.overCapacityPlaceholder")}
                   value={overCapacityReason}
                   onChange={(e) => setOverCapacityReason(e.target.value)}
                   className="w-full px-3 py-1.5 text-xs rounded-lg border border-hairline bg-surface text-ink focus:outline-none"
@@ -369,11 +372,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
             const isReasonMissing = requiresReason && !overCapacityReason.trim();
             const isDisabled = createMutation.isPending || (isFull && !allowOverCapacity) || isReasonMissing;
 
-            let buttonLabel = `Generate Room ${selectedRoom.room_number} Invite Link`;
+            let buttonLabel = t("owner.slotInvites.generateBtn", { room: selectedRoom.room_number });
             if (isFull && !allowOverCapacity) {
-              buttonLabel = `Room ${selectedRoom.room_number} is Full`;
+              buttonLabel = t("owner.slotInvites.roomFullBtn", { room: selectedRoom.room_number });
             } else if (isReasonMissing) {
-              buttonLabel = `Reason Required for Over-Capacity`;
+              buttonLabel = t("owner.slotInvites.reasonRequiredBtn");
             }
 
             return (
@@ -400,10 +403,10 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
         <div className="p-4 rounded-xl bg-accent-tint/40 border border-accent/40 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-accent uppercase tracking-wider flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> New Invite Link Created
+              <Check className="w-4 h-4" /> {t("owner.slotInvites.createdTitle")}
             </span>
             <span className="t-micro text-ink-muted font-mono">
-              Valid until: {new Date(successInvite.expires_at).toLocaleDateString()}
+              {t("owner.slotInvites.validUntil", { date: new Date(successInvite.expires_at).toLocaleDateString() })}
             </span>
           </div>
 
@@ -421,7 +424,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
               ) : (
                 <Copy className="w-4 h-4" />
               )}
-              {copiedCode === successInvite.code ? "Link Copied!" : "Copy Join Link"}
+              {copiedCode === successInvite.code ? t("owner.slotInvites.linkCopied") : t("owner.slotInvites.copyJoinLink")}
             </button>
 
             <a
@@ -431,7 +434,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
               className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface border border-hairline text-ink text-xs font-semibold hover:bg-hairline/20 transition"
             >
               <Share2 className="w-4 h-4" />
-              WhatsApp
+              {t("owner.slotInvites.whatsapp")}
             </a>
           </div>
         </div>
@@ -444,7 +447,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
           onClick={() => setShowActiveInvites(!showActiveInvites)}
           className="w-full flex items-center justify-between text-xs font-semibold text-ink-muted uppercase tracking-wider hover:text-ink transition"
         >
-          <span>Active Open Invites ({slotInvitesQuery.data?.length ?? 0})</span>
+          <span>{t("owner.slotInvites.activeTitle", { count: slotInvitesQuery.data?.length ?? 0 })}</span>
           {showActiveInvites ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
 
@@ -452,11 +455,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
           <div className="space-y-2">
             {slotInvitesQuery.isLoading ? (
               <div className="text-xs text-ink-muted py-2 flex items-center gap-2">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading open invites...
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t("owner.slotInvites.loadingOpen")}
               </div>
             ) : (slotInvitesQuery.data?.length ?? 0) === 0 ? (
               <p className="text-xs text-ink-muted py-1 italic">
-                No active open slot invites. Select a room above to create one.
+                {t("owner.slotInvites.noActiveInvites")}
               </p>
             ) : (
               <div className="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden bg-bg">
@@ -474,19 +477,19 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                           </span>
                           <span className="text-ink-muted">·</span>
                           <span className="font-medium text-ink">
-                            {formatPaise(inv.rent_paise)}/mo
+                            {t("owner.slotInvites.rentPerMo", { amount: formatPaise(inv.rent_paise) })}
                           </span>
                           <span className="text-ink-muted">·</span>
                           <span className="t-micro text-ink-muted">
-                            Due: {inv.due_day}th
+                            {t("owner.slotInvites.dueLabel", { day: inv.due_day })}
                           </span>
                         </div>
                         {room && (
                           <div className="flex items-center gap-1.5 t-micro text-ink font-medium">
-                            <span>Room {room.room_number}</span>
+                            <span>{t("owner.slotInvites.roomLabel", { room: room.room_number })}</span>
                             <span className="text-ink-muted">·</span>
                             <span className="text-ink-muted">
-                              {room.occupied_beds}/{room.capacity} beds
+                              {t("owner.slotInvites.bedsRatio", { occupied: room.occupied_beds, capacity: room.capacity })}
                             </span>
                             {room.tenant_names && room.tenant_names.length > 0 && (
                               <>
@@ -502,8 +505,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                           </div>
                         )}
                         <div className="t-micro text-ink-muted">
-                          Expires: {new Date(inv.expires_at).toLocaleDateString()} {new Date(inv.expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          {inv.allow_over_capacity && " · (Over-capacity allowed)"}
+                          {t("owner.slotInvites.expiresAt", {
+                            date: new Date(inv.expires_at).toLocaleDateString(),
+                            time: new Date(inv.expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                          })}
+                          {inv.allow_over_capacity && ` ${t("owner.slotInvites.overCapacityAllowed")}`}
                         </div>
                       </div>
 
@@ -518,7 +524,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
-                        {copiedCode === inv.code ? "Copied" : "Copy"}
+                        {copiedCode === inv.code ? t("owner.slotInvites.copied") : t("owner.slotInvites.copy")}
                       </button>
 
                       <button
@@ -528,7 +534,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 transition t-micro font-medium disabled:opacity-50"
                       >
                         <XCircle className="w-3.5 h-3.5" />
-                        Revoke
+                        {t("owner.slotInvites.revoke")}
                       </button>
                     </div>
                   </div>

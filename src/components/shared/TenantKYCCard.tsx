@@ -125,10 +125,17 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
     },
     onSuccess: (res) => {
       if (res?.redirect_url) {
-        window.location.href = res.redirect_url;
-      } else {
-        setUiError(t("kyc.digilocker.failed"));
+        try {
+          const parsed = new URL(res.redirect_url);
+          if (parsed.protocol === "https:") {
+            window.location.href = parsed.toString();
+            return;
+          }
+        } catch {
+          // Invalid redirect URL; fall through to error state.
+        }
       }
+      setUiError(t("kyc.digilocker.failed"));
     },
     onError: (err: unknown) => {
       setUiError(formatKYCError(err, t, "kyc.digilocker.failed"));

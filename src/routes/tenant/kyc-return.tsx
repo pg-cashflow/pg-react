@@ -57,7 +57,7 @@ export const TenantKYCReturnView: React.FC = () => {
           setStatus("AADHAAR_NOT_LINKED");
         } else {
           setStatus("FAILED");
-          setErrorMessage(v.failure_reason || "Verification failed via DigiLocker.");
+          setErrorMessage(v.failure_reason || t("kyc.digilocker.failedViaProvider"));
         }
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;
@@ -69,7 +69,7 @@ export const TenantKYCReturnView: React.FC = () => {
           pollTimerRef.current = null;
         }
         setStatus("FAILED");
-        setErrorMessage("Identity verification was rejected.");
+        setErrorMessage(t("kyc.digilocker.rejectedDesc"));
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;
       }
@@ -80,7 +80,7 @@ export const TenantKYCReturnView: React.FC = () => {
           pollTimerRef.current = null;
         }
         setStatus("EXPIRED");
-        setErrorMessage("Your DigiLocker verification session expired. Please restart KYC or upload a document.");
+        setErrorMessage(t("kyc.digilocker.expiredReturnDesc"));
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;
       }
@@ -91,7 +91,7 @@ export const TenantKYCReturnView: React.FC = () => {
           pollTimerRef.current = null;
         }
         setStatus("REVOKED");
-        setErrorMessage("Your KYC consent was revoked and stored identity data has been cleared. You may start a fresh verification at any time.");
+        setErrorMessage(t("kyc.digilocker.revokedReturnDesc"));
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;
       }
@@ -99,7 +99,7 @@ export const TenantKYCReturnView: React.FC = () => {
       // transient network blip; keep polling
     }
     return false;
-  }, [markVerified, queryClient]);
+  }, [markVerified, queryClient, t]);
 
   useEffect(() => {
     let active = true;
@@ -232,7 +232,7 @@ export const TenantKYCReturnView: React.FC = () => {
           <Clock className="w-12 h-12 text-warning mx-auto" />
           <div>
             <p className="t-h2 font-semibold text-warning">
-              {status === "EXPIRED" ? "Verification session expired" : "KYC consent revoked"}
+              {status === "EXPIRED" ? t("kyc.digilocker.expiredReturnTitle") : t("kyc.digilocker.revokedReturnTitle")}
             </p>
             <p className="t-body-sm text-ink-muted mt-1">
               {errorMessage}
