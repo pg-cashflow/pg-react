@@ -84,6 +84,14 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
   const isVerified = kyc?.status === "verified";
   const isPendingReview = kyc?.status === "pending_manual_review";
   const isRejected = kyc?.status === "rejected";
+  const failureReasonUpper = (kyc?.failure_reason ?? "").toUpperCase();
+  const isDigiLockerExpired =
+    kyc?.method === "digilocker" &&
+    (kyc.status === "expired" ||
+      (kyc.status === "failed" &&
+        (failureReasonUpper === "LINK_EXPIRED" ||
+          failureReasonUpper === "CONSENT_EXPIRED" ||
+          failureReasonUpper === "CONSENT_WINDOW_EXPIRED")));
 
   const refreshKYC = () => {
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
@@ -710,7 +718,25 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   <span>{t("kyc.digilocker.featureOfficial")}</span>
                 </div>
+                <div className="flex items-start gap-2 text-ink-muted t-caption">
+                  <Clock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                  <span>{t("kyc.digilocker.expiryNotice")}</span>
+                </div>
               </div>
+
+              {isDigiLockerExpired && (
+                <div className="p-3 rounded-lg border border-warning/30 bg-warning-tint/30 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <p className="t-caption font-semibold text-warning">{t("kyc.digilocker.sessionExpiredTitle")}</p>
+                    <p className="t-caption text-ink-muted">{t("kyc.digilocker.sessionExpiredDesc")}</p>
+                  </div>
+                </div>
+              )}
+
+              <p className="t-micro text-ink-faint text-center">
+                {t("kyc.digilocker.aadhaarLinkedNotice")}
+              </p>
 
               <p className="t-micro text-ink-faint text-center">
                 {t("kyc.digilocker.voluntaryNotice")}
@@ -727,7 +753,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                 ) : (
                   <>
                     <ExternalLink className="w-4 h-4" />
-                    <span>{t("kyc.digilocker.button")}</span>
+                    <span>{isDigiLockerExpired ? t("kyc.digilocker.startNewSession") : t("kyc.digilocker.button")}</span>
                   </>
                 )}
               </button>
