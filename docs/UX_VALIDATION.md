@@ -2,7 +2,7 @@
 
 **Polish is not clarity.** Tokens and `lint:palette` keep the surface trustworthy. This document is how we check whether a **stranger** can finish the job without us narrating.
 
-Related: [CRAFT.md](./CRAFT.md) (fast vs slow lanes), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) (constraints), [BRAND_VOICE.md](./BRAND_VOICE.md) (copy), [HANDOFF.md](../HANDOFF.md) §5 (API steps). Session logs: [UX_SESSIONS.md](./UX_SESSIONS.md).
+Related: [CRAFT.md](./CRAFT.md) (fast vs slow lanes), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) (constraints), [BRAND_VOICE.md](./BRAND_VOICE.md) (copy), [frontend-handoff.md](./architecture/frontend-handoff.md) §5 (API steps). Session logs: [UX_SESSIONS.md](./UX_SESSIONS.md).
 
 ## Two jobs
 
