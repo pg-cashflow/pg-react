@@ -32,7 +32,7 @@ export const refreshSession = async (): Promise<LoginResponse> => {
   if (!user) {
     throw new ApiError(401, "User profile not available");
   }
-  const mfaFlags = getLastRefreshMfaFlags();
+  const mfaFlags = getLastRefreshMfaFlags(token);
   return {
     token,
     user,

@@ -4,6 +4,7 @@ import {
   broadcastRefreshResult,
   getAccessToken,
   getAccessTokenRevision,
+  onAccessTokenChange,
   onRefreshSyncMessage,
   setAccessToken,
   type RefreshSyncMessage,
@@ -40,21 +41,37 @@ export function stopProactiveRefresh(): void {
   }
 }
 
+export type RefreshMfaFlags = { mfa_required?: boolean; mfa_verified?: boolean };
+
 let lastRefreshError: Error | null = null;
-let lastRefreshMfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } | null = null;
+let lastRefreshMfaEntry: { token: string; flags: RefreshMfaFlags } | null = null;
+
+function clearStaleRefreshMfaFlags(currentToken: string | null): void {
+  if (lastRefreshMfaEntry && lastRefreshMfaEntry.token !== currentToken) {
+    lastRefreshMfaEntry = null;
+  }
+}
+
+onAccessTokenChange((t) => {
+  clearStaleRefreshMfaFlags(t);
+});
 
 export function getLastRefreshError(): Error | null {
   return lastRefreshError;
 }
 
-export function getLastRefreshMfaFlags(): { mfa_required?: boolean; mfa_verified?: boolean } | null {
-  return lastRefreshMfaFlags;
+export function getLastRefreshMfaFlags(token?: string | null): RefreshMfaFlags | null {
+  if (!token || !lastRefreshMfaEntry || lastRefreshMfaEntry.token !== token) {
+    return null;
+  }
+  return lastRefreshMfaEntry.flags;
 }
 
 export async function executeRefresh(failedToken: string | null): Promise<string | null> {
   const currentToken = getAccessToken();
   const revision = getAccessTokenRevision();
   if (currentToken && currentToken !== failedToken) {
+    clearStaleRefreshMfaFlags(currentToken);
     lastRefreshError = null;
     return currentToken;
   }
@@ -83,8 +100,11 @@ export async function executeRefresh(failedToken: string | null): Promise<string
       } catch {
         // ignore non-json errors
       }
-      if (revision !== getAccessTokenRevision()) return getAccessToken();
-      lastRefreshMfaFlags = null;
+      if (revision !== getAccessTokenRevision()) {
+        clearStaleRefreshMfaFlags(getAccessToken());
+        return getAccessToken();
+      }
+      lastRefreshMfaEntry = null;
       lastRefreshError = new ApiError(res.status, errorMsg, errorCode);
 
       if (res.status === 401 || res.status === 403) {
@@ -109,7 +129,10 @@ export async function executeRefresh(failedToken: string | null): Promise<string
     }
 
     const data = await res.json();
-    if (revision !== getAccessTokenRevision()) return getAccessToken();
+    if (revision !== getAccessTokenRevision()) {
+      clearStaleRefreshMfaFlags(getAccessToken());
+      return getAccessToken();
+    }
     if (data?.token) {
       // Do not broadcast SESSION_ACTIVE during routine silent refresh;
       // share the ephemeral refresh result via BroadcastChannel so waiting tabs
@@ -119,10 +142,10 @@ export async function executeRefresh(failedToken: string | null): Promise<string
         setStoredUser(data.user);
       }
       scheduleProactiveRefresh();
-      const mfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } = {};
+      const mfaFlags: RefreshMfaFlags = {};
       if (typeof data.mfa_required === "boolean") mfaFlags.mfa_required = data.mfa_required;
       if (typeof data.mfa_verified === "boolean") mfaFlags.mfa_verified = data.mfa_verified;
-      lastRefreshMfaFlags = Object.keys(mfaFlags).length > 0 ? mfaFlags : null;
+      lastRefreshMfaEntry = Object.keys(mfaFlags).length > 0 ? { token: data.token, flags: mfaFlags } : null;
       lastRefreshError = null;
       broadcastRefreshResult({
         type: "REFRESH_COMPLETED",
@@ -133,11 +156,11 @@ export async function executeRefresh(failedToken: string | null): Promise<string
       });
       return data.token;
     }
-    lastRefreshMfaFlags = null;
+    lastRefreshMfaEntry = null;
     lastRefreshError = new ApiError(500, "Invalid token response from server");
     return null;
   } catch (err) {
-    lastRefreshMfaFlags = null;
+    lastRefreshMfaEntry = null;
     lastRefreshError = err instanceof Error ? err : new Error(String(err));
     return null;
   }
@@ -152,6 +175,7 @@ function applySyncedRefreshMessage(
   revision: number
 ): { handled: boolean; token: string | null } {
   if (revision !== getAccessTokenRevision()) {
+    clearStaleRefreshMfaFlags(getAccessToken());
     return { handled: true, token: getAccessToken() };
   }
   if (msg.failedToken !== failedToken) {
@@ -168,15 +192,15 @@ function applySyncedRefreshMessage(
       setStoredUser(msg.user as NonNullable<ReturnType<typeof getStoredUser>>);
     }
     scheduleProactiveRefresh();
-    const mfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } = {};
+    const mfaFlags: RefreshMfaFlags = {};
     if (typeof msg.mfa_required === "boolean") mfaFlags.mfa_required = msg.mfa_required;
     if (typeof msg.mfa_verified === "boolean") mfaFlags.mfa_verified = msg.mfa_verified;
-    lastRefreshMfaFlags = Object.keys(mfaFlags).length > 0 ? mfaFlags : null;
+    lastRefreshMfaEntry = Object.keys(mfaFlags).length > 0 ? { token: msg.token, flags: mfaFlags } : null;
     lastRefreshError = null;
     return { handled: true, token: msg.token };
   }
 
-  lastRefreshMfaFlags = null;
+  lastRefreshMfaEntry = null;
   lastRefreshError = new ApiError(msg.status, msg.message, msg.code);
   if (msg.status === 401 || msg.status === 403) {
     const hadPriorSession = Boolean(getAccessToken() || existingUser);
