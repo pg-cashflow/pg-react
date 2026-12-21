@@ -204,7 +204,7 @@ export function RequireOwner() {
     else if (role === "tenant") navigate({ to: isPendingJoin ? "/join" : "/tenant", replace: true });
     else if (role !== "owner") navigate({ to: "/denied", replace: true });
   }, [isAuthenticated, isLoading, role, isPendingJoin, navigate]);
-  if (isLoading || role !== "owner") return <AppLoadingScreen />;
+  if (isLoading || !isAuthenticated || role !== "owner") return <AppLoadingScreen />;
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <LazyAppShell />
@@ -223,7 +223,7 @@ export function RequireTenant() {
     else if (role === "manager") navigate({ to: "/manager/kitchen", replace: true });
     else if (role !== "tenant") navigate({ to: "/denied", replace: true });
   }, [isAuthenticated, isLoading, role, isPendingJoin, navigate]);
-  if (isLoading || role !== "tenant" || isPendingJoin) return <AppLoadingScreen />;
+  if (isLoading || !isAuthenticated || role !== "tenant" || isPendingJoin) return <AppLoadingScreen />;
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <LazyTenantShell />
@@ -240,7 +240,7 @@ export function RequireManager() {
     else if (role === "tenant") navigate({ to: "/tenant", replace: true });
     else if (role !== "manager" && role !== "owner") navigate({ to: "/denied", replace: true });
   }, [isAuthenticated, isLoading, role, navigate]);
-  if (isLoading || (role !== "manager" && role !== "owner")) return <AppLoadingScreen />;
+  if (isLoading || !isAuthenticated || (role !== "manager" && role !== "owner")) return <AppLoadingScreen />;
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <LazyManagerShell />
@@ -256,7 +256,7 @@ export function RequirePlatformOps() {
     if (!isAuthenticated) navigate({ to: "/landing", replace: true });
     else if (role !== "platform_ops") navigate({ to: "/denied", replace: true });
   }, [isAuthenticated, isLoading, role, navigate]);
-  if (isLoading || role !== "platform_ops") return <AppLoadingScreen />;
+  if (isLoading || !isAuthenticated || role !== "platform_ops") return <AppLoadingScreen />;
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <Outlet />
@@ -274,7 +274,7 @@ export function RequireJoin() {
     else if (role === "manager") navigate({ to: "/manager/kitchen", replace: true });
     else if (!isPendingJoin) navigate({ to: "/tenant", replace: true });
   }, [isAuthenticated, isLoading, isPendingJoin, role, navigate]);
-  if (isLoading || !isPendingJoin) return <AppLoadingScreen />;
+  if (isLoading || !isAuthenticated || !isPendingJoin) return <AppLoadingScreen />;
   return (
     <React.Suspense fallback={<AppLoadingScreen />}>
       <LazyJoinWaitingPage />

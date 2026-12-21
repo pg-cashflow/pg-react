@@ -875,7 +875,7 @@ export async function apiUpload<T>(
     path.startsWith("/api/auth/") ||
     path === "/api/auth";
 
-  const buildHeaders = (custom?: Record<string, string>): Record<string, string> => {
+  const buildHeaders = async (custom?: Record<string, string>): Promise<Record<string, string>> => {
     const token = getAccessToken();
     const headers: Record<string, string> = { ...(custom || {}) };
     if (token) {
@@ -884,6 +884,19 @@ export async function apiUpload<T>(
     const locale = getStoredLocale();
     if (locale && !headers["Accept-Language"]) {
       headers["Accept-Language"] = locale;
+    }
+    if (shouldAttachAppCheck() && !headers["X-Firebase-AppCheck"]) {
+      try {
+        const { getAppCheckToken } = await import("@/lib/firebase");
+        const appCheckToken = await getAppCheckToken();
+        if (appCheckToken) {
+          headers["X-Firebase-AppCheck"] = appCheckToken;
+        }
+      } catch (err) {
+        if (import.meta.env.PROD) {
+          throw err;
+        }
+      }
     }
     return headers;
   };
@@ -1029,7 +1042,7 @@ export async function apiUpload<T>(
     }
   };
 
-  const initial = await sendXhr(buildHeaders(options.headers));
+  const initial = await sendXhr(await buildHeaders(options.headers));
 
   if (initial.status === 401 && !isAuthEndpoint) {
     let errorMsg = "";
