@@ -4,6 +4,8 @@ export type RefreshSyncMessage =
       token: string;
       user?: unknown;
       failedToken: string | null;
+      mfa_required?: boolean;
+      mfa_verified?: boolean;
     }
   | {
       type: "REFRESH_FAILED";
@@ -52,6 +54,8 @@ export function handleSyncMessage(event: { data?: unknown }): void {
       token,
       user: payload.user,
       failedToken,
+      ...(typeof payload.mfa_required === "boolean" ? { mfa_required: payload.mfa_required } : {}),
+      ...(typeof payload.mfa_verified === "boolean" ? { mfa_verified: payload.mfa_verified } : {}),
     };
     refreshSyncListeners.forEach((listener) => {
       try {

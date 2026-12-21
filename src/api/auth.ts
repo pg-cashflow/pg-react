@@ -1,4 +1,4 @@
-import { apiFetch, requestTokenRefresh, getLastRefreshError, ApiError } from "./client";
+import { apiFetch, requestTokenRefresh, getLastRefreshError, getLastRefreshMfaFlags, ApiError } from "./client";
 import { getStoredUser, isPendingLogout } from "@/auth/storage";
 import { getAccessToken } from "@/auth/tokenStore";
 import type { LoginResponse } from "@pg/types";
@@ -32,7 +32,12 @@ export const refreshSession = async (): Promise<LoginResponse> => {
   if (!user) {
     throw new ApiError(401, "User profile not available");
   }
-  return { token, user };
+  const mfaFlags = getLastRefreshMfaFlags();
+  return {
+    token,
+    user,
+    ...(mfaFlags ?? {}),
+  };
 };
 
 export interface LogoutSessionResponse {

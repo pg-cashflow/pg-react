@@ -20,7 +20,7 @@ import { toE164IndianPhone } from "@/lib/utils";
 export type SessionStatus = "online" | "mfa_required" | "degraded" | "anon";
 
 function isPrivilegedRole(role: unknown): boolean {
-  return role === "owner" || role === "manager" || role === "platform_ops";
+  return role === "owner" || role === "platform_ops";
 }
 
 interface AuthContextType {
@@ -157,8 +157,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setMfaEnrolled(st.enrolled);
       if (st.required && !st.session_verified) {
         setSessionStatus("mfa_required");
-      } else if (st.session_verified) {
+      } else if (!st.required || st.session_verified) {
         setSessionStatus("online");
+        scheduleProactiveRefresh();
       }
     } catch {
       setMfaEnrolled(null);
@@ -257,7 +258,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res?.token) {
         const freshPayload = parseJwt(res.token);
         if (freshPayload && isValidRole(res.user?.role ?? freshPayload.role)) {
-          applySession(res.token, res.user, freshPayload);
+          applySession(res.token, res.user, freshPayload, {
+            mfa_required: res.mfa_required,
+            mfa_verified: res.mfa_verified,
+          });
           return;
         }
       }

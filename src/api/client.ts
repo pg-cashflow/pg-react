@@ -41,9 +41,14 @@ export function stopProactiveRefresh(): void {
 }
 
 let lastRefreshError: Error | null = null;
+let lastRefreshMfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } | null = null;
 
 export function getLastRefreshError(): Error | null {
   return lastRefreshError;
+}
+
+export function getLastRefreshMfaFlags(): { mfa_required?: boolean; mfa_verified?: boolean } | null {
+  return lastRefreshMfaFlags;
 }
 
 export async function executeRefresh(failedToken: string | null): Promise<string | null> {
@@ -79,6 +84,7 @@ export async function executeRefresh(failedToken: string | null): Promise<string
         // ignore non-json errors
       }
       if (revision !== getAccessTokenRevision()) return getAccessToken();
+      lastRefreshMfaFlags = null;
       lastRefreshError = new ApiError(res.status, errorMsg, errorCode);
 
       if (res.status === 401 || res.status === 403) {
@@ -113,18 +119,25 @@ export async function executeRefresh(failedToken: string | null): Promise<string
         setStoredUser(data.user);
       }
       scheduleProactiveRefresh();
+      const mfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } = {};
+      if (typeof data.mfa_required === "boolean") mfaFlags.mfa_required = data.mfa_required;
+      if (typeof data.mfa_verified === "boolean") mfaFlags.mfa_verified = data.mfa_verified;
+      lastRefreshMfaFlags = Object.keys(mfaFlags).length > 0 ? mfaFlags : null;
       lastRefreshError = null;
       broadcastRefreshResult({
         type: "REFRESH_COMPLETED",
         token: data.token,
         user: data.user ?? null,
         failedToken,
+        ...mfaFlags,
       });
       return data.token;
     }
+    lastRefreshMfaFlags = null;
     lastRefreshError = new ApiError(500, "Invalid token response from server");
     return null;
   } catch (err) {
+    lastRefreshMfaFlags = null;
     lastRefreshError = err instanceof Error ? err : new Error(String(err));
     return null;
   }
@@ -155,10 +168,15 @@ function applySyncedRefreshMessage(
       setStoredUser(msg.user as NonNullable<ReturnType<typeof getStoredUser>>);
     }
     scheduleProactiveRefresh();
+    const mfaFlags: { mfa_required?: boolean; mfa_verified?: boolean } = {};
+    if (typeof msg.mfa_required === "boolean") mfaFlags.mfa_required = msg.mfa_required;
+    if (typeof msg.mfa_verified === "boolean") mfaFlags.mfa_verified = msg.mfa_verified;
+    lastRefreshMfaFlags = Object.keys(mfaFlags).length > 0 ? mfaFlags : null;
     lastRefreshError = null;
     return { handled: true, token: msg.token };
   }
 
+  lastRefreshMfaFlags = null;
   lastRefreshError = new ApiError(msg.status, msg.message, msg.code);
   if (msg.status === 401 || msg.status === 403) {
     const hadPriorSession = Boolean(getAccessToken() || existingUser);
