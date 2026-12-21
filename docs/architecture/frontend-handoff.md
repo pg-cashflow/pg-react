@@ -613,7 +613,7 @@ export const QUERY_KEYS = {
 
 ## 8. Design System, Semantic Tokens & ANTI_SLOP Rules
 
-Visual standards and recipes follow [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) and [`docs/CRAFT.md`](docs/CRAFT.md).
+Visual standards and recipes follow [`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md) and [`CRAFT.md`](../CRAFT.md).
 
 ### Semantic Token Layers (`src/index.css`)
 
@@ -774,10 +774,10 @@ Before submitting a pull request or deploying a build, verify:
 
 ## 12. Documentation Index & References
 
-- **[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md):** Semantic tokens, typography definitions, component recipes, breakpoints, and heuristic QA checklist.
-- **[`docs/CRAFT.md`](docs/CRAFT.md):** Core development principles — move fast on feature scope, never compromise on money, join, or verification lanes.
-- **[`docs/BRAND_VOICE.md`](docs/BRAND_VOICE.md):** Terminology glossary (Ledger, Passbook, Due code, Warden, Flame), tone of voice, and banned words.
-- **[`docs/REMINDERS.md`](docs/REMINDERS.md):** Specification for T-3 rent reminder cadence and backend scheduled worker contract.
-- **[`docs/UX_VALIDATION.md`](docs/UX_VALIDATION.md):** Usability evaluation protocols, silent testing instructions, and AI design critic prompts.
-- **[`docs/UX_SESSIONS.md`](docs/UX_SESSIONS.md):** User testing session logs, journey scoring, and historical UX observations.
-- **[`docs/MOBBIN_DECISIONS.md`](docs/MOBBIN_DECISIONS.md):** Mobile interface design rationales benchmarked against consumer fintech apps.
+- **[`DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md):** Semantic tokens, typography definitions, component recipes, breakpoints, and heuristic QA checklist.
+- **[`CRAFT.md`](../CRAFT.md):** Core development principles — move fast on feature scope, never compromise on money, join, or verification lanes.
+- **[`BRAND_VOICE.md`](../BRAND_VOICE.md):** Terminology glossary (Ledger, Passbook, Due code, Warden, Flame), tone of voice, and banned words.
+- **[`REMINDERS.md`](../REMINDERS.md):** Specification for T-3 rent reminder cadence and backend scheduled worker contract.
+- **[`UX_VALIDATION.md`](../UX_VALIDATION.md):** Usability evaluation protocols, silent testing instructions, and AI design critic prompts.
+- **[`UX_SESSIONS.md`](../UX_SESSIONS.md):** User testing session logs, journey scoring, and historical UX observations.
+- **[`MOBBIN_DECISIONS.md`](../MOBBIN_DECISIONS.md):** Mobile interface design rationales benchmarked against consumer fintech apps.
