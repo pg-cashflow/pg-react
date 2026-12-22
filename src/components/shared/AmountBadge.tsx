@@ -19,7 +19,7 @@ export const AmountBadge: React.FC<AmountBadgeProps> = ({
       : variant === "danger"
         ? "text-danger"
         : variant === "warning"
-          ? "text-accent"
+          ? "text-accent-text"
           : "text-ink";
 
   return (

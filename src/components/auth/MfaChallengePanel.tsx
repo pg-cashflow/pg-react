@@ -101,9 +101,9 @@ export const MfaChallengePanel: React.FC = () => {
         <p className="text-xs text-ink-muted">
           Store these codes in a safe place. Each code can be used once if you lose access to your authenticator app.
         </p>
-        <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface-subtle border border-border-subtle font-mono text-xs">
+        <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface-muted border border-border-control font-mono text-xs">
           {recoveryCodes.map((rc) => (
-            <div key={rc} className="px-2 py-1 rounded bg-surface-card text-center">
+            <div key={rc} className="px-2 py-1 rounded bg-surface border border-hairline text-center">
               {rc}
             </div>
           ))}
@@ -159,7 +159,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={bootstrapToken}
             onChange={(e) => setBootstrapToken(e.target.value)}
             placeholder="Enrollment bootstrap token"
-            className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-subtle text-sm"
+            className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm"
             required
           />
           <button
@@ -178,7 +178,7 @@ export const MfaChallengePanel: React.FC = () => {
           <p className="text-xs text-ink-muted">
             Add this secret key to your authenticator app, then enter the 6-digit code to activate MFA.
           </p>
-          <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs space-y-1 break-all">
+          <div className="p-3 rounded-xl bg-surface-muted border border-border-control text-xs space-y-1 break-all">
             <div className="font-mono font-semibold">{enrollSecret}</div>
             {enrollUri && <div className="text-ink-muted t-micro">{enrollUri}</div>}
           </div>
@@ -189,7 +189,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="6-digit authenticator code"
-            className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-subtle text-sm tracking-widest text-center font-mono"
+            className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm tracking-widest text-center font-mono"
             required
           />
           <button
@@ -215,7 +215,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="000000"
-            className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-subtle text-sm tracking-widest text-center font-mono"
+            className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm tracking-widest text-center font-mono"
             required
           />
           <button
@@ -249,7 +249,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={recoveryCode}
             onChange={(e) => setRecoveryCode(e.target.value)}
             placeholder="ABCD-EFGH"
-            className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface-subtle text-sm text-center font-mono uppercase"
+            className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm text-center font-mono uppercase"
             required
           />
           <button

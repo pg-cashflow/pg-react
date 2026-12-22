@@ -284,7 +284,7 @@ export const TenantKYCReturnView: React.FC = () => {
                 // Restart the bounded polling cycle, including its deadline and backoff.
                 setRetryCount((count) => count + 1);
               }}
-              className="flex-1 py-3 bg-accent-tint text-accent font-medium rounded-xl hover:bg-accent-tint/80 transition-colors"
+              className="flex-1 py-3 bg-accent-tint text-accent-text font-medium rounded-xl hover:bg-accent-tint/80 transition-colors"
             >
               {t("common.retry")}
             </button>

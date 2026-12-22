@@ -98,7 +98,7 @@ export const TenantDashboardView: React.FC<TenantDashboardProps> = ({ onNavigate
             ? "bg-danger-tint/40 border-danger/25 text-danger"
             : isWarning
               ? "bg-warning-tint/30 border-warning/20 text-warning"
-              : "bg-accent-tint border-accent/20 text-accent hover:border-accent/40";
+              : "bg-accent-tint border-accent/20 text-accent-text hover:border-accent/40";
           return (
             <button
               type="button"
@@ -137,11 +137,11 @@ export const TenantDashboardView: React.FC<TenantDashboardProps> = ({ onNavigate
           <div className="flex items-center gap-4 px-5 pt-5">
             <StreakFlame streak={points?.on_time_months ?? 0} maxStreak={24} size={84} />
             <div className="min-w-0">
-              <div className="t-caption text-accent font-semibold flex items-center gap-1">
+              <div className="t-caption text-accent-text font-semibold flex items-center gap-1">
                 <Flame className="h-3.5 w-3.5" />
                 {t("tenant.dashboard.onTimeStreak")}
               </div>
-              <div className="t-h1 text-accent mt-0.5">
+              <div className="t-h1 text-accent-text mt-0.5">
                 {t("tenant.dashboard.monthsOnTime", { months: points?.on_time_months ?? 0 })}
               </div>
               <div className="t-body-sm text-ink-muted mt-0.5 flex items-center gap-1">
@@ -178,7 +178,7 @@ export const TenantDashboardView: React.FC<TenantDashboardProps> = ({ onNavigate
         <section>
           <div className="flex items-center justify-between px-1 mb-3">
             <h2 className="t-h2">{t("tenant.dashboard.yourPassbook")}</h2>
-            <button type="button" onClick={() => onNavigate("dues")} className="t-caption text-accent font-semibold">
+            <button type="button" onClick={() => onNavigate("dues")} className="t-caption text-accent-text font-semibold">
               {t("tenant.dashboard.history")}
             </button>
           </div>

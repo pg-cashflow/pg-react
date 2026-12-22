@@ -19,7 +19,7 @@ export function ThemeToggle() {
       aria-label={t("settings.themeToggleLabel")}
       title={`${t("settings.themeToggleLabel")}: ${theme} (${resolvedTheme})`}
       className="relative flex h-10 w-10 items-center justify-center rounded-[10px]
-                 text-ink-muted hover:bg-accent-tint hover:text-accent
+                 text-ink-muted hover:bg-accent-tint hover:text-accent-text
                  active:scale-95 transition-transform duration-100"
     >
       <Icon size={20} className="transition-opacity duration-150" />

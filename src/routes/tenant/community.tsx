@@ -226,7 +226,7 @@ export const TenantCommunityView: React.FC = () => {
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
             <h2 className="text-base font-bold text-ink flex items-center gap-2">
-              <Utensils className="w-5 h-5 text-accent" />
+              <Utensils className="w-5 h-5 text-accent-text" />
               Tomorrow's Meal RSVP
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -298,7 +298,7 @@ export const TenantCommunityView: React.FC = () => {
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
             <h2 className="text-base font-bold text-ink flex items-center gap-2">
-              <Vote className="w-5 h-5 text-accent" />
+              <Vote className="w-5 h-5 text-accent-text" />
               Monthly Menu Choice Poll
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -325,7 +325,7 @@ export const TenantCommunityView: React.FC = () => {
                   <button
                     onClick={() => voteMutation.mutate({ pollId: pollQuery.data!.poll!.id, optionId: opt.id })}
                     disabled={voteMutation.isPending}
-                    className="px-3 py-1.5 rounded-lg bg-accent/20 hover:bg-accent/30 border border-accent/40 text-accent text-xs font-semibold transition"
+                    className="px-3 py-1.5 rounded-lg bg-accent/20 hover:bg-accent/30 border border-accent/40 text-accent-text text-xs font-semibold transition"
                   >
                     Vote
                   </button>
@@ -399,7 +399,7 @@ export const TenantCommunityView: React.FC = () => {
                           </button>
                         )}
                         {it.resolution_status === "disputed" && (
-                          <span className="t-micro text-accent font-medium">{t("tenant.community.underReview")}</span>
+                          <span className="t-micro text-accent-text font-medium">{t("tenant.community.underReview")}</span>
                         )}
                         {it.resolution_status === "overturned" && (
                           <span className="t-micro text-success font-medium">{t("tenant.community.disputeUpheld")}</span>
@@ -419,7 +419,7 @@ export const TenantCommunityView: React.FC = () => {
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
             <h2 className="text-base font-bold text-ink flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-accent" />
+              <AlertTriangle className="w-5 h-5 text-accent-text" />
               Anonymous Safety & Hazard Report
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -488,7 +488,7 @@ export const TenantCommunityView: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
             <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-              <Flame className="w-4 h-4 text-accent fill-accent" />
+              <Flame className="w-4 h-4 text-accent-text fill-accent" />
               Top Resident Streaks
             </h3>
             <div className="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden">
@@ -499,7 +499,7 @@ export const TenantCommunityView: React.FC = () => {
                     <span className="font-mono text-ink">Resident ...{s.tenant_id.slice(-4)}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-accent">{s.on_time_months} mo streak</span>
+                    <span className="font-semibold text-accent-text">{s.on_time_months} mo streak</span>
                     <span className="font-mono text-success">{s.cached_balance} pts</span>
                   </div>
                 </div>
@@ -521,7 +521,7 @@ export const TenantCommunityView: React.FC = () => {
                     <span className="font-semibold text-ink">Floor {fl.floor_number} — {fl.name}</span>
                     <span
                       className={`font-bold ${
-                        fl.score_percent >= 85 ? "text-success" : "text-accent"
+                        fl.score_percent >= 85 ? "text-success" : "text-accent-text"
                       }`}
                     >
                       {fl.score_percent}% {fl.score_percent >= 85 ? "(1.5× Bonus Active)" : ""}

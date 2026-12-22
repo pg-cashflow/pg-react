@@ -70,7 +70,7 @@ export const TenantKYCOnboardingGate: React.FC<{ children: React.ReactNode }> = 
     <div className="min-h-screen bg-bg text-ink flex flex-col">
       <header className="flex items-center justify-between px-4 py-4 sm:px-6 max-w-2xl w-full mx-auto">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-accent-tint text-accent">
+          <div className="p-1.5 rounded-lg bg-accent-tint text-accent-text">
             <ShieldCheck className="w-4 h-4" />
           </div>
           <span className="t-body font-semibold">{t("kyc.onboarding.step")}</span>

@@ -62,7 +62,7 @@ export const QueryState: React.FC<QueryStateProps> = ({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border border-hairline bg-surface t-body font-semibold text-accent hover:bg-accent-tint"
+            className="inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border border-hairline bg-surface t-body font-semibold text-accent-text hover:bg-accent-tint"
           >
             <RotateCcw className="w-4 h-4" />
             {t("common.retry")}
@@ -111,7 +111,7 @@ export const QueryErrorBanner: React.FC<QueryErrorBannerProps> = ({ isError, onR
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent-tint"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-accent-text hover:bg-accent-tint"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           {t("common.retry")}

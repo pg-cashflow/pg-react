@@ -13,13 +13,11 @@ import { useLocale } from "@/i18n";
 import { useAuth } from "@/auth/context";
 import {
   ShieldAlert,
-  CheckCircle2,
-  XCircle,
   Clock,
   Loader2,
   AlertCircle,
-  X,
 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 
 export const RefundApprovalsPanel: React.FC = () => {
   const { t } = useLocale();
@@ -254,29 +252,21 @@ export const RefundApprovalsPanel: React.FC = () => {
       </div>
 
       {/* Approve Modal */}
-      {approvingReq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-success" />
-                <h3 className="text-base font-semibold text-ink">
-                  Approve Refund Request
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApprovingReq(null)}
-                className="text-ink-muted hover:text-ink p-1 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="bg-bg border border-hairline rounded-xl p-3 text-xs space-y-1">
+      <Dialog
+        open={Boolean(approvingReq)}
+        onClose={() => setApprovingReq(null)}
+        title="Approve Refund Request"
+        size="md"
+        busy={isSubmitting}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {approvingReq && (
+          <div className="space-y-4">
+            <div className="bg-surface-muted border border-hairline rounded-[10px] p-3 t-caption space-y-1">
               <div>
                 <span className="text-ink-muted">{t("owner.refundApprovals.amountLabel")} </span>
-                <span className="font-bold text-ink">
+                <span className="font-semibold text-ink t-amount">
                   {formatPaise(approvingReq.amount_paise)}
                 </span>
               </div>
@@ -287,15 +277,15 @@ export const RefundApprovalsPanel: React.FC = () => {
             </div>
 
             {actionError && (
-              <div className="p-3 bg-danger-tint border border-danger/30 rounded-xl text-xs text-danger flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div role="alert" className="p-3 bg-danger-tint border border-danger/30 rounded-[10px] t-caption text-danger flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
                 <span>{actionError}</span>
               </div>
             )}
 
             <form onSubmit={handleApprove} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink-muted mb-1">
+                <label className="block t-caption font-medium text-ink-muted mb-1">
                   Approval Note (Optional)
                 </label>
                 <input
@@ -304,13 +294,13 @@ export const RefundApprovalsPanel: React.FC = () => {
                   value={approvalNote}
                   onChange={(e) => setApprovalNote(e.target.value)}
                   placeholder="e.g. Verified bank slip with manager"
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-ink text-xs"
+                  className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body-sm"
                 />
               </div>
 
               {needsStepUp && (
                 <div>
-                  <label className="block text-xs font-medium text-danger mb-1">
+                  <label className="block t-caption font-medium text-danger mb-1">
                     Authorization OTP *
                   </label>
                   <input
@@ -320,7 +310,7 @@ export const RefundApprovalsPanel: React.FC = () => {
                     value={stepUpOtp}
                     onChange={(e) => setStepUpOtp(e.target.value.replace(/\D/g, ""))}
                     placeholder="Enter 6-digit OTP"
-                    className="w-full px-3 py-2 bg-surface border border-danger rounded-xl text-ink font-mono text-center tracking-widest text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 bg-surface border border-danger rounded-[10px] text-ink font-mono text-center tracking-widest text-base sm:t-body"
                   />
                 </div>
               )}
@@ -330,48 +320,40 @@ export const RefundApprovalsPanel: React.FC = () => {
                   type="button"
                   onClick={() => setApprovingReq(null)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-bg transition"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] t-caption font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition"
                 >
                   {t("owner.refundApprovals.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-success text-success-contrast hover:bg-success-emphasis transition flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] t-caption font-semibold bg-success text-success-contrast hover:opacity-90 transition flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />}
                   <span>{t("owner.refundApprovals.approve")}</span>
                 </button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Reject Modal */}
-      {rejectingReq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-danger" />
-                <h3 className="text-base font-semibold text-ink">
-                  {t("owner.refundApprovals.rejectPromptTitle")}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRejectingReq(null)}
-                className="text-ink-muted hover:text-ink p-1 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="bg-bg border border-hairline rounded-xl p-3 text-xs space-y-1">
+      <Dialog
+        open={Boolean(rejectingReq)}
+        onClose={() => setRejectingReq(null)}
+        title={t("owner.refundApprovals.rejectPromptTitle")}
+        size="md"
+        busy={isSubmitting}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {rejectingReq && (
+          <div className="space-y-4">
+            <div className="bg-surface-muted border border-hairline rounded-[10px] p-3 t-caption space-y-1">
               <div>
                 <span className="text-ink-muted">{t("owner.refundApprovals.amountLabel")} </span>
-                <span className="font-bold text-ink">
+                <span className="font-semibold text-ink t-amount">
                   {formatPaise(rejectingReq.amount_paise)}
                 </span>
               </div>
@@ -382,15 +364,15 @@ export const RefundApprovalsPanel: React.FC = () => {
             </div>
 
             {actionError && (
-              <div className="p-3 bg-danger-tint border border-danger/30 rounded-xl text-xs text-danger flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div role="alert" className="p-3 bg-danger-tint border border-danger/30 rounded-[10px] t-caption text-danger flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
                 <span>{actionError}</span>
               </div>
             )}
 
             <form onSubmit={handleReject} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink-muted mb-1">
+                <label className="block t-caption font-medium text-ink-muted mb-1">
                   Rejection Reason *
                 </label>
                 <textarea
@@ -400,7 +382,7 @@ export const RefundApprovalsPanel: React.FC = () => {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t("owner.refundApprovals.rejectReasonPlaceholder")}
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-ink text-xs resize-none"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body-sm resize-none"
                 />
               </div>
 
@@ -409,23 +391,23 @@ export const RefundApprovalsPanel: React.FC = () => {
                   type="button"
                   onClick={() => setRejectingReq(null)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-medium text-ink-muted hover:text-ink hover:bg-bg transition"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] t-caption font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition"
                 >
                   {t("owner.refundApprovals.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-danger text-danger-contrast hover:bg-danger-emphasis transition flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] t-caption font-semibold bg-danger text-danger-contrast hover:opacity-90 transition flex items-center gap-1.5 disabled:opacity-50"
                 >
-                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />}
                   <span>{t("owner.refundApprovals.confirmReject")}</span>
                 </button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 };

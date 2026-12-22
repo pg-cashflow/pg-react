@@ -58,8 +58,8 @@ export const TenantRewardsView: React.FC = () => {
       <div className="relative overflow-hidden bg-gradient-to-br from-accent-tint via-surface to-surface border border-accent/20 rounded-3xl p-6 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-tint border border-accent/30 text-accent text-xs font-medium">
-              <Award className="w-3.5 h-3.5 text-accent" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-tint border border-accent/30 text-accent-text text-xs font-medium">
+              <Award className="w-3.5 h-3.5 text-accent-text" />
               Resident Rewards Club
             </div>
             <h1 className="t-h1 tracking-tight">{t("tenant.rewards.storeTitle")}</h1>
@@ -82,7 +82,7 @@ export const TenantRewardsView: React.FC = () => {
             <div className="bg-surface/80 border border-hairline/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
               <span className="t-micro uppercase font-bold text-ink-muted tracking-wider block">{t("tenant.rewards.onTimeStreak")}</span>
               <div className="flex items-center justify-center gap-1 mt-0.5">
-                <Flame className="w-5 h-5 text-accent fill-accent animate-pulse" />
+                <Flame className="w-5 h-5 text-accent-text fill-accent animate-pulse" />
                 <span className="t-display-num text-ink">{streak}</span>
                 <span className="text-xs font-semibold text-ink-muted">{t("tenant.rewards.monthsShort")}</span>
               </div>
@@ -92,16 +92,16 @@ export const TenantRewardsView: React.FC = () => {
             <div className="bg-surface/80 border border-hairline/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
               <span className="t-micro uppercase font-bold text-ink-muted tracking-wider block">{t("tenant.rewards.freezeTokens")}</span>
               <div className="flex items-baseline justify-center gap-1 mt-0.5">
-                <span className="t-display-num text-accent">{freezes}</span>
-                <span className="t-caption font-semibold text-accent">{t("tenant.rewards.left")}</span>
+                <span className="t-display-num text-accent-text">{freezes}</span>
+                <span className="t-caption font-semibold text-accent-text">{t("tenant.rewards.left")}</span>
               </div>
             </div>
           </div>
         </div>
 
         {expiring > 0 && (
-          <div className="mt-5 p-3 rounded-2xl bg-accent-tint border border-accent/20 text-accent text-xs flex items-center gap-2">
-            <Clock className="w-4 h-4 text-accent flex-shrink-0" />
+          <div className="mt-5 p-3 rounded-2xl bg-accent-tint border border-accent/20 text-accent-text text-xs flex items-center gap-2">
+            <Clock className="w-4 h-4 text-accent-text flex-shrink-0" />
             <span>
               <strong>{expiring} points</strong> will expire soon. Redeem before the 180-day cycle ends!
             </span>
@@ -131,13 +131,13 @@ export const TenantRewardsView: React.FC = () => {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="p-2.5 rounded-xl bg-surface border border-hairline/60 text-accent group-hover:scale-105 transition">
+                    <div className="p-2.5 rounded-xl bg-surface border border-hairline/60 text-accent-text group-hover:scale-105 transition">
                       {item.category === "cash_credit" ? (
                         <DollarSign className="w-5 h-5 text-success" />
                       ) : item.category === "food_coupon" ? (
-                        <Ticket className="w-5 h-5 text-accent" />
+                        <Ticket className="w-5 h-5 text-accent-text" />
                       ) : (
-                        <Gift className="w-5 h-5 text-accent" />
+                        <Gift className="w-5 h-5 text-accent-text" />
                       )}
                     </div>
                     <span className="px-3 py-1 rounded-full bg-surface border border-hairline text-xs font-bold font-mono text-success">
@@ -146,7 +146,7 @@ export const TenantRewardsView: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-bold text-ink group-hover:text-accent transition">
+                    <h3 className="text-sm font-bold text-ink group-hover:text-accent-text transition">
                       {item.title}
                     </h3>
                     <p className="text-xs text-ink-muted mt-1 leading-relaxed">{item.description}</p>
@@ -202,7 +202,7 @@ export const TenantRewardsView: React.FC = () => {
             {successRedemption.redemption.coupon_code && (
               <div className="p-3 bg-surface/80 rounded-2xl border border-dashed border-hairline">
                 <span className="t-micro uppercase font-bold text-ink-muted block mb-1">{t("tenant.rewards.couponCode")}</span>
-                <span className="font-mono text-lg font-bold text-accent tracking-wider">
+                <span className="font-mono text-lg font-bold text-accent-text tracking-wider">
                   {successRedemption.redemption.coupon_code}
                 </span>
               </div>

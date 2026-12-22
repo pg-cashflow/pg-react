@@ -154,7 +154,63 @@ describe("C7-01 WCAG AA color contrast", () => {
     expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.animate-pulse/);
   });
 
-  it("blocks undefined bg-brand and hardcoded text-white on semantic accent/status backgrounds", async () => {
+  it("meets >= 4.5:1 contrast for --accent-text and >= 3.0:1 for --border-control across all 6 portal/theme combinations", () => {
+    const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
+    const v = parseRawVars(css);
+
+    const accentTextPairs: Array<[string, string, string]> = [
+      ["light owner accent-text on surface", v["--raw-teal"], v["--raw-surface"]],
+      ["light owner accent-text on paper", v["--raw-teal"], v["--raw-paper"]],
+      ["light owner accent-text on accent-tint", v["--raw-teal"], v["--raw-teal-tint"]],
+      ["light tenant accent-text on surface", v["--raw-marigold-pressed"], v["--raw-surface"]],
+      ["light tenant accent-text on paper", v["--raw-marigold-pressed"], v["--raw-paper"]],
+      ["light tenant accent-text on accent-tint", v["--raw-marigold-pressed"], v["--raw-marigold-tint"]],
+      ["light manager accent-text on surface", v["--raw-graphite"], v["--raw-surface"]],
+      ["light manager accent-text on paper", v["--raw-graphite"], v["--raw-paper"]],
+      ["light manager accent-text on accent-tint", v["--raw-graphite"], v["--raw-graphite-tint"]],
+      ["dark owner accent-text on surface", v["--raw-teal-dark-mode"], v["--raw-surface-dark"]],
+      ["dark owner accent-text on paper", v["--raw-teal-dark-mode"], v["--raw-paper-dark"]],
+      ["dark tenant accent-text on surface", v["--raw-marigold-dark-mode"], v["--raw-surface-dark"]],
+      ["dark tenant accent-text on paper", v["--raw-marigold-dark-mode"], v["--raw-paper-dark"]],
+      ["dark manager accent-text on surface", v["--raw-graphite-dark-mode"], v["--raw-surface-dark"]],
+      ["dark manager accent-text on paper", v["--raw-graphite-dark-mode"], v["--raw-paper-dark"]],
+      ["light ink on surface-muted", v["--raw-ink"], v["--raw-surface-muted"]],
+      ["light ink-muted on surface-muted", v["--raw-ink-muted"], v["--raw-surface-muted"]],
+      ["light ink-faint on owner accent-tint", v["--raw-ink-faint"], v["--raw-teal-tint"]],
+      ["dark ink on surface-muted", v["--raw-ink-dark"], v["--raw-surface-muted-dark"]],
+      ["dark ink-muted on surface-muted", v["--raw-ink-muted-dark"], v["--raw-surface-muted-dark"]],
+    ];
+
+    for (const [label, fg, bg] of accentTextPairs) {
+      expect(fg, `missing fg for ${label}`).toBeTruthy();
+      expect(bg, `missing bg for ${label}`).toBeTruthy();
+      const ratio = contrastRatio(fg, bg);
+      expect(ratio, `${label} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+
+    const borderControlPairs: Array<[string, string, string]> = [
+      ["light border-control on surface", v["--raw-border-control"], v["--raw-surface"]],
+      ["light border-control on paper", v["--raw-border-control"], v["--raw-paper"]],
+      ["light border-control on surface-muted", v["--raw-border-control"], v["--raw-surface-muted"]],
+      ["dark border-control on surface", v["--raw-border-control-dark"], v["--raw-surface-dark"]],
+      ["dark border-control on paper", v["--raw-border-control-dark"], v["--raw-paper-dark"]],
+      ["dark border-control on surface-muted", v["--raw-border-control-dark"], v["--raw-surface-muted-dark"]],
+    ];
+
+    for (const [label, fg, bg] of borderControlPairs) {
+      expect(fg, `missing fg for ${label}`).toBeTruthy();
+      expect(bg, `missing bg for ${label}`).toBeTruthy();
+      const ratio = contrastRatio(fg, bg);
+      expect(ratio, `${label} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 3.0:1`).toBeGreaterThanOrEqual(3.0);
+    }
+
+    // Ensure semantic tokens are wired into @theme inline and portal modifiers
+    for (const token of ["--color-accent-text:", "--color-border-control:", "--color-surface-muted:"]) {
+      expect(css, `missing ${token} in src/index.css`).toContain(token);
+    }
+  });
+
+  it("blocks undefined bg-brand, phantom surface/border classes, and hardcoded text-white on semantic accent/status backgrounds", async () => {
     const { readdirSync, statSync } = await import("node:fs");
     const walk = (dir: string, acc: string[] = []): string[] => {
       for (const name of readdirSync(dir)) {
@@ -169,12 +225,43 @@ describe("C7-01 WCAG AA color contrast", () => {
     const files = walk(join(root, "routes")).concat(walk(join(root, "components")));
     const violations: string[] = [];
     const badTextWhite = /\b(?:bg-(?:accent|danger|success|brand|ink)|hover:bg-accent)\b[^"'\n]*\btext-white\b|\btext-white\b[^"'\n]*\b(?:bg-(?:accent|danger|success|brand|ink))\b/;
-    const badBrand = /\bbg-brand\b/;
+    const badPhantom = /\b(?:bg-brand|bg-surface-subtle|border-border-subtle|bg-surface-card)\b/;
 
     for (const f of files) {
       const lines = readFileSync(f, "utf8").split(/\r?\n/);
       lines.forEach((line, i) => {
-        if (badTextWhite.test(line) || badBrand.test(line)) {
+        if (badTextWhite.test(line) || badPhantom.test(line)) {
+          violations.push(`${f.replace(process.cwd() + "/", "")}:${i + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("blocks failing foreground text-accent in Tenant portal files (must use text-accent-text)", async () => {
+    const { readdirSync, statSync } = await import("node:fs");
+    const walk = (dir: string, acc: string[] = []): string[] => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        const st = statSync(p);
+        if (st.isDirectory()) walk(p, acc);
+        else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name)) acc.push(p);
+      }
+      return acc;
+    };
+    const root = join(process.cwd(), "src");
+    const tenantFiles = walk(join(root, "routes", "tenant")).concat([
+      join(root, "components", "layout", "TenantBottomNav.tsx"),
+      join(root, "components", "layout", "TenantSidebar.tsx"),
+    ]);
+    const violations: string[] = [];
+    const rx = /(?<![\w-])(?:hover:|group-hover:|focus:|active:)?text-accent(?![\w-])/;
+
+    for (const f of tenantFiles) {
+      const lines = readFileSync(f, "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (/rounded border-hairline text-accent focus:ring-accent/.test(line)) return;
+        if (rx.test(line)) {
           violations.push(`${f.replace(process.cwd() + "/", "")}:${i + 1}: ${line.trim()}`);
         }
       });

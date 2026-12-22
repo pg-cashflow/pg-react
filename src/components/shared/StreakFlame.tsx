@@ -48,7 +48,7 @@ export default function StreakFlame({ streak = 0, maxStreak = 24, size = 88 }: {
           <path d={innerPath} fill="rgba(255,255,255,0.32)" clipPath={`url(#pg-clip-${uid})`} />
         </svg>
       </div>
-      <div className="t-display mt-1 text-accent">{display}</div>
+      <div className="t-display mt-1 text-accent-text">{display}</div>
     </div>
   );
 }

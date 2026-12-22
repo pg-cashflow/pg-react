@@ -38,13 +38,13 @@ export const TenantBottomNav: React.FC<TenantBottomNavProps> = ({
               onClick={() => onSelectTab(tab.id)}
               className={`flex-1 flex flex-col items-center justify-center py-1 min-h-[44px] transition-transform active:scale-95 ${
                 isActive
-                  ? "text-accent font-semibold"
+                  ? "text-accent-text font-semibold"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
               <div
                 className={`p-1 rounded-xl transition-colors ${
-                  isActive ? "bg-accent-tint text-accent" : "text-ink-muted"
+                  isActive ? "bg-accent-tint text-accent-text" : "text-ink-muted"
                 }`}
               >
                 <Icon className="w-5 h-5" />

@@ -5,10 +5,12 @@
   /* ---- Raw palette (never referenced outside this block) ---- */
   --raw-paper: #FAFAF7;           --raw-paper-dark: #15130F;
   --raw-surface: #FFFFFF;         --raw-surface-dark: #1E1B16;
+  --raw-surface-muted: #F1ECE3;   --raw-surface-muted-dark: #26221C;
   --raw-ink: #1B1A18;             --raw-ink-dark: #F2EFE9;
   --raw-ink-muted: #635F58;       --raw-ink-muted-dark: #A69F92;
-  --raw-ink-faint: #736E66;       --raw-ink-faint-dark: #8C8579;
+  --raw-ink-faint: #6B665E;       --raw-ink-faint-dark: #8C8579;
   --raw-hairline: #E7E2D9;        --raw-hairline-dark: #332F27;
+  --raw-border-control: #8A8479;  --raw-border-control-dark: #756F64;
 
   --raw-teal: #0E5C4F;            --raw-teal-dark-mode: #4FBBA0;
   --raw-teal-pressed: #083B32;    --raw-teal-tint: #E4F0EC;
@@ -30,14 +32,17 @@
   /* ---- Semantic tokens: light mode + default (public/no portal) accent ---- */
   --bg: var(--raw-paper);
   --surface: var(--raw-surface);
+  --surface-muted: var(--raw-surface-muted);
   --ink: var(--raw-ink);
   --ink-muted: var(--raw-ink-muted);
   --ink-faint: var(--raw-ink-faint);
   --hairline: var(--raw-hairline);
+  --border-control: var(--raw-border-control);
   --danger: var(--raw-red);         --danger-tint: var(--raw-red-tint); --danger-contrast: var(--raw-surface);
   --success: var(--raw-green);      --success-tint: var(--raw-green-tint); --success-contrast: var(--raw-surface);
   --warning: var(--raw-marigold-pressed); --warning-tint: var(--raw-marigold-tint);
   --accent: var(--raw-teal);        /* public pages (login/invite) default to brand teal */
+  --accent-text: var(--raw-teal);   /* foreground text/icon accent guaranteed >= 4.5:1 */
   --accent-pressed: var(--raw-teal-pressed);
   --accent-tint: var(--raw-teal-tint);
   --accent-contrast: var(--raw-surface);
@@ -69,10 +74,13 @@
   --accent-contrast: var(--raw-paper-dark);
   --bg: var(--raw-paper-dark);
   --surface: var(--raw-surface-dark);
+  --surface-muted: var(--raw-surface-muted-dark);
   --ink: var(--raw-ink-dark);
   --ink-muted: var(--raw-ink-muted-dark);
   --ink-faint: var(--raw-ink-faint-dark);
   --hairline: var(--raw-hairline-dark);
+  --border-control: var(--raw-border-control-dark);
+  --accent-text: var(--raw-teal-dark-mode);
   --danger: var(--raw-red-dark-mode);   --danger-tint: var(--raw-red-tint-dark); --danger-contrast: var(--raw-paper-dark);
   --success: var(--raw-green-dark-mode); --success-tint: var(--raw-green-tint-dark); --success-contrast: var(--raw-paper-dark);
   --warning: var(--raw-marigold-dark-mode); --warning-tint: var(--raw-marigold-tint-dark);
@@ -100,14 +108,15 @@
 }
 
 /* ---- Portal accent, both modes ---- */
-[data-portal="owner"]   { --accent: var(--raw-teal);     --accent-pressed: var(--raw-teal-pressed); --accent-tint: var(--raw-teal-tint); --focus-ring: var(--raw-teal); }
-[data-portal="tenant"]  { --accent: var(--raw-marigold); --accent-pressed: var(--raw-marigold-pressed); --accent-tint: var(--raw-marigold-tint); --accent-contrast: var(--raw-ink); --focus-ring: var(--raw-marigold-pressed); }
-[data-portal="manager"] { --accent: var(--raw-graphite); --accent-pressed: var(--raw-graphite); --accent-tint: var(--raw-graphite-tint); --focus-ring: var(--raw-graphite); }
+[data-portal="owner"]   { --accent: var(--raw-teal);     --accent-text: var(--raw-teal);             --accent-pressed: var(--raw-teal-pressed);     --accent-tint: var(--raw-teal-tint);     --focus-ring: var(--raw-teal); }
+[data-portal="tenant"]  { --accent: var(--raw-marigold); --accent-text: var(--raw-marigold-pressed); --accent-pressed: var(--raw-marigold-pressed); --accent-tint: var(--raw-marigold-tint); --accent-contrast: var(--raw-ink); --focus-ring: var(--raw-marigold-pressed); }
+[data-portal="manager"] { --accent: var(--raw-graphite); --accent-text: var(--raw-graphite);         --accent-pressed: var(--raw-graphite);         --accent-tint: var(--raw-graphite-tint); --focus-ring: var(--raw-graphite); }
 
 .dark[data-portal="owner"],
 [data-portal="owner"].dark,
 .dark [data-portal="owner"] {
   --accent: var(--raw-teal-dark-mode);
+  --accent-text: var(--raw-teal-dark-mode);
   --accent-tint: var(--raw-teal-tint-dark);
   --focus-ring: var(--raw-teal-dark-mode);
 }
@@ -116,6 +125,7 @@
 [data-portal="tenant"].dark,
 .dark [data-portal="tenant"] {
   --accent: var(--raw-marigold-dark-mode);
+  --accent-text: var(--raw-marigold-dark-mode);
   --accent-tint: var(--raw-marigold-tint-dark);
   --focus-ring: var(--raw-marigold-dark-mode);
 }
@@ -124,6 +134,7 @@
 [data-portal="manager"].dark,
 .dark [data-portal="manager"] {
   --accent: var(--raw-graphite-dark-mode);
+  --accent-text: var(--raw-graphite-dark-mode);
   --accent-tint: var(--raw-graphite-tint-dark);
   --focus-ring: var(--raw-graphite-dark-mode);
 }
@@ -132,11 +143,14 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-faint: var(--ink-faint);
   --color-hairline: var(--hairline);
+  --color-border-control: var(--border-control);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-accent-pressed: var(--accent-pressed);
   --color-accent-tint: var(--accent-tint);
   --color-accent-contrast: var(--accent-contrast);
@@ -195,18 +209,63 @@ body {
   transform-origin: 50% 100%;
   animation: pg-flame-flicker 3s ease-in-out infinite;
 }
+@keyframes pg-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pg-slide-in-from-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pg-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-in.fade-in {
+  animation: pg-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-in.fade-in.slide-in-from-bottom {
+  animation: pg-slide-in-from-bottom 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-spin-reverse {
+  animation: pg-spin-reverse 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pg-flame-flicker,
   .pg-shimmer,
   .pg-fetching,
   .animate-shake,
-  .animate-pulse {
+  .animate-pulse,
+  .animate-spin,
+  .animate-spin-reverse,
+  .animate-in,
+  .fade-in,
+  .slide-in-from-bottom {
     animation: none;
   }
-  .animate-step-in {
+  .animate-step-in,
+  .animate-in.fade-in,
+  .animate-in.fade-in.slide-in-from-bottom {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -233,14 +292,16 @@ body {
   }
 }
 
-/* H3: Strengthen semantic borders when increased contrast is requested (M2 default --border-control deferred) */
+/* H3: Strengthen semantic borders when increased contrast is requested */
 @media (prefers-contrast: more) {
   :root {
     --hairline: var(--raw-ink-muted);
+    --border-control: var(--raw-ink);
     --color-border: var(--raw-ink-muted);
   }
   .dark {
     --hairline: var(--raw-ink-muted-dark);
+    --border-control: var(--raw-ink-dark);
     --color-border: var(--raw-ink-muted-dark);
   }
 }

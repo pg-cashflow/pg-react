@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { X, ShieldAlert, CheckCircle2, Loader2, ArrowRight, AlertCircle, RefreshCw } from "lucide-react";
+import { ShieldAlert, CheckCircle2, Loader2, ArrowRight, AlertCircle, RefreshCw } from "lucide-react";
 import { formatPaise, rupeesToPaise } from "@/lib/utils";
 import { OtpInput } from "@/components/shared/OtpInput";
+import { Dialog } from "@/components/shared/Dialog";
 import { useLocale } from "@/i18n";
 import { useAuth } from "@/auth/context";
 import { useRequestPayoutBatchOTP, useApprovePayoutBatch, usePayoutBatch, usePayees } from "@/lib/usePayouts";
@@ -123,29 +124,18 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-2xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-warning-tint text-warning">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-ink">{t("owner.batch.approveTitle")}</h2>
-              <p className="text-xs text-ink-muted font-mono">{batch.batch_number}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-bg transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleApprove} className="p-6 space-y-6 overflow-y-auto">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.batch.approveTitle")}
+      description={batch.batch_number}
+      size="xl"
+      busy={approveMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
+      {/* Form Body */}
+      <form onSubmit={handleApprove} className="space-y-6">
           {isMaker && (
             <div className="p-3.5 rounded-xl bg-accent-tint border border-accent/20 text-ink text-xs flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-accent shrink-0 mt-0.5" />
@@ -403,7 +393,6 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 };

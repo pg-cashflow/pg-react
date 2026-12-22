@@ -10,9 +10,9 @@ import {
   Loader2,
   CheckCircle2,
   Lock,
-  X,
   ExternalLink,
 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   getTenantKYCStatus,
   submitKYCConsent,
@@ -374,7 +374,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
         <button
           type="button"
           onClick={() => refetch()}
-          className="t-caption font-semibold text-accent hover:underline"
+          className="t-caption font-semibold text-accent-text hover:underline"
         >
           {t("common.retry")}
         </button>
@@ -387,7 +387,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-accent-tint text-accent">
+          <div className="p-2 rounded-xl bg-accent-tint text-accent-text">
             <Lock className="w-4 h-4" />
           </div>
           <div>
@@ -577,7 +577,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
               </div>
 
               <div className="p-2.5 rounded-lg bg-accent-tint/40 border border-accent/20 flex items-start gap-2 text-ink-muted t-caption">
-                <Clock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
                 <span>
                   {t("tenant.dashboard.kycReviewDesc")}
                 </span>
@@ -602,7 +602,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                       onClick={() => setSelectedDocType(doc.id as any)}
                       className={`px-2 py-1.5 rounded-lg border t-caption text-center font-medium transition text-xs ${
                         selectedDocType === doc.id
-                          ? "bg-accent-tint text-accent border-accent font-semibold"
+                          ? "bg-accent-tint text-accent-text border-accent font-semibold"
                           : "bg-surface text-ink-muted border-hairline hover:bg-hairline/20"
                       }`}
                     >
@@ -687,7 +687,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
             <div className="space-y-3 rounded-xl border border-hairline bg-bg p-3.5">
               <div>
                 <span className="t-caption font-semibold text-ink flex items-center gap-1">
-                  <QrCode className="w-4 h-4 text-accent" />
+                  <QrCode className="w-4 h-4 text-accent-text" />
                   {t("kyc.card.qrHeading")}
                 </span>
                 <p className="t-caption text-ink-muted mt-0.5">
@@ -731,7 +731,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
             <div className="space-y-3 rounded-xl border border-hairline bg-bg p-3.5">
               <div>
                 <span className="t-caption font-semibold text-ink flex items-center gap-1">
-                  <ShieldCheck className="w-4 h-4 text-accent" />
+                  <ShieldCheck className="w-4 h-4 text-accent-text" />
                   {t("kyc.digilocker.heading")}
                 </span>
                 <p className="t-caption text-ink-muted mt-0.5">
@@ -749,7 +749,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                   <span>{t("kyc.digilocker.featureOfficial")}</span>
                 </div>
                 <div className="flex items-start gap-2 text-ink-muted t-caption">
-                  <Clock className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                  <Clock className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
                   <span>{t("kyc.digilocker.expiryNotice")}</span>
                 </div>
               </div>
@@ -851,21 +851,17 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
 
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-        <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-surface border border-hairline p-5 sm:p-6 shadow-2xl relative space-y-4">
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-hairline/20 transition z-10"
-              aria-label={t("common.close")}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-          {content}
-        </div>
-      </div>
+      <Dialog
+        open
+        onClose={onClose ?? (() => {})}
+        title={t("kyc.card.title")}
+        size="lg"
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+        hideCloseButton={!onClose}
+      >
+        <div className="space-y-4">{content}</div>
+      </Dialog>
     );
   }
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { X, RotateCcw, AlertCircle, CheckCircle2, Clock, Loader2, ShieldAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Loader2, ShieldAlert } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { formatPaise, rupeesToPaise } from "@/lib/utils";
 import { refundPayment, requestRefundOTP, getPaymentRefundHistory, createRefundApprovalRequest } from "@/api/payments";
 import { REFUND_WINDOW_DAYS } from "@/lib/constants";
@@ -269,31 +270,18 @@ export const RefundModal: React.FC<RefundModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-surface border border-hairline w-full max-w-lg rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-accent-tint flex items-center justify-center text-accent">
-              <RotateCcw className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-ink">{t("owner.refund.title")}</h2>
-              <p className="text-xs text-ink-muted">{t("owner.refund.subtitle")}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label={t("common.close")}
-            className="text-ink-muted hover:text-ink p-1.5 rounded-lg hover:bg-bg transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-5">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.refund.title")}
+      description={t("owner.refund.subtitle")}
+      size="lg"
+      busy={isSubmitting}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
+      {/* Content */}
+      <div className="space-y-5">
           {/* Payment Summary Banner */}
           <div className="bg-bg border border-hairline rounded-xl p-4 space-y-2 text-xs">
             <div className="flex justify-between items-center">
@@ -554,8 +542,7 @@ export const RefundModal: React.FC<RefundModalProps> = ({
               </div>
             </form>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 };

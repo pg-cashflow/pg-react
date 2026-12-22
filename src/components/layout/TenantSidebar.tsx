@@ -66,7 +66,7 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
         }`}
       >
         <div className="h-16 px-6 flex items-center gap-3 border-b border-hairline">
-          <div className="p-2 rounded-xl bg-accent-tint text-accent">
+          <div className="p-2 rounded-xl bg-accent-tint text-accent-text">
             <Building2 className="w-6 h-6" />
           </div>
           <div>

@@ -211,7 +211,7 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
     return (
       <div className="p-4 rounded-[14px] bg-surface border border-hairline space-y-2">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-accent shrink-0" />
+          <CheckCircle2 className="w-5 h-5 text-accent-text shrink-0" />
           <p className="t-h3 text-ink">{t("payreturn.waived")}</p>
         </div>
         <p className="t-body-sm text-ink-muted">{t("payreturn.waivedDesc")}</p>
@@ -337,7 +337,7 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
           ) : gatewayState === "CONFIRMING" || gatewayState === "CHECKING" ? (
             <div className="rounded-[14px] border border-hairline bg-surface p-4 space-y-4">
               <div className="flex items-center gap-3">
-                <Loader2 className="w-6 h-6 animate-spin text-accent shrink-0" />
+                <Loader2 className="w-6 h-6 animate-spin text-accent-text shrink-0" />
                 <div>
                   <p className="t-h3 font-semibold text-ink">{t("paypanel.bankConfirming")}</p>
                   <p className="t-caption text-ink-muted mt-0.5">
@@ -383,7 +383,7 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
           ) : gatewayState === "STILL_PENDING" ? (
             <div className="rounded-[14px] border border-hairline bg-surface p-4 space-y-4">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-accent-text shrink-0 mt-0.5" />
                 <div>
                   <p className="t-h3 font-semibold text-ink">{t("paypanel.bankDelayedTitle")}</p>
                   <p className="t-body-sm text-ink-muted mt-1">

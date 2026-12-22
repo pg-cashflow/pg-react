@@ -236,7 +236,7 @@ export const TenantPayReturnView: React.FC = () => {
         </div>
       ) : status === "WAIVED" ? (
         <div className="p-6 rounded-[16px] bg-surface border border-hairline text-center space-y-4">
-          <CheckCircle2 className="w-12 h-12 text-accent mx-auto" />
+          <CheckCircle2 className="w-12 h-12 text-accent-text mx-auto" />
           <div>
             <p className="t-h2 font-semibold text-ink">{t("payreturn.waived")}</p>
             <p className="t-body-sm text-ink-muted mt-1">
@@ -253,7 +253,7 @@ export const TenantPayReturnView: React.FC = () => {
         </div>
       ) : status === "CONFIRMING" ? (
         <div className="p-8 rounded-[16px] border border-hairline bg-surface text-center space-y-4">
-          <Loader2 className="w-10 h-10 animate-spin text-accent mx-auto" aria-hidden="true" />
+          <Loader2 className="w-10 h-10 animate-spin text-accent-text mx-auto" aria-hidden="true" />
           <div role="status" aria-live="polite">
             <p className="t-h3 font-semibold text-ink">{t("payreturn.verifying")}</p>
             <p className="t-body-sm text-ink-muted mt-1">{t("payreturn.verifyingDesc")}</p>
@@ -301,7 +301,7 @@ export const TenantPayReturnView: React.FC = () => {
         </div>
       ) : status === "STILL_PENDING" ? (
         <div className="p-6 rounded-[16px] border border-hairline bg-surface text-center space-y-4">
-          <AlertCircle className="w-10 h-10 text-accent mx-auto" />
+          <AlertCircle className="w-10 h-10 text-accent-text mx-auto" />
           <div>
             <p className="t-h3 font-semibold text-ink">{t("payreturn.inProgress")}</p>
             <p className="t-body-sm text-ink-muted mt-1">
@@ -331,7 +331,7 @@ export const TenantPayReturnView: React.FC = () => {
         </div>
       ) : (
         <div className="p-8 rounded-[16px] border border-hairline bg-surface text-center space-y-4">
-          <Loader2 className="w-10 h-10 animate-spin text-accent mx-auto" />
+          <Loader2 className="w-10 h-10 animate-spin text-accent-text mx-auto" />
           <div>
             <p className="t-h3 font-semibold text-ink">{t("payreturn.verifying")}</p>
             <p className="t-body-sm text-ink-muted mt-1">

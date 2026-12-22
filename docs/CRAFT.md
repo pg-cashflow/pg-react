@@ -17,11 +17,13 @@ Skipping user tests does not save time. It moves confusion to WhatsApp and churn
 Must pass before merge if the PR touches pay, UTR, join, dues, reports, or identity:
 
 - [ ] `npm run lint` (oxlint + palette + type-scale)
-- [ ] `npm test` — contract tests still green
+- [ ] `npm test` — contract tests + 6-way portal/theme contrast tests still green
 - [ ] Payment states honest: no optimistic “Paid”; confirming / UTR submitted / owner verifying
 - [ ] Glossary copy: ledger, passbook, due code — not invoice/bill
-- [ ] One primary CTA on each changed viewport
+- [ ] One primary CTA on each changed viewport (`bg-accent text-accent-contrast`, never `text-white`)
 - [ ] Nav labels match the job (pay lives on Dues; Passbook is history)
+- [ ] Dialogs & KYC/auth modals expose `role="dialog"`, `aria-modal="true"`, Escape dismissal, and focus trap/return (`Dialog` / `ConfirmDialog`)
+- [ ] Form controls use `border-border-control` and programmatic `<label>` association (`FormField`)
 
 ## Fast lanes (OK to ship rough)
 

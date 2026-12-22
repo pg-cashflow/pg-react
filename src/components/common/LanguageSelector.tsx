@@ -30,10 +30,10 @@ export function LanguageToggle() {
         aria-label={t("settings.languageToggleLabel")}
         title={t("settings.languageToggleLabel")}
         className="flex h-10 items-center gap-1.5 px-2.5 rounded-[10px]
-                   text-ink-muted hover:bg-accent-tint hover:text-accent
+                   text-ink-muted hover:bg-accent-tint hover:text-accent-text
                    active:scale-95 transition-transform duration-100 border border-hairline bg-surface"
       >
-        <Languages size={18} className="text-accent" />
+        <Languages size={18} className="text-accent-text" />
         <span className="text-xs font-semibold text-ink hidden sm:inline">
           {activeOption?.nativeName || "English"}
         </span>
@@ -56,7 +56,7 @@ export function LanguageToggle() {
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                   isSelected
-                    ? "bg-accent-tint text-accent font-semibold"
+                    ? "bg-accent-tint text-accent-text font-semibold"
                     : "text-ink hover:bg-surface-sunken"
                 }`}
               >
@@ -64,7 +64,7 @@ export function LanguageToggle() {
                   <span>{opt.nativeName}</span>
                   <span className="t-micro text-ink-muted">{opt.name}</span>
                 </div>
-                {isSelected && <Check size={14} className="text-accent" />}
+                {isSelected && <Check size={14} className="text-accent-text" />}
               </button>
             );
           })}

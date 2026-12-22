@@ -52,7 +52,7 @@ function getNotificationIcon(type: string) {
     case "payment_review":
       return {
         icon: CreditCard,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
     case "due_paid":
       return {
@@ -67,7 +67,7 @@ function getNotificationIcon(type: string) {
     case "join_requested":
       return {
         icon: UserPlus,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
     case "join_approved":
     case "tenant_created":
@@ -78,12 +78,12 @@ function getNotificationIcon(type: string) {
     case "inspection_completed":
       return {
         icon: CheckCircle2,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
     case "inspection_disputed":
       return {
         icon: AlertTriangle,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
     case "hazard_reported":
       return {
@@ -103,7 +103,7 @@ function getNotificationIcon(type: string) {
     case "points_awarded":
       return {
         icon: Sparkles,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
     case "reward_redeemed":
       return {
@@ -113,7 +113,7 @@ function getNotificationIcon(type: string) {
     default:
       return {
         icon: Bell,
-        bgClass: "bg-accent-tint text-accent",
+        bgClass: "bg-accent-tint text-accent-text",
       };
   }
 }
@@ -221,7 +221,7 @@ export const NotificationCenter: React.FC = () => {
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-ink">{t("notifications.title")}</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full t-micro font-bold bg-accent-tint text-accent">
+                <span className="px-2 py-0.5 rounded-full t-micro font-bold bg-accent-tint text-accent-text">
                   {unreadCount} new
                 </span>
               )}
@@ -231,7 +231,7 @@ export const NotificationCenter: React.FC = () => {
                 <button
                   onClick={() => markAllMutation.mutate()}
                   disabled={markAllMutation.isPending}
-                  className="px-2 py-1 text-xs font-medium text-accent hover:text-accent-pressed hover:bg-accent-tint rounded-lg transition flex items-center gap-1 disabled:opacity-50"
+                  className="px-2 py-1 text-xs font-medium text-accent-text hover:text-accent-pressed hover:bg-accent-tint rounded-lg transition flex items-center gap-1 disabled:opacity-50"
                   title="Mark all as read"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
@@ -252,12 +252,12 @@ export const NotificationCenter: React.FC = () => {
           <div className="flex-1 overflow-y-auto divide-y divide-hairline/60 max-h-[460px]">
             {isLoading ? (
               <div className="py-12 flex flex-col items-center justify-center text-ink-muted gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-accent" />
+                <Loader2 className="w-5 h-5 animate-spin text-accent-text" />
                 <span className="text-xs">{t("notifications.loading")}</span>
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-12 px-4 flex flex-col items-center justify-center text-center">
-                <div className="w-12 h-12 rounded-2xl bg-accent-tint flex items-center justify-center text-accent mb-3">
+                <div className="w-12 h-12 rounded-2xl bg-accent-tint flex items-center justify-center text-accent-text mb-3">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <p className="text-sm font-medium text-ink">{t("notifications.allCaughtUp")}</p>
@@ -309,7 +309,7 @@ export const NotificationCenter: React.FC = () => {
                       <div className="flex items-center gap-2 t-micro text-ink-muted">
                         <span>{formatRelativeTime(notif.created_at)}</span>
                         {notif.deep_link && (
-                          <span className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5 text-accent font-normal">
+                          <span className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5 text-accent-text font-normal">
                             Open <ExternalLink className="w-3 h-3" />
                           </span>
                         )}

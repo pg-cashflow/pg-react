@@ -248,7 +248,7 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
           <h2 className="t-body font-semibold text-ink">{t("tenant.dues.batchTitle")}</h2>
           <p className="t-caption text-ink-muted mt-0.5">{t("tenant.dues.batchSubtitle")}</p>
         </div>
-        <CreditCard className="w-5 h-5 text-accent shrink-0" />
+        <CreditCard className="w-5 h-5 text-accent-text shrink-0" />
       </div>
 
       {optionsQuery.isError && (

@@ -16,7 +16,7 @@ export const PwaInstallPrompt: React.FC<{ className?: string }> = ({ className }
         data-testid="pwa-install-banner"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[10px] bg-accent-tint text-accent flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-[10px] bg-accent-tint text-accent-text flex items-center justify-center shrink-0">
             <Smartphone className="w-5 h-5" />
           </div>
           <div>
@@ -63,7 +63,7 @@ export const PwaInstallPrompt: React.FC<{ className?: string }> = ({ className }
 
             <div className="space-y-3">
               <div className="flex items-start gap-3 p-3 rounded-[10px] bg-bg border border-hairline">
-                <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0 text-accent">
+                <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0 text-accent-text">
                   <Share className="w-4 h-4" />
                 </div>
                 <div>
@@ -73,7 +73,7 @@ export const PwaInstallPrompt: React.FC<{ className?: string }> = ({ className }
               </div>
 
               <div className="flex items-start gap-3 p-3 rounded-[10px] bg-bg border border-hairline">
-                <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0 text-accent">
+                <div className="w-8 h-8 rounded-lg bg-surface border border-hairline flex items-center justify-center shrink-0 text-accent-text">
                   <PlusSquare className="w-4 h-4" />
                 </div>
                 <div>

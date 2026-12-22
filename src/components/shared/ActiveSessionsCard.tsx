@@ -105,7 +105,7 @@ export const ActiveSessionsCard: React.FC<{ className?: string }> = ({ className
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-accent" />
+          <ShieldCheck className="w-5 h-5 text-accent-text" />
           <h2 className="t-h3">{t("sessions.title")}</h2>
         </div>
         {otherSessions.length > 0 && (
@@ -199,7 +199,7 @@ export const ActiveSessionsCard: React.FC<{ className?: string }> = ({ className
                     {s.is_current && (
                       <span
                         data-testid="current-device-badge"
-                        className="px-2 py-0.5 rounded-full t-micro font-semibold bg-accent-tint text-accent border border-accent/20 shrink-0"
+                        className="px-2 py-0.5 rounded-full t-micro font-semibold bg-accent-tint text-accent-text border border-accent/20 shrink-0"
                       >
                         {t("sessions.thisDevice")}
                       </span>

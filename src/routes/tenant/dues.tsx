@@ -86,7 +86,7 @@ export const TenantDuesView: React.FC = () => {
           ? "bg-danger-tint/40 border-danger/25 text-danger"
           : isWarning
             ? "bg-warning-tint/30 border-warning/20 text-warning"
-            : "bg-accent-tint border-accent/20 text-accent hover:border-accent/40";
+            : "bg-accent-tint border-accent/20 text-accent-text hover:border-accent/40";
         return (
           <button
             type="button"
@@ -122,7 +122,7 @@ export const TenantDuesView: React.FC = () => {
       )}
 
       {awaitingAllocation && (
-        <div className="bg-accent-tint border border-accent/20 rounded-[14px] p-4 t-body-sm text-accent">
+        <div className="bg-accent-tint border border-accent/20 rounded-[14px] p-4 t-body-sm text-accent-text">
           {t("tenant.dues.awaitingRoomRent")}
         </div>
       )}
@@ -208,7 +208,7 @@ export const TenantDuesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowKycModal(true)}
-                      className="w-full min-h-11 rounded-[10px] border border-accent/30 bg-accent-tint t-body font-semibold text-accent"
+                      className="w-full min-h-11 rounded-[10px] border border-accent/30 bg-accent-tint t-body font-semibold text-accent-text"
                     >
                       {t("tenant.dashboard.kycRequiredTitle")}
                     </button>
