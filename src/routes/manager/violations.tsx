@@ -152,7 +152,7 @@ export const ViolationsView: React.FC = () => {
           </div>
         ) : (
           <label
-            className={`flex items-center justify-center gap-2 h-12 rounded-[10px] border-2 border-dashed px-4 cursor-pointer transition ${
+            className={`flex items-center justify-center gap-2 h-12 rounded-[10px] border border-dashed px-4 cursor-pointer transition ${
               photoError ? "border-danger bg-danger-tint/20 text-danger" : "border-hairline bg-surface hover:bg-hairline/20 text-ink"
             }`}
           >

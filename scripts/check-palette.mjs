@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(process.cwd(), "src");
-const FORBIDDEN = /\b(slate|amber|zinc|neutral|stone|sky|indigo|cyan)-\d|\btext-primary\b|#[0-9a-fA-F]{3,8}\b/;
+const FORBIDDEN =
+  /\b(slate|amber|zinc|neutral|stone|sky|indigo|cyan|red|green|emerald|blue|yellow|orange|gray|purple|rose|teal|violet|pink|lime|fuchsia)-\d|\btext-primary\b|#[0-9a-fA-F]{3,8}\b/;
 const SKIP = new Set(["assets"]);
 
 function walk(dir, acc = []) {

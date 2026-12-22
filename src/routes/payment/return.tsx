@@ -247,7 +247,7 @@ export const PaymentReturnView: React.FC = () => {
           </div>
           <button
             onClick={handleReturn}
-            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity"
+            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-accent-contrast font-semibold hover:opacity-95 transition-opacity"
           >
             {t("payreturn.backToDues")}
           </button>
@@ -261,7 +261,7 @@ export const PaymentReturnView: React.FC = () => {
           </div>
           <button
             onClick={handleReturn}
-            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity"
+            className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-accent-contrast font-semibold hover:opacity-95 transition-opacity"
           >
             {t("payreturn.backToDues")}
           </button>
@@ -296,7 +296,7 @@ export const PaymentReturnView: React.FC = () => {
                   setStatus("CONFIRMING");
                   setRecheckCount((count) => count + 1);
                 }}
-                className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity gap-2"
+                className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-accent-contrast font-semibold hover:opacity-95 transition-opacity gap-2"
               >
                 <RefreshCw className="w-4 h-4" />
                 {t("paypanel.checkAgainBtn")}
@@ -326,7 +326,7 @@ export const PaymentReturnView: React.FC = () => {
                 setStatus("CONFIRMING");
                 setRecheckCount((count) => count + 1);
               }}
-              className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white font-semibold hover:opacity-95 transition-opacity gap-2"
+              className="w-full h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-accent-contrast font-semibold hover:opacity-95 transition-opacity gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               {t("paypanel.checkAgainBtn")}

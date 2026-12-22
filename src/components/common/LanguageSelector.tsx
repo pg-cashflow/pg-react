@@ -93,7 +93,7 @@ export function LanguageSegmentedControl() {
             }`}
           >
             <span className="text-sm">{opt.nativeName}</span>
-            <span className={`t-micro ${active ? "text-white/80" : "text-ink-muted"}`}>
+            <span className={`t-micro ${active ? "text-accent-contrast/80" : "text-ink-muted"}`}>
               {opt.name}
             </span>
           </button>

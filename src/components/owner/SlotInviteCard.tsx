@@ -299,7 +299,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   setRentRupees(e.target.value);
                   setErrorMsg(null);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
 
@@ -315,7 +315,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   setDepositRupees(e.target.value);
                   setErrorMsg(null);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
 
@@ -332,7 +332,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   setDueDay(Number(e.target.value));
                   setErrorMsg(null);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-hairline bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
           </div>
@@ -360,7 +360,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                   placeholder={t("owner.slotInvites.overCapacityPlaceholder")}
                   value={overCapacityReason}
                   onChange={(e) => setOverCapacityReason(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-hairline bg-surface text-ink focus:outline-none"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-hairline bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 />
               )}
             </div>

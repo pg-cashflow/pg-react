@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { useDialogFocusTrap } from "@/lib/useDialogFocusTrap";
 import {
   Users,
+  UserPlus,
   Receipt,
+  FileText,
   CreditCard,
   Scale,
   Bell,
+  History,
   LayoutDashboard,
   LogOut,
   Building2,
@@ -65,6 +69,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { logout } = useAuth();
   const { t } = useLocale();
   const [isHovered, setIsHovered] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+
+  useDialogFocusTrap({
+    isOpen,
+    containerRef: asideRef,
+    onEscape: onCloseMobile,
+  });
 
   const kycQueueQuery = useQuery({
     queryKey: QUERY_KEYS.ownerKYCQueue,
@@ -78,11 +89,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const navItems: Array<{ id: string; key: MessageKey; icon: any; badge?: number }> = [
     { id: "dashboard", key: "nav.dashboard", icon: LayoutDashboard },
-    { id: "joins", key: "nav.joins", icon: Users },
+    { id: "joins", key: "nav.joins", icon: UserPlus },
     { id: "kyc", key: "nav.kyc", icon: ShieldCheck, badge: pendingCount > 0 ? pendingCount : undefined },
     { id: "reports", key: "nav.reports", icon: Receipt },
     { id: "tenants", key: "nav.tenants", icon: Users },
-    { id: "dues", key: "nav.dues", icon: Scale },
+    { id: "dues", key: "nav.dues", icon: FileText },
     { id: "payments", key: "nav.payments", icon: CreditCard },
     { id: "payouts", key: "nav.payouts", icon: Send },
     { id: "attendance", key: "nav.attendance", icon: CalendarCheck2 },
@@ -90,7 +101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: "finance", key: "nav.finance", icon: BarChart3 },
     { id: "reminders", key: "nav.reminders", icon: Bell },
     { id: "facility", key: "nav.facility", icon: Sliders },
-    { id: "events", key: "nav.events", icon: Bell },
+    { id: "events", key: "nav.events", icon: History },
     { id: "more", key: "nav.settings", icon: Building2 },
   ];
 
@@ -98,7 +109,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Mobile backdrop */}
       {isOpen && (
-        <div
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close navigation menu" // lint-allow-i18n
           onClick={onCloseMobile}
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden animate-in fade-in duration-200"
         />
@@ -106,6 +120,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar container */}
       <aside
+        ref={asideRef}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen ? "true" : undefined}
+        aria-label={isOpen ? "Navigation menu" : undefined} // lint-allow-i18n
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={`fixed top-0 bottom-0 left-0 bg-surface/95 backdrop-blur-xl border-r border-hairline flex flex-col transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -127,9 +145,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 isExpanded ? "opacity-100 max-w-[140px]" : "opacity-0 max-w-0 pointer-events-none hidden"
               }`}
             >
-              <h1 className="font-bold text-ink text-sm leading-tight truncate">
+              <span className="block font-bold text-ink text-sm leading-tight truncate">
                 {t("common.appName")}
-              </h1>
+              </span>
               <p className="t-micro text-ink-muted truncate">{t("common.ownerLedger")}</p>
             </div>
           </div>
@@ -150,13 +168,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation items */}
-        <nav className="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto overflow-x-hidden scrollbar-none">
+        <nav aria-label="Primary navigation" className="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto overflow-x-hidden scrollbar-none">{/* lint-allow-i18n */}
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = currentTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   onSelectTab(item.id);
                   onCloseMobile();
@@ -174,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="relative shrink-0 flex items-center justify-center w-6 h-6">
                   <Icon
                     className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                      active ? "text-white" : "text-ink-muted group-hover:text-ink"
+                      active ? "text-accent-contrast" : "text-ink-muted group-hover:text-ink"
                     }`}
                   />
                   {/* Collapsed dot badge */}
@@ -193,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
                           active
-                            ? "bg-white text-accent"
+                            ? "bg-accent-contrast text-accent"
                             : "bg-warning-tint text-warning border border-warning/20"
                         }`}
                       >

@@ -75,7 +75,7 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
           )}
 
           {successMessage && (
-            <div className="flex items-center gap-2 p-3 text-sm text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl">
+            <div className="flex items-center gap-2 p-3 text-sm text-success bg-success-tint border border-success/30 rounded-xl">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMessage}</span>
             </div>
@@ -156,21 +156,21 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
                             {formatPaise(calc.base_monthly_wage_paise)}
                           </td>
                           <td className="px-3 py-2.5">
-                            <span className="text-emerald-600 font-medium">
+                            <span className="text-success font-medium">
                               {calc.days_present}P
                             </span>{" "}
                             /{" "}
-                            <span className="text-blue-600">
+                            <span className="text-accent">
                               {calc.days_paid_leave + calc.days_holiday}L
                             </span>{" "}
                             /{" "}
-                            <span className="text-rose-600">
+                            <span className="text-danger">
                               {calc.days_absent}A
                             </span>
                           </td>
                           <td className="px-3 py-2.5">
                             {calc.total_deduction_paise > 0 ? (
-                              <span className="text-rose-600 font-medium">
+                              <span className="text-danger font-medium">
                                 -{formatPaise(calc.total_deduction_paise)}
                               </span>
                             ) : (
@@ -187,7 +187,7 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
                 </table>
               </div>
 
-              <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl text-xs text-blue-800 dark:text-blue-300">
+              <div className="p-3 bg-accent-tint border border-accent/25 rounded-xl text-xs text-ink">
                 Finalizing will lock these calculations and immediately insert unbatched payout items into your Money Out queue for batch approval and bank disbursement.
               </div>
             </>

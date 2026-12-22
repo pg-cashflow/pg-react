@@ -265,7 +265,7 @@ export const JoinWaitingPage: React.FC = () => {
 
           <form onSubmit={handleSubmitProfile} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+              <label htmlFor="join-full-name" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                 {t("join.fullName")} *
               </label>
               <div className="relative">
@@ -273,6 +273,7 @@ export const JoinWaitingPage: React.FC = () => {
                   <User className="w-4 h-4" />
                 </div>
                 <input
+                  id="join-full-name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -283,7 +284,7 @@ export const JoinWaitingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+              <label htmlFor="join-personal-phone" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                 {t("join.personalPhone")} *
               </label>
               <div className="relative">
@@ -292,12 +293,14 @@ export const JoinWaitingPage: React.FC = () => {
                 </div>
                 {isPhoneFixed ? (
                   <input
+                    id="join-personal-phone"
                     disabled
                     value={fixedPhone}
                     className="w-full pl-10 pr-4 py-2.5 bg-surface/40 border border-hairline/50 rounded-xl text-ink-muted text-sm font-mono cursor-not-allowed"
                   />
                 ) : (
                   <input
+                    id="join-personal-phone"
                     type="tel"
                     required
                     placeholder="+91 98765 43210"
@@ -315,7 +318,7 @@ export const JoinWaitingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+              <label htmlFor="join-permanent-address" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                 {t("join.permanentAddress")} *
               </label>
               <div className="relative">
@@ -323,6 +326,7 @@ export const JoinWaitingPage: React.FC = () => {
                   <Home className="w-4 h-4" />
                 </div>
                 <textarea
+                  id="join-permanent-address"
                   required
                   rows={2}
                   value={permanentAddress}
@@ -334,14 +338,14 @@ export const JoinWaitingPage: React.FC = () => {
                     }
                   }}
                   placeholder={t("join.permanentAddressPlaceholder")}
-                  className="w-full pl-10 pr-4 py-2 bg-surface/80 border border-hairline/80 rounded-xl text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition"
+                  className="w-full pl-10 pr-4 py-2 bg-surface/80 border border-hairline/80 rounded-xl text-ink placeholder:text-ink-muted text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring transition"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                <label className="text-xs font-medium text-ink uppercase tracking-wider">
+                <label htmlFor="join-current-address" className="text-xs font-medium text-ink uppercase tracking-wider">
                   {t("join.currentAddress")} *
                 </label>
                 <label className="inline-flex items-center gap-1.5 text-xs text-accent cursor-pointer select-none font-medium">
@@ -365,6 +369,7 @@ export const JoinWaitingPage: React.FC = () => {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <textarea
+                  id="join-current-address"
                   required
                   rows={2}
                   disabled={sameAsPermanent}
@@ -374,7 +379,7 @@ export const JoinWaitingPage: React.FC = () => {
                   className={`w-full pl-10 pr-4 py-2 border rounded-xl text-ink text-sm transition ${
                     sameAsPermanent
                       ? "bg-surface/30 border-hairline/40 text-ink-muted cursor-not-allowed"
-                      : "bg-surface/80 border-hairline/80 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
+                      : "bg-surface/80 border-hairline/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   }`}
                 />
               </div>
@@ -382,7 +387,7 @@ export const JoinWaitingPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+                <label htmlFor="join-parent-name" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                   {t("join.parentName")} *
                 </label>
                 <div className="relative">
@@ -390,6 +395,7 @@ export const JoinWaitingPage: React.FC = () => {
                     <User className="w-4 h-4" />
                   </div>
                   <input
+                    id="join-parent-name"
                     required
                     value={parentName}
                     onChange={(e) => setParentName(e.target.value)}
@@ -400,14 +406,15 @@ export const JoinWaitingPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+                <label htmlFor="join-parent-relation" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                   {t("join.relation")} *
                 </label>
                 <div className="relative">
                   <select
+                    id="join-parent-relation"
                     value={parentRelation}
                     onChange={(e) => setParentRelation(e.target.value)}
-                    className="w-full pl-3.5 pr-8 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition appearance-none cursor-pointer"
+                    className="w-full pl-3.5 pr-8 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring transition appearance-none cursor-pointer"
                   >
                     <option value="Father">{t("join.relationFather")}</option>
                     <option value="Mother">{t("join.relationMother")}</option>
@@ -423,7 +430,7 @@ export const JoinWaitingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+              <label htmlFor="join-emergency-phone" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                 {t("join.emergencyPhone")} *
               </label>
               <div className="relative">
@@ -431,6 +438,7 @@ export const JoinWaitingPage: React.FC = () => {
                   <HeartHandshake className="w-4 h-4" />
                 </div>
                 <input
+                  id="join-emergency-phone"
                   required
                   type="tel"
                   value={emergencyPhone}
@@ -442,7 +450,7 @@ export const JoinWaitingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
+              <label htmlFor="join-date" className="block text-xs font-medium text-ink mb-1.5 uppercase tracking-wider">
                 {t("join.joinDate")}
               </label>
               <div className="relative">
@@ -450,6 +458,7 @@ export const JoinWaitingPage: React.FC = () => {
                   <Calendar className="w-4 h-4" />
                 </div>
                 <input
+                  id="join-date"
                   disabled
                   value={joinDateLabel}
                   className="w-full pl-10 pr-4 py-2.5 bg-surface/40 border border-hairline/50 rounded-xl text-ink-muted text-sm cursor-not-allowed"

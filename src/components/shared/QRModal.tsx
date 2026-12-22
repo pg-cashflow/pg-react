@@ -56,7 +56,7 @@ export const QRModal: React.FC<QRModalProps> = ({
           <div className="p-2 rounded-lg bg-accent-tint text-accent">
             <QrCode className="w-5 h-5" />
           </div>
-          <h3 className="text-lg font-semibold text-white">{modalTitle}</h3>
+          <h3 className="text-lg font-semibold text-ink">{modalTitle}</h3>
         </div>
 
         <div className="bg-white p-3 rounded-xl flex items-center justify-center mx-auto my-3 shadow-inner max-w-[240px] min-h-[240px]">
@@ -79,7 +79,7 @@ export const QRModal: React.FC<QRModalProps> = ({
               <span className="truncate flex-1">{paymentUrl}</span>
               <button
                 onClick={handleCopy}
-                className="p-1.5 rounded-md hover:bg-surface text-ink hover:text-white transition flex-shrink-0"
+                className="p-1.5 rounded-md hover:bg-surface text-ink hover:text-accent transition flex-shrink-0"
                 title={t("qrmodal.copyLink")}
               >
                 {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -101,7 +101,7 @@ export const QRModal: React.FC<QRModalProps> = ({
                 href={waMe}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-medium text-sm hover:bg-success transition shadow-md"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-success-tint border border-success/30 text-success font-medium text-sm hover:opacity-90 transition shadow-md"
               >
                 {t("qrmodal.shareWhatsapp")}
                 <MessageCircle className="w-4 h-4" />

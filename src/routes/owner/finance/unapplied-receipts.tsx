@@ -472,7 +472,7 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
                       type="button"
                       onClick={handleSubmit}
                       disabled={isMutating}
-                      className="flex-1 py-2.5 px-4 bg-accent text-white rounded-xl text-xs font-semibold hover:bg-accent/90 disabled:opacity-50 flex items-center justify-center gap-2 transition"
+                      className="flex-1 py-2.5 px-4 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 disabled:opacity-50 flex items-center justify-center gap-2 transition"
                     >
                       {isMutating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       <span>

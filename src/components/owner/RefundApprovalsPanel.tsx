@@ -150,7 +150,7 @@ export const RefundApprovalsPanel: React.FC = () => {
       {/* Panel Header */}
       <div className="px-6 py-4 bg-accent-tint/40 border-b border-hairline flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-accent text-accent-contrast flex items-center justify-center">
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div>
@@ -162,7 +162,7 @@ export const RefundApprovalsPanel: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-accent text-white text-xs font-semibold">
+        <span className="px-2.5 py-1 rounded-full bg-accent text-accent-contrast text-xs font-semibold">
           {t("owner.refundApprovals.pendingCount", { count: requests.length })}
         </span>
       </div>
@@ -228,7 +228,7 @@ export const RefundApprovalsPanel: React.FC = () => {
                             setStepUpOtp("");
                             setNeedsStepUp(false);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-white hover:bg-success-emphasis transition shadow-xs"
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-success-contrast hover:bg-success-emphasis transition shadow-xs"
                         >
                           {t("owner.refundApprovals.approve")}
                         </button>
@@ -337,7 +337,7 @@ export const RefundApprovalsPanel: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-success text-white hover:bg-success-emphasis transition flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-success text-success-contrast hover:bg-success-emphasis transition flex items-center gap-1.5"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{t("owner.refundApprovals.approve")}</span>
@@ -416,7 +416,7 @@ export const RefundApprovalsPanel: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-danger text-white hover:bg-danger-emphasis transition flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-danger text-danger-contrast hover:bg-danger-emphasis transition flex items-center gap-1.5"
                 >
                   {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{t("owner.refundApprovals.confirmReject")}</span>

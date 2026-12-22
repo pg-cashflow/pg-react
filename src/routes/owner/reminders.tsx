@@ -118,7 +118,7 @@ export const OwnerRemindersView: React.FC = () => {
                 type="button"
                 disabled={busyId === r.due.id || !r.tenant?.phone}
                 onClick={() => sendNow(r.due.id)}
-                className="inline-flex items-center gap-1.5 rounded-[10px] bg-accent px-3 py-1.5 t-caption font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-accent px-3 py-1.5 t-caption font-semibold text-accent-contrast disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
                 {busyId === r.due.id

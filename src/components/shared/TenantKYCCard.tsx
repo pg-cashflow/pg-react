@@ -838,7 +838,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                 type="button"
                 disabled={revokeMutation.isPending}
                 onClick={() => revokeMutation.mutate()}
-                className="h-10 px-4 rounded-[10px] bg-danger text-white t-caption font-semibold flex items-center gap-1.5"
+                className="h-10 px-4 rounded-[10px] bg-danger text-danger-contrast t-caption font-semibold flex items-center gap-1.5"
               >
                 {revokeMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t("kyc.card.revokeBtn")}
               </button>

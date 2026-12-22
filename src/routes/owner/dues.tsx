@@ -110,7 +110,7 @@ export const DueTableRow = React.memo<DueTableRowProps>(function DueTableRow({
                 onShowQR(due);
               }}
               title={t("owner.dues.keyQR")}
-              className="p-1.5 rounded-lg bg-surface hover:bg-surface text-ink hover:text-white transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center"
+              className="p-1.5 rounded-lg bg-surface hover:bg-accent-tint text-ink hover:text-accent transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center"
             >
               <QrCode className="w-4 h-4" />
             </button>
@@ -438,7 +438,7 @@ export const DuesView: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"
+            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
           >
             <option value="all">{t("owner.dues.filterAllStatuses")}</option>
             <option value="pending">{t("owner.dues.filterPending")}</option>
@@ -451,7 +451,7 @@ export const DuesView: React.FC = () => {
           <select
             value={tenantFilter}
             onChange={(e) => setTenantFilter(e.target.value)}
-            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent/50"
+            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
           >
             <option value="all">{t("owner.dues.filterAllTenants")}</option>
             {tenants.map((t) => (
@@ -626,7 +626,7 @@ export const DuesView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={payMutation.isPending}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-success text-white font-semibold text-sm disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-success text-success-contrast font-semibold text-sm disabled:opacity-50"
                 >
                   {payMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   {t("owner.dues.confirmPayment")}
@@ -664,7 +664,7 @@ export const DuesView: React.FC = () => {
               <button
                 onClick={() => setPendingConfirm({ kind: "waive", due: waiveModalDue })}
                 disabled={waiveMutation.isPending}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger text-white font-semibold text-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger text-danger-contrast font-semibold text-sm disabled:opacity-50"
               >
                 {waiveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                 {t("owner.dues.waiveTitle")}

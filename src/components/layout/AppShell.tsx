@@ -50,6 +50,21 @@ const ROUTE_KEYS: Record<string, MessageKey> = {
   "/owner/reminders": "nav.reminders",
 };
 
+const ROUTES_WITH_OWN_H1: ReadonlySet<string> = new Set([
+  "/owner/attendance",
+  "/owner/kyc",
+  "/owner/payouts",
+  "/owner/finance",
+  "/owner/finance/budgets",
+  "/owner/finance/capital",
+  "/owner/finance/close",
+  "/owner/finance/expenses",
+  "/owner/finance/refunds",
+  "/owner/finance/reports",
+  "/owner/finance/statements",
+  "/owner/finance/unapplied-receipts",
+]);
+
 function normalizeTab(pathname: string): string {
   const segment = pathname.replace("/owner/", "").split("/")[0] || "dashboard";
   if (segment === "join-requests") return "joins";
@@ -110,6 +125,12 @@ export const AppShell: React.FC = () => {
 
   return (
     <div data-portal="owner" className="min-h-screen flex flex-col bg-bg text-ink transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-[10px] focus:bg-accent focus:text-accent-contrast focus:t-body focus:font-semibold focus:shadow-lg"
+      >
+        {/* lint-allow-i18n */}Skip to main content
+      </a>
       <Sidebar
         currentTab={tab}
         onSelectTab={(next) => {
@@ -129,6 +150,7 @@ export const AppShell: React.FC = () => {
       >
         <TopBar
           title={pageTitle}
+          titleAs={ROUTES_WITH_OWN_H1.has(path) ? "span" : "h1"}
           subtitle={subtitle}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           showPush={false}
@@ -139,7 +161,7 @@ export const AppShell: React.FC = () => {
         />
 
         <SessionHealthBanner />
-        <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-8 focus:outline-none">
           <ErrorBoundary fallbackTitle={`Error loading ${pageTitle}`}>
             <React.Suspense fallback={<AppLoadingScreen />}>
               <Outlet />

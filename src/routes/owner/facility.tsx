@@ -375,7 +375,7 @@ export const OwnerFacilityView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsQuickLayoutOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-accent-tint text-accent border border-accent/20 rounded-xl text-xs font-semibold hover:bg-accent hover:text-white transition shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-accent-tint text-accent border border-accent/20 rounded-xl text-xs font-semibold hover:bg-accent hover:text-accent-contrast transition shadow-sm"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("owner.facility.quickSetup")}</span>
@@ -475,7 +475,7 @@ export const OwnerFacilityView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsQuickLayoutOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-accent-tint text-accent border border-accent/20 rounded-xl text-xs font-semibold hover:bg-accent hover:text-white transition shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-accent-tint text-accent border border-accent/20 rounded-xl text-xs font-semibold hover:bg-accent hover:text-accent-contrast transition shadow-sm"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("owner.facility.quickSetup")}</span>

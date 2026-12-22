@@ -501,7 +501,7 @@ export const OwnerKYCView: React.FC = () => {
                 type="button"
                 disabled={rejectMutation.isPending}
                 onClick={handleConfirmReject}
-                className="h-10 px-4 rounded-[10px] bg-danger text-white t-caption font-semibold flex items-center gap-1.5 hover:bg-danger/90 transition disabled:opacity-50"
+                className="h-10 px-4 rounded-[10px] bg-danger text-danger-contrast t-caption font-semibold flex items-center gap-1.5 hover:bg-danger/90 transition disabled:opacity-50"
               >
                 {rejectMutation.isPending ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

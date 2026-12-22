@@ -53,7 +53,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
           hasError
             ? "border-danger ring-1 ring-danger/30 bg-surface text-ink"
             : isCurrent && !disabled
-            ? "border-accent ring-2 ring-accent/30 bg-surface text-ink"
+            ? "border-focus-ring ring-2 ring-focus-ring bg-surface text-ink"
             : digit
             ? "border-accent/40 bg-surface text-ink"
             : "border-hairline bg-bg text-ink"

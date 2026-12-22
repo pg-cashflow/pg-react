@@ -345,7 +345,7 @@ export const RefundModal: React.FC<RefundModalProps> = ({
                 type="button"
                 onClick={handleCreateApprovalRequest}
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 bg-accent text-white rounded-xl text-xs font-semibold hover:bg-accent/90 transition flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition flex items-center justify-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{t("owner.refund.submitApprovalBtn")}</span>
@@ -397,7 +397,7 @@ export const RefundModal: React.FC<RefundModalProps> = ({
                     <a
                       href="/owner/finance/refunds"
                       onClick={onClose}
-                      className="px-4 py-2 bg-accent text-white rounded-xl text-xs font-semibold hover:bg-accent/90 transition"
+                      className="px-4 py-2 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition"
                     >
                       {t("owner.refund.openReviewQueue")}
                     </a>
@@ -546,7 +546,7 @@ export const RefundModal: React.FC<RefundModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || requestedPaise <= 0 || reason.trim().length < 3 || isExpiredWindow || effectiveMaxPaise <= 0 || hasPendingOp}
-                  className="px-5 py-2.5 bg-danger text-white rounded-xl text-sm font-semibold hover:bg-danger/90 transition flex items-center gap-2 disabled:opacity-50"
+                  className="px-5 py-2.5 bg-danger text-danger-contrast rounded-xl text-sm font-semibold hover:bg-danger/90 transition flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {t("owner.refund.confirm")}

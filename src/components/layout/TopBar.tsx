@@ -11,6 +11,7 @@ import type { UserRole } from "@pg/types";
 
 interface TopBarProps {
   title: string;
+  titleAs?: "h1" | "h2" | "span";
   subtitle?: string;
   onOpenMobileMenu: () => void;
   showPush?: boolean;
@@ -23,6 +24,7 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({
   title,
+  titleAs = "span",
   subtitle,
   onOpenMobileMenu,
   showPush = false,
@@ -62,7 +64,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           onClick={onOpenMobileMenu}
           className="p-2 -ml-2 rounded-xl text-ink-muted hover:text-ink hover:bg-accent-tint lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center transition active:scale-95"
-          aria-label="Open menu"
+          aria-label={t("topbar.openMenu")}
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -80,7 +82,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         )}
         {leading}
         <div>
-          <h2 className="t-h3 text-ink tracking-tight">{title}</h2>
+          {React.createElement(titleAs, { className: "block t-h3 text-ink tracking-tight" }, title)}
           {subtitle && <p className="t-caption text-ink-muted">{subtitle}</p>}
         </div>
         {isStandalone && (
@@ -94,7 +96,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         {onAddProperty && (
           <button
             onClick={onAddProperty}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-tint text-accent hover:bg-accent hover:text-white border border-accent/20 text-xs font-semibold transition active:scale-95 shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-tint text-accent hover:bg-accent hover:text-accent-contrast border border-accent/20 text-xs font-semibold transition active:scale-95 shadow-sm"
             title={t("topbar.newProperty")}
           >
             <Plus className="w-3.5 h-3.5" />

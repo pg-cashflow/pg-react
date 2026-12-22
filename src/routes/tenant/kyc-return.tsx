@@ -174,7 +174,7 @@ export const TenantKYCReturnView: React.FC = () => {
           </div>
           <button
             onClick={() => navigate({ to: "/tenant/dues" })}
-            className="w-full py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand/90 transition-colors"
+            className="w-full py-3 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent/90 transition-colors"
           >
             {t("kyc.digilocker.continueToDues")}
           </button>
@@ -192,7 +192,7 @@ export const TenantKYCReturnView: React.FC = () => {
           </div>
           <button
             onClick={() => navigate({ to: "/tenant" })}
-            className="w-full py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand/90 transition-colors"
+            className="w-full py-3 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent/90 transition-colors"
           >
             {t("kyc.digilocker.uploadFallback")}
           </button>
@@ -210,7 +210,7 @@ export const TenantKYCReturnView: React.FC = () => {
           </div>
           <button
             onClick={() => navigate({ to: "/tenant" })}
-            className="w-full py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand/90 transition-colors"
+            className="w-full py-3 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent/90 transition-colors"
           >
             {t("nav.dashboard")}
           </button>
@@ -228,7 +228,7 @@ export const TenantKYCReturnView: React.FC = () => {
           </div>
           <button
             onClick={() => navigate({ to: "/tenant" })}
-            className="w-full py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink/90 transition-colors"
+            className="w-full py-3 bg-ink text-bg font-medium rounded-xl hover:bg-ink/90 transition-colors"
           >
             {t("kyc.digilocker.tryAgain")}
           </button>
@@ -248,7 +248,7 @@ export const TenantKYCReturnView: React.FC = () => {
           </div>
           <button
             onClick={() => navigate({ to: "/tenant" })}
-            className="w-full py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand/90 transition-colors"
+            className="w-full py-3 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent/90 transition-colors"
           >
             {status === "EXPIRED" ? t("kyc.digilocker.uploadFallback") : t("kyc.digilocker.tryAgain")}
           </button>
@@ -284,13 +284,13 @@ export const TenantKYCReturnView: React.FC = () => {
                 // Restart the bounded polling cycle, including its deadline and backoff.
                 setRetryCount((count) => count + 1);
               }}
-              className="flex-1 py-3 bg-brand-tint text-brand font-medium rounded-xl hover:bg-brand-tint/80 transition-colors"
+              className="flex-1 py-3 bg-accent-tint text-accent font-medium rounded-xl hover:bg-accent-tint/80 transition-colors"
             >
               {t("common.retry")}
             </button>
             <button
               onClick={() => navigate({ to: "/tenant" })}
-              className="flex-1 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink/90 transition-colors"
+              className="flex-1 py-3 bg-ink text-bg font-medium rounded-xl hover:bg-ink/90 transition-colors"
             >
               {t("nav.dashboard")}
             </button>

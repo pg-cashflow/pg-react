@@ -305,7 +305,7 @@ export const QuickLayoutModal: React.FC<QuickLayoutModalProps> = ({
                   setStartFloor(parseInt(e.target.value, 10));
                   setCustomEditing(false);
                 }}
-                className="w-full bg-transparent text-xs font-bold text-ink focus:outline-none"
+                className="w-full bg-transparent text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded"
               >
                 {startFloorNumber > 1 && (
                   <option value={startFloorNumber} className="bg-surface text-ink">

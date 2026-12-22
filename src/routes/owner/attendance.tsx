@@ -151,7 +151,7 @@ export const AttendanceView: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Month selector */}
-          <div className="flex items-center gap-1.5 bg-surface-elevated border border-border px-3 py-1.5 rounded-xl text-sm">
+          <div className="flex items-center gap-1.5 bg-surface-elevated border border-border px-3 py-1.5 rounded-xl text-sm focus-within:ring-2 focus-within:ring-focus-ring focus-within:border-focus-ring">
             <Calendar className="w-4 h-4 text-text-muted" />
             <input
               type="month"
@@ -189,7 +189,7 @@ export const AttendanceView: React.FC = () => {
           <button
             onClick={() => setIsPayrollPreviewOpen(true)}
             disabled={activeStaffList.length === 0}
-            className="px-3 py-1.5 text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs"
+            className="px-3 py-1.5 text-xs sm:text-sm font-medium bg-accent hover:bg-accent-pressed text-accent-contrast rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1.5 shadow-xs"
           >
             <Calculator className="w-4 h-4" />
             <span>{t("owner.attendance.calculatePayroll")}</span>
@@ -217,7 +217,7 @@ export const AttendanceView: React.FC = () => {
         <div className="p-4 bg-surface border border-border rounded-2xl shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-text-muted">{t("owner.attendance.totalMonthlyPayroll")}</span>
-            <span className="p-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl">
+            <span className="p-2 bg-success-tint text-success rounded-xl">
               <Calculator className="w-4 h-4" />
             </span>
           </div>
@@ -233,7 +233,7 @@ export const AttendanceView: React.FC = () => {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">{t("owner.attendance.moneyOutIntegration")}</span>
-              <span className="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl">
+              <span className="p-2 bg-accent-tint text-accent rounded-xl">
                 <Send className="w-4 h-4" />
               </span>
             </div>
@@ -349,7 +349,7 @@ export const AttendanceView: React.FC = () => {
                                   <div className="text-text-muted font-mono t-micro">
                                     {payee.upi_vpa ? `UPI: ${payee.upi_vpa}` : `A/C: ****${payee.account_number_last4 || ""}`}
                                     {payee.is_verified ? (
-                                      <span className="text-emerald-600 dark:text-emerald-400 ml-1">{t("owner.attendance.verified")}</span>
+                                      <span className="text-success ml-1">{t("owner.attendance.verified")}</span>
                                     ) : (
                                       <span className="text-warning ml-1">{t("owner.attendance.unverified")}</span>
                                     )}
@@ -366,7 +366,7 @@ export const AttendanceView: React.FC = () => {
                               <span
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
                                   staff.status === "active"
-                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                                    ? "bg-success-tint text-success border border-success/30"
                                     : "bg-surface-elevated text-text-muted border border-border"
                                 }`}
                               >
@@ -442,7 +442,7 @@ export const AttendanceView: React.FC = () => {
                         <th
                           key={d.dateStr}
                           className={`px-1.5 py-2 font-mono ${
-                            d.isSunday ? "text-rose-500 font-bold bg-rose-500/5" : ""
+                            d.isSunday ? "text-danger font-bold bg-danger-tint" : ""
                           }`}
                         >
                           {d.dayNum}
@@ -466,26 +466,26 @@ export const AttendanceView: React.FC = () => {
 
                             if (status === "present") {
                               content = "P";
-                              cellClass = "text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 rounded";
+                              cellClass = "text-success font-bold bg-success-tint rounded";
                             } else if (status === "absent") {
                               content = "A";
-                              cellClass = "text-rose-600 dark:text-rose-400 font-bold bg-rose-500/10 rounded";
+                              cellClass = "text-danger font-bold bg-danger-tint rounded";
                             } else if (status === "half_day") {
                               content = "½";
                               cellClass = "text-warning font-bold bg-warning-tint rounded";
                             } else if (status === "paid_leave") {
                               content = "L";
-                              cellClass = "text-blue-600 dark:text-blue-400 font-bold bg-blue-500/10 rounded";
+                              cellClass = "text-accent font-bold bg-accent-tint rounded";
                             } else if (status === "holiday") {
                               content = "H";
-                              cellClass = "text-purple-600 dark:text-purple-400 font-bold bg-purple-500/10 rounded";
+                              cellClass = "text-ink font-bold bg-surface-elevated border border-hairline rounded";
                             }
 
                             return (
                               <td
                                 key={d.dateStr}
                                 className={`px-1 py-1.5 font-mono t-micro ${
-                                  d.isSunday ? "bg-rose-500/5" : ""
+                                  d.isSunday ? "bg-danger-tint/40" : ""
                                 }`}
                               >
                                 <span className={`inline-block w-5 h-5 leading-5 text-center ${cellClass}`}>
@@ -520,7 +520,7 @@ export const AttendanceView: React.FC = () => {
               </div>
               <button
                 onClick={() => setIsPayrollPreviewOpen(true)}
-                className="px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 text-xs font-medium bg-accent text-accent-contrast rounded-xl hover:bg-accent-pressed transition-colors flex items-center gap-1.5"
               >
                 <Calculator className="w-3.5 h-3.5" />
                 <span>{t("owner.attendance.reviewFinalize")}</span>
@@ -566,14 +566,14 @@ export const AttendanceView: React.FC = () => {
                             {calc.employed_basis_days} / {calc.total_basis_days}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="text-emerald-600 font-medium">{calc.days_present} days</span>
+                            <span className="text-success font-medium">{calc.days_present} days</span>
                           </td>
                           <td className="px-4 py-3 text-xs text-text-muted">
                             {calc.days_paid_leave + calc.days_holiday} (Allowed: {calc.free_leave_days_allowed})
                           </td>
                           <td className="px-4 py-3">
                             {calc.total_deduction_paise > 0 ? (
-                              <span className="text-rose-600 font-medium flex items-center gap-1">
+                              <span className="text-danger font-medium flex items-center gap-1">
                                 <TrendingDown className="w-3.5 h-3.5" />
                                 -{formatPaise(calc.total_deduction_paise)}
                               </span>

@@ -368,7 +368,7 @@ export const TenantCommunityView: React.FC = () => {
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                        ins.passed ? "bg-success/20 text-emerald-300" : "bg-danger-tint text-danger"
+                        ins.passed ? "bg-success-tint text-success" : "bg-danger-tint text-danger"
                       }`}
                     >
                       {ins.score_percent}% ({ins.passed ? "PASSED" : "FAILED"})
@@ -384,7 +384,7 @@ export const TenantCommunityView: React.FC = () => {
                           ) : (
                             <XCircle className="w-4 h-4 text-danger flex-shrink-0" />
                           )}
-                          <span className={it.passed ? "text-ink" : "text-rose-200"}>{it.description}</span>
+                          <span className={it.passed ? "text-ink" : "text-danger"}>{it.description}</span>
                         </div>
 
                         {!it.passed && it.resolution_status === "none" && (
@@ -457,7 +457,7 @@ export const TenantCommunityView: React.FC = () => {
                 value={hzDesc}
                 onChange={(e) => setHzDesc(e.target.value)}
                 placeholder="Describe the issue, exact floor/room location..."
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus:ring-2 focus:ring-accent/50"
+                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
 
@@ -586,7 +586,7 @@ export const TenantCommunityView: React.FC = () => {
               value={disputeNote}
               onChange={(e) => setDisputeNote(e.target.value)}
               placeholder="Reason for dispute..."
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink focus:ring-2 focus:ring-accent/50"
+              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button

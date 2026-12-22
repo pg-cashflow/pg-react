@@ -190,7 +190,7 @@ export const TenantRewardsView: React.FC = () => {
       {successRedemption && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
           <div className="bg-surface border border-hairline rounded-3xl p-6 max-w-sm w-full space-y-4 text-center shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-success-tint border border-emerald-500/30 text-success mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-success-tint border border-success/30 text-success mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
 

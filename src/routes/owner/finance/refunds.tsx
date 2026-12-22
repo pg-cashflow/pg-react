@@ -413,7 +413,7 @@ export const FinanceRefundsView: React.FC = () => {
                       type="button"
                       onClick={() => handleResolve("confirm_succeeded")}
                       disabled={!canConfirmSucceeded || resolveMutation.isPending}
-                      className="py-2.5 px-3 bg-success text-white rounded-xl text-xs font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5 transition"
+                      className="py-2.5 px-3 bg-success text-success-contrast rounded-xl text-xs font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5 transition"
                     >
                       {resolveMutation.isPending && pendingAction === "confirm_succeeded" && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -424,7 +424,7 @@ export const FinanceRefundsView: React.FC = () => {
                       type="button"
                       onClick={() => handleResolve("cancel")}
                       disabled={!canCancel || resolveMutation.isPending}
-                      className="py-2.5 px-3 bg-danger text-white rounded-xl text-xs font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5 transition"
+                      className="py-2.5 px-3 bg-danger text-danger-contrast rounded-xl text-xs font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5 transition"
                     >
                       {resolveMutation.isPending && pendingAction === "cancel" && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

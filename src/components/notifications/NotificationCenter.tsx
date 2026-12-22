@@ -67,7 +67,7 @@ function getNotificationIcon(type: string) {
     case "join_requested":
       return {
         icon: UserPlus,
-        bgClass: "bg-teal-500/10 text-teal-500",
+        bgClass: "bg-accent-tint text-accent",
       };
     case "join_approved":
     case "tenant_created":
@@ -78,7 +78,7 @@ function getNotificationIcon(type: string) {
     case "inspection_completed":
       return {
         icon: CheckCircle2,
-        bgClass: "bg-blue-500/10 text-blue-500",
+        bgClass: "bg-accent-tint text-accent",
       };
     case "inspection_disputed":
       return {
@@ -108,7 +108,7 @@ function getNotificationIcon(type: string) {
     case "reward_redeemed":
       return {
         icon: Gift,
-        bgClass: "bg-purple-500/10 text-purple-500",
+        bgClass: "bg-warning-tint text-warning",
       };
     default:
       return {
@@ -215,7 +215,7 @@ export const NotificationCenter: React.FC = () => {
 
       {/* Notifications Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-[340px] sm:w-[400px] max-h-[80vh] flex flex-col bg-surface/95 backdrop-blur-xl border border-hairline rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute right-0 top-full mt-2 w-[min(340px,calc(100vw-2rem))] sm:w-[400px] max-h-[80vh] flex flex-col bg-surface/95 backdrop-blur-xl border border-hairline rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Panel Header */}
           <div className="px-4 py-3 border-b border-hairline flex items-center justify-between bg-surface/80">
             <div className="flex items-center gap-2">
@@ -301,7 +301,7 @@ export const NotificationCenter: React.FC = () => {
                           {notif.title}
                         </p>
                         {notif.is_action_required && (
-                          <span className="inline-flex items-center px-1.5 py-0.2 rounded t-micro font-bold tracking-wide uppercase bg-danger-tint text-rose-600 dark:text-danger border border-danger/20">
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded t-micro font-bold tracking-wide uppercase bg-danger-tint text-danger border border-danger/20">
                             Action
                           </span>
                         )}

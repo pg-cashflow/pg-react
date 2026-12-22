@@ -235,7 +235,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Sunrise PG, Green View Residency"
-                  className="w-full px-3.5 py-2.5 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  className="w-full px-3.5 py-2.5 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   autoFocus
                 />
               </div>
@@ -249,7 +249,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="e.g. 12th Cross, Electronic City Phase 1, Bangalore"
-                  className="w-full px-3.5 py-2.5 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  className="w-full px-3.5 py-2.5 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 />
               </div>
             </div>
@@ -402,7 +402,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                         setStartFloor(parseInt(e.target.value, 10));
                         setCustomEditing(false);
                       }}
-                      className="w-full bg-transparent text-xs font-bold text-ink focus:outline-none"
+                      className="w-full bg-transparent text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded"
                     >
                       <option value={1} className="bg-surface text-ink">
                         1st Floor (101..)

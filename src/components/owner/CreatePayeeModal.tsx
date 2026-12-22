@@ -176,7 +176,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                       if (!phone.trim() && selected.phone) setPhone(selected.phone);
                     }
                   }}
-                  className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                  className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 >
                   <option value="">-- Choose Tenant --</option> {/* lint-allow-i18n */}
                   {tenants.map((t) => (
@@ -199,7 +199,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
               placeholder="e.g. Ramesh Kumar"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+              className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
             />
           </div>
 
@@ -212,7 +212,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
               placeholder="+91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+              className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
             />
           </div>
 
@@ -253,7 +253,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                     placeholder={t("owner.payees.bankAccountNumber")}
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -263,14 +263,14 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                     placeholder={t("owner.payees.ifscCode")}
                     value={ifsc}
                     onChange={(e) => setIfsc(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm uppercase focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   <input
                     type="text"
                     placeholder={t("owner.payees.bankNameOptional")}
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                 </div>
               </div>
@@ -282,7 +282,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                   placeholder="name@okaxis or 9876543210@upi"
                   value={upiVpa}
                   onChange={(e) => setUpiVpa(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                  className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 />
               </div>
             )}

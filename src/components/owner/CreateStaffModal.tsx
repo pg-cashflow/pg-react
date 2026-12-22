@@ -131,7 +131,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Ramesh Kumar"
-              className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
             />
           </div>
 
@@ -143,7 +143,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               >
                 {COMMON_ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -162,7 +162,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+919876543210"
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
                 value={customRole}
                 onChange={(e) => setCustomRole(e.target.value)}
                 placeholder="e.g. Electrician"
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
           )}
@@ -196,7 +196,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
                 value={baseWageRupees}
                 onChange={(e) => setBaseWageRupees(e.target.value)}
                 placeholder="e.g. 15000"
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
 
@@ -209,7 +209,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
                 required
                 value={effectiveFrom}
                 onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
           </div>
@@ -229,7 +229,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
                 value={payeeId}
                 onChange={(e) => setPayeeId(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               >
                 <option value="">{t("owner.staff.selectPayee")}</option>
                 {payees.map((p) => (

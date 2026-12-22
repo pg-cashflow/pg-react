@@ -111,7 +111,7 @@ export const MfaChallengePanel: React.FC = () => {
         <button
           type="button"
           onClick={() => completeMfaElevation(pendingToken, user)}
-          className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium"
+          className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast text-sm font-medium"
         >
           I have saved these codes — Continue
         </button>
@@ -165,7 +165,7 @@ export const MfaChallengePanel: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast text-sm font-medium flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Start TOTP Setup
@@ -195,7 +195,7 @@ export const MfaChallengePanel: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast text-sm font-medium flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Confirm &amp; Activate MFA
@@ -221,7 +221,7 @@ export const MfaChallengePanel: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast text-sm font-medium flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Verify Code
@@ -255,7 +255,7 @@ export const MfaChallengePanel: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast text-sm font-medium flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Verify Recovery Code

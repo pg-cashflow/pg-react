@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useDialogFocusTrap } from "@/lib/useDialogFocusTrap";
 import {
   Receipt,
   CreditCard,
@@ -25,6 +27,13 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
 }) => {
   const { logout } = useAuth();
   const { t } = useLocale();
+  const asideRef = useRef<HTMLElement>(null);
+
+  useDialogFocusTrap({
+    isOpen,
+    containerRef: asideRef,
+    onEscape: onCloseMobile,
+  });
 
   const navItems = [
     { id: "dashboard", label: t("nav.home"), icon: LayoutDashboard },
@@ -38,13 +47,20 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
   return (
     <>
       {isOpen && (
-        <div
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close navigation menu" // lint-allow-i18n
           onClick={onCloseMobile}
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
+        ref={asideRef}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen ? "true" : undefined}
+        aria-label={isOpen ? "Navigation menu" : undefined} // lint-allow-i18n
         className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-surface border-r border-hairline flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -54,18 +70,20 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
             <Building2 className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-bold text-ink text-sm leading-tight">{t("tenant.portal")}</h1>
+            <span className="block font-bold text-ink text-sm leading-tight">{t("tenant.portal")}</span>
             <p className="t-micro text-ink-muted">{t("tenant.portalSubtitle")}</p>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav aria-label="Primary navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">{/* lint-allow-i18n */}
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = currentTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   onSelectTab(item.id);
                   onCloseMobile();
@@ -76,7 +94,7 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
                     : "text-ink-muted hover:text-ink hover:bg-accent-tint"
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? "text-white" : "text-ink-muted"}`} />
+                <Icon className={`w-4 h-4 ${active ? "text-accent-contrast" : "text-ink-muted"}`} />
                 <span>{item.label}</span>
               </button>
             );
@@ -85,6 +103,7 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
 
         <div className="p-4 border-t border-hairline">
           <button
+            type="button"
             onClick={logout}
             className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-danger hover:bg-danger-tint transition"
           >

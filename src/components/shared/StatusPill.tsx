@@ -1,5 +1,7 @@
 import { CheckCircle2, Clock, AlertTriangle, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/i18n";
+import type { MessageKey } from "@/i18n/messages/en-IN";
 import type { DueStatus } from "@pg/types";
 
 interface StatusPillProps {
@@ -9,39 +11,43 @@ interface StatusPillProps {
 
 const MAP: Record<
   string,
-  { label: string; className: string; Icon: typeof CheckCircle2 }
+  { labelKey?: MessageKey; fallback: string; className: string; Icon: typeof CheckCircle2 }
 > = {
   paid: {
-    label: "Paid",
+    labelKey: "payment.paid",
+    fallback: "Paid",
     className: "bg-[var(--status-paid-bg)] text-[var(--status-paid-text)] border-[var(--status-paid-border)]",
     Icon: CheckCircle2,
   },
   pending: {
-    label: "Due",
+    fallback: "Due",
     className:
       "bg-[var(--status-pending-bg)] text-[var(--status-pending-text)] border-[var(--status-pending-border)]",
     Icon: Clock,
   },
   due: {
-    label: "Due",
+    fallback: "Due",
     className:
       "bg-[var(--status-pending-bg)] text-[var(--status-pending-text)] border-[var(--status-pending-border)]",
     Icon: Clock,
   },
   partial: {
-    label: "Partial",
+    labelKey: "payment.partial",
+    fallback: "Partial",
     className:
       "bg-[var(--status-partial-bg)] text-[var(--status-partial-text)] border-[var(--status-partial-border)]",
     Icon: Clock,
   },
   overdue: {
-    label: "Overdue",
+    labelKey: "dashboard.overdue",
+    fallback: "Overdue",
     className:
       "bg-[var(--status-overdue-bg)] text-[var(--status-overdue-text)] border-[var(--status-overdue-border)]",
     Icon: AlertTriangle,
   },
   waived: {
-    label: "Waived",
+    labelKey: "payment.waived",
+    fallback: "Waived",
     className:
       "bg-[var(--status-waived-bg)] text-[var(--status-waived-text)] border-[var(--status-waived-border)]",
     Icon: Minus,
@@ -49,12 +55,14 @@ const MAP: Record<
 };
 
 export const StatusPill: React.FC<StatusPillProps> = ({ status, className }) => {
+  const { t } = useLocale();
   const normalized = (status || "").toLowerCase();
   const s = MAP[normalized] || {
-    label: status || "Unknown",
+    fallback: status || "Unknown",
     className: "bg-surface text-ink-muted border-hairline",
     Icon: Clock,
   };
+  const label = s.labelKey ? t(s.labelKey) : s.fallback;
   const Icon = s.Icon;
   return (
     <span
@@ -65,7 +73,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({ status, className }) => 
       )}
     >
       <Icon className="h-3 w-3" aria-hidden />
-      {s.label}
+      {label}
     </span>
   );
 };

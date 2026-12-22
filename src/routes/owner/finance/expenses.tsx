@@ -530,7 +530,7 @@ function VoidExpenseModal({
         <button
           type="submit"
           disabled={isSubmitting || !reason.trim()}
-          className="w-full h-11 rounded-xl bg-danger text-white text-sm font-semibold hover:bg-danger/90 transition-colors disabled:opacity-50 shadow-sm"
+          className="w-full h-11 rounded-xl bg-danger text-danger-contrast text-sm font-semibold hover:bg-danger/90 transition-colors disabled:opacity-50 shadow-sm"
         >
           {isSubmitting ? "Voiding…" : "Void Expense"}
         </button>

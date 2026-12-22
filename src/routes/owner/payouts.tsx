@@ -427,7 +427,7 @@ export const PayoutsView: React.FC = () => {
                               <button
                                 onClick={() => handleDispatchBatch(b.id)}
                                 disabled={dispatchBatchMutation.isPending}
-                                className="px-3 py-1.5 rounded-xl bg-success text-white font-semibold text-xs hover:opacity-90 transition shadow-sm disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-xl bg-success text-success-contrast font-semibold text-xs hover:opacity-90 transition shadow-sm disabled:opacity-50"
                               >
                                 {dispatchBatchMutation.isPending ? t("owner.payouts.dispatching") : t("owner.payouts.dispatchTransfer")}
                               </button>

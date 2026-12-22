@@ -13,11 +13,11 @@ interface MarkAttendanceModalProps {
 }
 
 const STATUS_OPTIONS: Array<{ value: AttendanceStatus; label: string; badgeClass: string }> = [
-  { value: "present", label: "Present", badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" },
-  { value: "absent", label: "Absent", badgeClass: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20" },
+  { value: "present", label: "Present", badgeClass: "bg-success-tint text-success border-success/30" },
+  { value: "absent", label: "Absent", badgeClass: "bg-danger-tint text-danger border-danger/30" },
   { value: "half_day", label: "Half Day", badgeClass: "bg-warning-tint text-warning border-warning/20" },
-  { value: "paid_leave", label: "Paid Leave", badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20" },
-  { value: "holiday", label: "Holiday", badgeClass: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20" },
+  { value: "paid_leave", label: "Paid Leave", badgeClass: "bg-accent-tint text-accent border-accent/30" },
+  { value: "holiday", label: "Holiday", badgeClass: "bg-surface-elevated text-ink border-hairline" },
 ];
 
 export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
@@ -153,7 +153,7 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
                 required
                 value={workDate}
                 onChange={(e) => setWorkDate(e.target.value)}
-                className="px-3 py-1.5 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="px-3 py-1.5 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -161,14 +161,14 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleMarkAll("present")}
-                className="px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/20 transition-colors"
+                className="px-2.5 py-1 text-xs font-medium bg-success-tint text-success border border-success/30 rounded-lg hover:opacity-90 transition-opacity"
               >
                 All Present
               </button>
               <button
                 type="button"
                 onClick={() => handleMarkAll("holiday")}
-                className="px-2.5 py-1 text-xs font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 rounded-lg hover:bg-purple-500/20 transition-colors"
+                className="px-2.5 py-1 text-xs font-medium bg-surface-elevated text-ink border border-hairline rounded-lg hover:bg-accent-tint transition-colors"
               >
                 All Holiday
               </button>
@@ -202,7 +202,7 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
                             onClick={() => handleStatusChange(staff.id, opt.value)}
                             className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
                               current.status === opt.value
-                                ? `${opt.badgeClass} ring-2 ring-primary/30 font-semibold shadow-xs`
+                                ? `${opt.badgeClass} ring-2 ring-accent font-semibold shadow-xs`
                                 : "bg-surface border-border text-text-muted hover:text-text hover:bg-surface-elevated"
                             }`}
                           >
@@ -217,7 +217,7 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
                       placeholder="Optional notes / reason..."
                       value={current.notes}
                       onChange={(e) => handleNotesChange(staff.id, e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs bg-surface border border-border rounded-lg text-text placeholder:text-text-muted/70 focus:outline-none focus:ring-1 focus:ring-primary/30"
+                      className="w-full px-3 py-1.5 text-xs bg-surface border border-border rounded-lg text-text placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                     />
                   </div>
                 );

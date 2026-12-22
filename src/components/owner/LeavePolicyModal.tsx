@@ -115,7 +115,7 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
                 required
                 value={freeLeaves}
                 onChange={(e) => setFreeLeaves(parseInt(e.target.value, 10) || 0)}
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
               <p className="t-micro text-text-muted mt-1">
                 Leaves up to this limit do not cause wage deduction. Excess absent days deduct salary proportionally.
@@ -129,7 +129,7 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
               <select
                 value={basis}
                 onChange={(e) => setBasis(e.target.value as WorkingDaysBasis)}
-                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               >
                 <option value="calendar_days">{t("owner.leave.calendarDays")}</option>
                 <option value="fixed_30">{t("owner.leave.fixed30Days")}</option>
@@ -146,7 +146,7 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
                   type="date"
                   value={newHoliday}
                   onChange={(e) => setNewHoliday(e.target.value)}
-                  className="flex-1 px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="flex-1 px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 />
                 <button
                   type="button"

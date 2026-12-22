@@ -340,7 +340,7 @@ export const TenantBatchPayPanel: React.FC<{ onPaid?: () => void }> = ({ onPaid 
           type="button"
           onClick={() => void handlePayBatch()}
           disabled={state === "OPENING" || state === "CHECKOUT_OPEN" || state === "CHECKING"}
-          className="w-full py-2.5 px-4 rounded-[10px] bg-accent text-white t-body-sm font-semibold hover:bg-accent/90 disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-4 rounded-[10px] bg-accent text-accent-contrast t-body-sm font-semibold hover:bg-accent/90 disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {(state === "OPENING" || state === "CHECKOUT_OPEN" || state === "CHECKING") && (
             <Loader2 className="w-4 h-4 animate-spin" />

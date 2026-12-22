@@ -410,7 +410,7 @@ function ReopenModal({
             <button
               type="submit"
               disabled={isSubmitting || !reason.trim()}
-              className="flex-1 h-11 rounded-xl bg-danger text-white text-sm font-semibold hover:bg-danger/90 transition-colors disabled:opacity-50 shadow-sm"
+              className="flex-1 h-11 rounded-xl bg-danger text-danger-contrast text-sm font-semibold hover:bg-danger/90 transition-colors disabled:opacity-50 shadow-sm"
             >
               {isSubmitting ? "Reopening…" : "Confirm Reopen"}
             </button>

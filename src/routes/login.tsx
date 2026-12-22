@@ -265,7 +265,11 @@ export const LoginPage: React.FC = () => {
         )}
 
         {error && (
-          <div className="mb-6 p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-sm flex items-start gap-2">
+          <div
+            id="login-error"
+            role="alert"
+            className="mb-6 p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-sm flex items-start gap-2"
+          >
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
             <div className="text-xs leading-relaxed">
               <span>{error}</span>
@@ -283,18 +287,21 @@ export const LoginPage: React.FC = () => {
         ) : step === "phone" ? (
           <form key="phone-form" onSubmit={handleSendOtp} className="space-y-4 animate-step-in">
             <div>
-              <label className="block text-xs font-medium text-ink-muted mb-1.5 uppercase tracking-wider">
+              <label htmlFor="login-phone" className="block text-xs font-medium text-ink-muted mb-1.5 uppercase tracking-wider">
                 {t("auth.phoneLabel")}
               </label>
-              <div className="flex items-stretch bg-bg border border-hairline rounded-xl focus-within:ring-2 focus-within:ring-accent focus-within:border-accent transition overflow-hidden">
+              <div className="flex items-stretch bg-bg border border-hairline rounded-xl focus-within:ring-2 focus-within:ring-focus-ring focus-within:border-focus-ring transition overflow-hidden">
                 <span className="inline-flex items-center gap-1.5 px-3 bg-surface border-r border-hairline text-ink-muted text-sm font-medium select-none">
                   <Phone className="w-3.5 h-3.5 text-ink-faint" />
                   +91
                 </span>
                 <input
+                  id="login-phone"
                   type="tel"
                   autoComplete="tel"
                   required
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "login-error" : undefined}
                   placeholder="98765 43210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}

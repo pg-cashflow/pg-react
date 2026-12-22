@@ -21,8 +21,8 @@
   --raw-graphite: #3E4650;        --raw-graphite-dark-mode: #A7B0BC;
   --raw-graphite-tint: #EAECEF;   --raw-graphite-tint-dark: rgba(167, 176, 188, 0.12);
 
-  --raw-red: #B23A2E;             --raw-red-dark-mode: #E2695C;
-  --raw-red-tint: #F7E6E3;        --raw-red-tint-dark: rgba(226, 105, 92, 0.14);
+  --raw-red: #B23A2E;             --raw-red-dark-mode: #EA7568;
+  --raw-red-tint: #F7E6E3;        --raw-red-tint-dark: rgba(234, 117, 104, 0.14);
 
   --raw-green: #246A4D;           --raw-green-dark-mode: #5FC095;
   --raw-green-tint: #E3F0EA;      --raw-green-tint-dark: rgba(95, 192, 149, 0.14);
@@ -34,18 +34,19 @@
   --ink-muted: var(--raw-ink-muted);
   --ink-faint: var(--raw-ink-faint);
   --hairline: var(--raw-hairline);
-  --danger: var(--raw-red);         --danger-tint: var(--raw-red-tint);
-  --success: var(--raw-green);      --success-tint: var(--raw-green-tint);
+  --danger: var(--raw-red);         --danger-tint: var(--raw-red-tint); --danger-contrast: var(--raw-surface);
+  --success: var(--raw-green);      --success-tint: var(--raw-green-tint); --success-contrast: var(--raw-surface);
   --warning: var(--raw-marigold-pressed); --warning-tint: var(--raw-marigold-tint);
   --accent: var(--raw-teal);        /* public pages (login/invite) default to brand teal */
   --accent-pressed: var(--raw-teal-pressed);
   --accent-tint: var(--raw-teal-tint);
   --accent-contrast: var(--raw-surface);
+  --focus-ring: var(--raw-teal);
 
   /* Financial status tokens */
   --status-paid-bg: var(--success-tint);
   --status-paid-text: var(--success);
-  --status-paid-border: rgba(47, 125, 92, 0.3);
+  --status-paid-border: rgba(36, 106, 77, 0.3);
 
   --status-pending-bg: var(--raw-marigold-tint);
   --status-pending-text: var(--raw-marigold-pressed);
@@ -72,8 +73,8 @@
   --ink-muted: var(--raw-ink-muted-dark);
   --ink-faint: var(--raw-ink-faint-dark);
   --hairline: var(--raw-hairline-dark);
-  --danger: var(--raw-red-dark-mode);   --danger-tint: var(--raw-red-tint-dark);
-  --success: var(--raw-green-dark-mode); --success-tint: var(--raw-green-tint-dark);
+  --danger: var(--raw-red-dark-mode);   --danger-tint: var(--raw-red-tint-dark); --danger-contrast: var(--raw-paper-dark);
+  --success: var(--raw-green-dark-mode); --success-tint: var(--raw-green-tint-dark); --success-contrast: var(--raw-paper-dark);
   --warning: var(--raw-marigold-dark-mode); --warning-tint: var(--raw-marigold-tint-dark);
 
   /* Financial status tokens (Dark) */
@@ -91,7 +92,7 @@
 
   --status-overdue-bg: var(--danger-tint);
   --status-overdue-text: var(--danger);
-  --status-overdue-border: rgba(226, 105, 92, 0.28);
+  --status-overdue-border: rgba(234, 117, 104, 0.28);
 
   --status-waived-bg: var(--raw-hairline-dark);
   --status-waived-text: var(--ink-muted);
@@ -99,15 +100,16 @@
 }
 
 /* ---- Portal accent, both modes ---- */
-[data-portal="owner"]   { --accent: var(--raw-teal);     --accent-pressed: var(--raw-teal-pressed); --accent-tint: var(--raw-teal-tint); }
-[data-portal="tenant"]  { --accent: var(--raw-marigold); --accent-pressed: var(--raw-marigold-pressed); --accent-tint: var(--raw-marigold-tint); --accent-contrast: var(--raw-ink); }
-[data-portal="manager"] { --accent: var(--raw-graphite); --accent-pressed: var(--raw-graphite); --accent-tint: var(--raw-graphite-tint); }
+[data-portal="owner"]   { --accent: var(--raw-teal);     --accent-pressed: var(--raw-teal-pressed); --accent-tint: var(--raw-teal-tint); --focus-ring: var(--raw-teal); }
+[data-portal="tenant"]  { --accent: var(--raw-marigold); --accent-pressed: var(--raw-marigold-pressed); --accent-tint: var(--raw-marigold-tint); --accent-contrast: var(--raw-ink); --focus-ring: var(--raw-marigold-pressed); }
+[data-portal="manager"] { --accent: var(--raw-graphite); --accent-pressed: var(--raw-graphite); --accent-tint: var(--raw-graphite-tint); --focus-ring: var(--raw-graphite); }
 
 .dark[data-portal="owner"],
 [data-portal="owner"].dark,
 .dark [data-portal="owner"] {
   --accent: var(--raw-teal-dark-mode);
   --accent-tint: var(--raw-teal-tint-dark);
+  --focus-ring: var(--raw-teal-dark-mode);
 }
 
 .dark[data-portal="tenant"],
@@ -115,6 +117,7 @@
 .dark [data-portal="tenant"] {
   --accent: var(--raw-marigold-dark-mode);
   --accent-tint: var(--raw-marigold-tint-dark);
+  --focus-ring: var(--raw-marigold-dark-mode);
 }
 
 .dark[data-portal="manager"],
@@ -122,6 +125,7 @@
 .dark [data-portal="manager"] {
   --accent: var(--raw-graphite-dark-mode);
   --accent-tint: var(--raw-graphite-tint-dark);
+  --focus-ring: var(--raw-graphite-dark-mode);
 }
 
 /* ---- Wire semantic tokens into Tailwind v4 utilities ---- */
@@ -138,10 +142,21 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --color-danger-tint: var(--danger-tint);
+  --color-danger-contrast: var(--danger-contrast);
+  --color-danger-text: var(--danger);
+  --color-danger-bg: var(--danger-tint);
+  --color-danger-border: var(--status-overdue-border);
   --color-warning: var(--warning);
   --color-warning-tint: var(--warning-tint);
   --color-success: var(--success);
   --color-success-tint: var(--success-tint);
+  --color-success-contrast: var(--success-contrast);
+  --color-focus-ring: var(--focus-ring);
+  --color-surface-elevated: var(--bg);
+  --color-border: var(--hairline);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-primary: var(--accent);
 }
 
 html {
@@ -184,7 +199,8 @@ body {
   .pg-flame-flicker,
   .pg-shimmer,
   .pg-fetching,
-  .animate-shake {
+  .animate-shake,
+  .animate-pulse {
     animation: none;
   }
   .animate-step-in {
@@ -194,17 +210,68 @@ body {
   }
 }
 
+/* H3: Opaque fallbacks for reduced-transparency preference and unsupported backdrop-filter */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  [class*="backdrop-blur"]:not([class*="bg-black/"]) {
+    background-color: var(--surface) !important;
+  }
+  [class*="backdrop-blur"][class*="bg-black/"] {
+    background-color: var(--raw-paper-dark) !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [class*="backdrop-blur"]:not([class*="bg-black/"]) {
+    background-color: var(--surface);
+  }
+  [class*="backdrop-blur"][class*="bg-black/"] {
+    background-color: var(--raw-paper-dark);
+  }
+}
+
+/* H3: Strengthen semantic borders when increased contrast is requested (M2 default --border-control deferred) */
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: var(--raw-ink-muted);
+    --color-border: var(--raw-ink-muted);
+  }
+  .dark {
+    --hairline: var(--raw-ink-muted-dark);
+    --color-border: var(--raw-ink-muted-dark);
+  }
+}
+
+/* C3: Consistent, high-contrast keyboard focus indicator across all portals */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 @keyframes pg-shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .pg-shimmer {
-  background: linear-gradient(90deg, hsl(39 18% 94%) 25%, hsl(39 23% 88%) 50%, hsl(39 18% 94%) 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--surface) 70%, var(--hairline)) 25%,
+    var(--hairline) 50%,
+    color-mix(in srgb, var(--surface) 70%, var(--hairline)) 75%
+  );
   background-size: 200% 100%;
   animation: pg-shimmer 1.2s linear infinite;
 }
 .dark .pg-shimmer {
-  background: linear-gradient(90deg, hsl(40 13% 18%) 25%, hsl(40 13% 24%) 50%, hsl(40 13% 18%) 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--surface) 75%, var(--hairline)) 25%,
+    var(--hairline) 50%,
+    color-mix(in srgb, var(--surface) 75%, var(--hairline)) 75%
+  );
   background-size: 200% 100%;
 }
 

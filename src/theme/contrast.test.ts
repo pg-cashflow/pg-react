@@ -33,6 +33,29 @@ function parseRawVars(css: string): Record<string, string> {
   return vars;
 }
 
+function parseRawRgba(css: string, name: string): { rgb: [number, number, number]; alpha: number } | null {
+  const m = css.match(new RegExp(`${name}:\\s*rgba\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+),\\s*([0-9.]+)\\s*\\)\\s*;`));
+  if (!m) return null;
+  return { rgb: [Number(m[1]), Number(m[2]), Number(m[3])], alpha: Number(m[4]) };
+}
+
+function compositeOver(fgRgb: [number, number, number], alpha: number, bgHex: string): string {
+  const bgRgb = hexToRgb(bgHex);
+  const out = fgRgb.map((c, i) => Math.round(c * alpha + bgRgb[i] * (1 - alpha))) as [number, number, number];
+  return `#${out.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function compositeOverExact(fgRgb: [number, number, number], alpha: number, bgHex: string): [number, number, number] {
+  const bgRgb = hexToRgb(bgHex);
+  return fgRgb.map((c, i) => c * alpha + bgRgb[i] * (1 - alpha)) as [number, number, number];
+}
+
+function contrastRatioRgb(fgRgb: [number, number, number], bgRgb: [number, number, number]): number {
+  const l1 = luminance(fgRgb);
+  const l2 = luminance(bgRgb);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
 describe("C7-01 WCAG AA color contrast", () => {
   it("meets >= 4.5:1 contrast for all semantic foreground/background token pairs", () => {
     const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
@@ -50,13 +73,27 @@ describe("C7-01 WCAG AA color contrast", () => {
       ["light warning on paper", v["--raw-marigold-pressed"], v["--raw-paper"]],
       ["light warning on warning-tint", v["--raw-marigold-pressed"], v["--raw-marigold-tint"]],
       ["light teal on paper", v["--raw-teal"], v["--raw-paper"]],
+      ["light owner accent-contrast on accent", v["--raw-surface"], v["--raw-teal"]],
+      ["light tenant accent-contrast on accent", v["--raw-ink"], v["--raw-marigold"]],
+      ["light manager accent-contrast on accent", v["--raw-surface"], v["--raw-graphite"]],
+      ["light status-waived (ink-muted on hairline)", v["--raw-ink-muted"], v["--raw-hairline"]],
+      ["light danger-contrast on danger", v["--raw-surface"], v["--raw-red"]],
+      ["light success-contrast on success", v["--raw-surface"], v["--raw-green"]],
+      ["light bg on ink (inverse button)", v["--raw-paper"], v["--raw-ink"]],
       ["dark ink on paper", v["--raw-ink-dark"], v["--raw-paper-dark"]],
       ["dark ink-muted on paper", v["--raw-ink-muted-dark"], v["--raw-paper-dark"]],
       ["dark ink-faint on paper", v["--raw-ink-faint-dark"], v["--raw-paper-dark"]],
       ["dark ink-faint on surface", v["--raw-ink-faint-dark"], v["--raw-surface-dark"]],
       ["dark danger on surface", v["--raw-red-dark-mode"], v["--raw-surface-dark"]],
+      ["dark danger-contrast on danger", v["--raw-paper-dark"], v["--raw-red-dark-mode"]],
+      ["dark success-contrast on success", v["--raw-paper-dark"], v["--raw-green-dark-mode"]],
+      ["dark bg on ink (inverse button)", v["--raw-paper-dark"], v["--raw-ink-dark"]],
       ["dark success on surface", v["--raw-green-dark-mode"], v["--raw-surface-dark"]],
       ["dark warning on surface", v["--raw-marigold-dark-mode"], v["--raw-surface-dark"]],
+      ["dark owner accent-contrast on accent", v["--raw-paper-dark"], v["--raw-teal-dark-mode"]],
+      ["dark tenant accent-contrast on accent", v["--raw-ink"], v["--raw-marigold-dark-mode"]],
+      ["dark manager accent-contrast on accent", v["--raw-paper-dark"], v["--raw-graphite-dark-mode"]],
+      ["dark status-waived (ink-muted-dark on hairline-dark)", v["--raw-ink-muted-dark"], v["--raw-hairline-dark"]],
     ];
 
     for (const [label, fg, bg] of pairs) {
@@ -65,5 +102,83 @@ describe("C7-01 WCAG AA color contrast", () => {
       const ratio = contrastRatio(fg, bg);
       expect(ratio, `${label} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 4.5:1`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("meets >= 4.5:1 contrast for alpha-composited dark-mode status badges over surface-dark", () => {
+    const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
+    const v = parseRawVars(css);
+    const composited: Array<[string, string, string]> = [
+      ["dark status-overdue", v["--raw-red-dark-mode"], "--raw-red-tint-dark"],
+      ["dark status-paid", v["--raw-green-dark-mode"], "--raw-green-tint-dark"],
+      ["dark status-pending", v["--raw-marigold-dark-mode"], "--raw-marigold-tint-dark"],
+      ["dark status-partial", v["--raw-teal-dark-mode"], "--raw-teal-tint-dark"],
+    ];
+
+    for (const [label, fg, tintVar] of composited) {
+      const tint = parseRawRgba(css, tintVar);
+      expect(tint, `missing rgba tint ${tintVar}`).not.toBeNull();
+      const bgExact = compositeOverExact(tint!.rgb, tint!.alpha, v["--raw-surface-dark"]);
+      const ratio = contrastRatioRgb(hexToRgb(fg), bgExact);
+      const bgHex = compositeOver(tint!.rgb, tint!.alpha, v["--raw-surface-dark"]);
+      expect(ratio, `${label} (${fg} on ${tintVar} composited ${bgHex}) contrast ${ratio.toFixed(2)}:1 < 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("meets >= 3.0:1 non-text contrast for semantic focus-ring colors across all portals", () => {
+    const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
+    const v = parseRawVars(css);
+    const focusPairs: Array<[string, string, string]> = [
+      ["light owner focus-ring on surface", v["--raw-teal"], v["--raw-surface"]],
+      ["light owner focus-ring on paper", v["--raw-teal"], v["--raw-paper"]],
+      ["light tenant focus-ring on surface", v["--raw-marigold-pressed"], v["--raw-surface"]],
+      ["light tenant focus-ring on paper", v["--raw-marigold-pressed"], v["--raw-paper"]],
+      ["light manager focus-ring on surface", v["--raw-graphite"], v["--raw-surface"]],
+      ["light manager focus-ring on paper", v["--raw-graphite"], v["--raw-paper"]],
+      ["dark owner focus-ring on surface", v["--raw-teal-dark-mode"], v["--raw-surface-dark"]],
+      ["dark tenant focus-ring on surface", v["--raw-marigold-dark-mode"], v["--raw-surface-dark"]],
+      ["dark manager focus-ring on surface", v["--raw-graphite-dark-mode"], v["--raw-surface-dark"]],
+    ];
+
+    for (const [label, fg, bg] of focusPairs) {
+      const ratio = contrastRatio(fg, bg);
+      expect(ratio, `${label} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 3.0:1`).toBeGreaterThanOrEqual(3.0);
+    }
+  });
+
+  it("keeps --status-paid-border aligned with --raw-green, shimmer token-driven, and .animate-pulse disabled under reduced motion", () => {
+    const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
+    const v = parseRawVars(css);
+    const [r, g, b] = hexToRgb(v["--raw-green"]);
+    expect(css).toContain(`--status-paid-border: rgba(${r}, ${g}, ${b}, 0.3);`);
+    expect(css).not.toMatch(/\.pg-shimmer\s*\{[^}]*hsl\(/);
+    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.animate-pulse/);
+  });
+
+  it("blocks undefined bg-brand and hardcoded text-white on semantic accent/status backgrounds", async () => {
+    const { readdirSync, statSync } = await import("node:fs");
+    const walk = (dir: string, acc: string[] = []): string[] => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        const st = statSync(p);
+        if (st.isDirectory()) walk(p, acc);
+        else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name)) acc.push(p);
+      }
+      return acc;
+    };
+    const root = join(process.cwd(), "src");
+    const files = walk(join(root, "routes")).concat(walk(join(root, "components")));
+    const violations: string[] = [];
+    const badTextWhite = /\b(?:bg-(?:accent|danger|success|brand|ink)|hover:bg-accent)\b[^"'\n]*\btext-white\b|\btext-white\b[^"'\n]*\b(?:bg-(?:accent|danger|success|brand|ink))\b/;
+    const badBrand = /\bbg-brand\b/;
+
+    for (const f of files) {
+      const lines = readFileSync(f, "utf8").split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (badTextWhite.test(line) || badBrand.test(line)) {
+          violations.push(`${f.replace(process.cwd() + "/", "")}:${i + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(violations, violations.join("\n")).toEqual([]);
   });
 });

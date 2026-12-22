@@ -202,7 +202,7 @@ export const ReportsView: React.FC = () => {
                         e.stopPropagation();
                         setConfirmReport(r);
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-success text-white text-sm font-semibold hover:bg-success/90 active:scale-95 transition disabled:opacity-50 flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-success text-success-contrast text-sm font-semibold hover:bg-success/90 active:scale-95 transition disabled:opacity-50 flex items-center gap-1.5"
                     >
                       <span>{t("common.confirm")}</span>
                       {isSelected && <span className="t-micro opacity-80 font-mono">{t("common.keyEnterParen")}</span>}
@@ -228,7 +228,7 @@ export const ReportsView: React.FC = () => {
                       />
                       <button
                         onClick={() => rejectMutation.mutate({ id: r.id, n: note })}
-                        className="px-3 py-2 rounded-xl bg-danger text-white text-sm font-semibold active:scale-95 transition"
+                        className="px-3 py-2 rounded-xl bg-danger text-danger-contrast text-sm font-semibold active:scale-95 transition"
                       >
                         {t("common.send")}
                       </button>

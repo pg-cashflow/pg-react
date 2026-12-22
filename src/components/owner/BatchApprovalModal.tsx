@@ -293,7 +293,7 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
                     placeholder={`Type ${batch.item_count}`}
                     value={itemCountInput}
                     onChange={(e) => setItemCountInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   {isCountMatched && (
                     <CheckCircle2 className="w-4 h-4 text-success absolute right-3.5 top-1/2 -translate-y-1/2" />
@@ -312,7 +312,7 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
                     placeholder={`Type ${batch.total_amount_paise / 100}`}
                     value={rupeesInput}
                     onChange={(e) => setRupeesInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   {isAmountMatched && (
                     <CheckCircle2 className="w-4 h-4 text-success absolute right-3.5 top-1/2 -translate-y-1/2" />
@@ -340,7 +340,7 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
                 type="button"
                 onClick={handleRequestOTP}
                 disabled={!canRequestOTP || requestOTPMutation.isPending}
-                className="w-full py-2.5 px-4 rounded-xl bg-accent-tint text-accent font-semibold text-sm border border-accent/20 hover:bg-accent hover:text-white transition disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl bg-accent-tint text-accent font-semibold text-sm border border-accent/20 hover:bg-accent hover:text-accent-contrast transition disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
               >
                 {requestOTPMutation.isPending ? (
                   <>

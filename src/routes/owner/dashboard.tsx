@@ -105,7 +105,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate("reminders")}
-          className="w-full text-left rounded-[14px] border border-hairline bg-surface px-5 py-4 flex items-center justify-between"
+          className="w-full text-left rounded-[14px] border border-hairline bg-surface px-5 py-4 flex items-center justify-between transition-colors hover:border-accent/40 hover:bg-accent-tint/40"
         >
           <div>
             <div className="t-h3">{t("dashboard.rentReminders")}</div>
@@ -116,7 +116,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
           <ArrowUpRight className="w-4 h-4 text-accent shrink-0" />
         </button>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-ink-muted uppercase">{t("dashboard.rentCollected")}</span>
               <TrendingUp className="w-5 h-5 text-success" />
@@ -125,7 +125,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
             <p className="text-xs text-ink-muted mt-1">{t("dashboard.period", { period: summary?.period ?? "—" })}</p>
           </div>
 
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-ink-muted uppercase">{t("dashboard.outstanding")}</span>
               <Clock className="w-5 h-5 text-accent" />
@@ -134,7 +134,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
             <p className="text-xs text-ink-muted mt-1">{formatPendingDuesCount(pendingCount, t)}</p>
           </div>
 
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-ink-muted uppercase">{t("dashboard.overdue")}</span>
               <AlertTriangle className="w-5 h-5 text-danger" />
@@ -143,7 +143,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
             <p className="text-xs text-ink-muted mt-1">{t("dashboard.overdueCount", { count: overdueCount })}</p>
           </div>
 
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-ink-muted uppercase">{t("dashboard.activeTenants")}</span>
               <Users className="w-5 h-5 text-accent" />
@@ -153,9 +153,9 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <h3 className="t-h3 text-ink flex items-center gap-2">
                 <Receipt className="w-4 h-4 text-accent" />
                 {t("dashboard.latestDues")}
               </h3>
@@ -164,7 +164,7 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
               </button>
             </div>
             {recentDues.length === 0 ? (
-              <p className="py-8 text-center text-xs text-ink-muted">{t("dashboard.noPayments")}</p>
+              <p className="py-8 text-center text-xs text-ink-muted">{t("query.emptyLedger")}</p>
             ) : (
               <div className="divide-y divide-hairline">
                 {recentDues.map((due) => (
@@ -183,9 +183,9 @@ export const DashboardView: React.FC<DashboardProps> = ({ onNavigate }) => {
             )}
           </div>
 
-          <div className="bg-surface border border-hairline rounded-2xl p-5">
+          <div className="bg-surface border border-hairline rounded-[14px] p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <h3 className="t-h3 text-ink flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-success" />
                 {t("dashboard.recentPayments")}
               </h3>
