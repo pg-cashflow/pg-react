@@ -118,7 +118,8 @@ export const MetersView: React.FC = () => {
         <select
           value={roomId}
           onChange={(e) => setRoomId(e.target.value)}
-          className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+          aria-label={t("manager.meters.room")}
+          className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
         >
           <option value="">{t("manager.meters.room")}</option>
           {(roomsQuery.data ?? []).map((r) => (
@@ -131,7 +132,8 @@ export const MetersView: React.FC = () => {
         <select
           value={floorId}
           onChange={(e) => setFloorId(e.target.value)}
-          className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+          aria-label={t("manager.meters.floor")}
+          className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
         >
           <option value="">{t("manager.meters.floor")}</option>
           {(floorsQuery.data ?? []).map((f) => (
@@ -149,7 +151,8 @@ export const MetersView: React.FC = () => {
         onChange={(e) => setReading(e.target.value)}
         inputMode="decimal"
         placeholder="Reading"
-        className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3 t-code text-base"
+        aria-label="Meter reading" // lint-allow-i18n
+        className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3 t-code text-base"
       />
       <label className="flex items-center gap-2 t-body-sm">
         <input type="checkbox" checked={replaced} onChange={(e) => setReplaced(e.target.checked)} />
@@ -162,25 +165,29 @@ export const MetersView: React.FC = () => {
           value={vendorName}
           onChange={(e) => setVendorName(e.target.value)}
           placeholder="Vendor name"
-          className="w-full h-11 rounded-[10px] border border-hairline px-3"
+          aria-label="Vendor name" // lint-allow-i18n
+          className="w-full h-11 rounded-[10px] border border-border-control px-3"
         />
         <input
           value={vendorScore}
           onChange={(e) => setVendorScore(e.target.value)}
           placeholder="Score %"
-          className="w-full h-11 rounded-[10px] border border-hairline px-3"
+          aria-label="Vendor score percentage" // lint-allow-i18n
+          className="w-full h-11 rounded-[10px] border border-border-control px-3"
         />
         <input
           value={vendorPenalty}
           onChange={(e) => setVendorPenalty(e.target.value)}
           placeholder="Penalty rupees"
-          className="w-full h-11 rounded-[10px] border border-hairline px-3"
+          aria-label="Penalty amount in rupees" // lint-allow-i18n
+          className="w-full h-11 rounded-[10px] border border-border-control px-3"
         />
         <textarea
           value={vendorNotes}
           onChange={(e) => setVendorNotes(e.target.value)}
           placeholder="Notes"
-          className="w-full min-h-[72px] rounded-[10px] border border-hairline px-3 py-2"
+          aria-label="Vendor inspection notes" // lint-allow-i18n
+          className="w-full min-h-[72px] rounded-[10px] border border-border-control px-3 py-2"
         />
         <button
           type="button"

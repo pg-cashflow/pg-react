@@ -150,6 +150,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ role }) => {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onInputKeyDown}
                 placeholder="Search tenants, dues, navigation…"
+                aria-label="Search tenants, dues, and navigation"
                 className="flex-1 py-3.5 text-sm bg-transparent outline-none text-ink placeholder:text-ink-muted"
                 aria-activedescendant={rows.length ? `search-option-${activeIndex}` : undefined}
                 aria-controls="global-search-list"

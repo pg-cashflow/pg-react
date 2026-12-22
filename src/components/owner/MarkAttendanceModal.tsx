@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { X, CalendarCheck2, Check, AlertCircle, Loader2 } from "lucide-react";
+import { Check, AlertCircle, Loader2 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { useMarkDailyAttendance } from "@/lib/useAttendance";
 import { useLocale } from "@/i18n";
 import type { StaffProfile, AttendanceStatus, DailyAttendanceEntryInput } from "@pg/types";
@@ -122,24 +123,18 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-surface border border-border rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <CalendarCheck2 className="w-5 h-5 text-accent" />
-            <h3 className="font-semibold text-text text-base">{t("owner.attendance.recordTitle")}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-elevated transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.attendance.recordTitle")}
+      size="xl"
+      busy={markMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
-            <div className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
+            <div role="alert" className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -252,7 +247,6 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 };

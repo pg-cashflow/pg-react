@@ -701,7 +701,8 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                   value={qrInput}
                   onChange={(e) => setQrInput(e.target.value)}
                   placeholder={t("kyc.card.qrInputPlaceholder")}
-                  className="w-full p-2.5 rounded-[10px] border border-hairline bg-surface t-code text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:ring-1 focus:ring-accent resize-none"
+                  aria-label={t("kyc.card.qrInputPlaceholder")}
+                  className="w-full p-2.5 rounded-[10px] border border-border-control bg-surface t-code text-xs text-ink placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring resize-none"
                 />
                 <p className="t-caption text-ink-faint">
                   {t("kyc.card.qrHelp")}

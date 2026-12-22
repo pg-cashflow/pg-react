@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getTenantPoints, getTenantRewards, redeemTenantReward } from "@/api/gamification";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { QueryState } from "@/components/shared/QueryState";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   Award,
   Sparkles,
@@ -187,42 +188,46 @@ export const TenantRewardsView: React.FC = () => {
       </QueryState>
 
       {/* Success Modal */}
-      {successRedemption && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-surface border border-hairline rounded-3xl p-6 max-w-sm w-full space-y-4 text-center shadow-2xl">
-            <div className="w-12 h-12 rounded-2xl bg-success-tint border border-success/30 text-success mx-auto flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-
-            <div>
-              <h3 className="text-base font-bold text-ink">{t("tenant.rewards.claimedTitle")}</h3>
-              <p className="text-xs text-ink-muted mt-1">{successRedemption.item.title}</p>
+      <Dialog
+        open={Boolean(successRedemption)}
+        onClose={() => setSuccessRedemption(null)}
+        title={t("tenant.rewards.claimedTitle")}
+        description={successRedemption?.item.title}
+        size="sm"
+        closeLabel="Close"
+        dismissLabel="Close"
+      >
+        {successRedemption && (
+          <div className="space-y-4 text-center">
+            <div className="w-12 h-12 rounded-[14px] bg-success-tint border border-success/30 text-success mx-auto flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6" aria-hidden />
             </div>
 
             {successRedemption.redemption.coupon_code && (
-              <div className="p-3 bg-surface/80 rounded-2xl border border-dashed border-hairline">
-                <span className="t-micro uppercase font-bold text-ink-muted block mb-1">{t("tenant.rewards.couponCode")}</span>
-                <span className="font-mono text-lg font-bold text-accent-text tracking-wider">
+              <div className="p-3 bg-surface-muted rounded-[10px] border border-dashed border-hairline">
+                <span className="t-micro uppercase font-semibold text-ink-muted block mb-1">{t("tenant.rewards.couponCode")}</span>
+                <span className="font-mono text-lg font-semibold text-accent-text tracking-wider">
                   {successRedemption.redemption.coupon_code}
                 </span>
               </div>
             )}
 
             {successRedemption.item.category === "cash_credit" && (
-              <p className="text-xs text-success bg-success-tint p-3 rounded-xl border border-success/20">
+              <p className="t-caption text-success bg-success-tint p-3 rounded-[10px] border border-success/20">
                 Applied directly to your next rent billing cycle.
               </p>
             )}
 
             <button
+              type="button"
               onClick={() => setSuccessRedemption(null)}
-              className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface text-ink text-xs font-semibold transition"
+              className="w-full min-h-[44px] py-2.5 rounded-[10px] bg-surface-muted hover:bg-hairline/40 text-ink t-body-sm font-semibold transition"
             >
               Done
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 };

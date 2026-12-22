@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { createIdempotencyKey } from "@/api/finance";
-import { Plus, X, ArrowUpRight, ArrowDownLeft } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownLeft } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { useCapitalEntries, useCreateCapitalEntry } from "@/lib/useFinance";
 import { QueryState } from "@/components/shared/QueryState";
 import { AmountBadge } from "@/components/shared/AmountBadge";
@@ -181,90 +182,84 @@ function CapitalModal({
   const [purpose, setPurpose] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between pb-2 border-b border-hairline">
-          <h2 className="text-base font-bold text-ink">{t("owner.finance.recordOwnerCapital")}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
-            aria-label="Close"
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("owner.finance.recordOwnerCapital")}
+      size="md"
+      busy={isSubmitting}
+      closeLabel="Close"
+      dismissLabel="Close"
+    >
+      <form
+        className="space-y-4"
+        onSubmit={async (ev) => {
+          ev.preventDefault();
+          await onSubmit(
+            {
+              kind,
+              amount_paise: rupeesToPaise(amountRupees),
+              purpose: purpose.trim(),
+            },
+            idempotencyKeyRef.current
+          );
+        }}
+      >
+        <div className="space-y-1.5">
+          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+            Transaction Type
+          </label>
+          <select
+            value={kind}
+            onChange={(e) => setKind(e.target.value as CapitalKind)}
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <X size={18} />
-          </button>
+            <option value="initial">{t("owner.finance.initialEquityContrib")}</option>
+            <option value="additional">{t("owner.finance.additionalCapitalInjection")}</option>
+            <option value="withdrawal">{t("owner.finance.capitalWithdrawal")}</option>
+          </select>
         </div>
 
-        <form
-          className="space-y-4"
-          onSubmit={async (ev) => {
-            ev.preventDefault();
-            await onSubmit(
-              {
-                kind,
-                amount_paise: rupeesToPaise(amountRupees),
-                purpose: purpose.trim(),
-              },
-              idempotencyKeyRef.current
-            );
-          }}
+        <div className="space-y-1.5">
+          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+            Amount (₹)
+          </label>
+          <input
+            required
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            value={amountRupees}
+            onChange={(e) => setAmountRupees(e.target.value)}
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+            Purpose / Note
+          </label>
+          <input
+            required
+            placeholder="e.g. Renovation deposit, Solar panel capital, Owner drawdown"
+            value={purpose}
+            onChange={(e) => setPurpose(e.target.value)}
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          />
+        </div>
+
+        {error && <p role="alert" className="t-caption text-danger font-medium">{error.message}</p>}
+
+        <button
+          type="submit"
+          disabled={isSubmitting || !purpose.trim()}
+          className="w-full h-11 rounded-[10px] bg-accent text-accent-contrast t-body font-semibold hover:bg-accent-pressed transition-colors disabled:opacity-50"
         >
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
-              Transaction Type
-            </label>
-            <select
-              value={kind}
-              onChange={(e) => setKind(e.target.value as CapitalKind)}
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent"
-            >
-              <option value="initial">{t("owner.finance.initialEquityContrib")}</option>
-              <option value="additional">{t("owner.finance.additionalCapitalInjection")}</option>
-              <option value="withdrawal">{t("owner.finance.capitalWithdrawal")}</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
-              Amount (₹)
-            </label>
-            <input
-              required
-              type="number"
-              min="0.01"
-              step="0.01"
-              placeholder="0.00"
-              value={amountRupees}
-              onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
-              Purpose / Note
-            </label>
-            <input
-              required
-              placeholder="e.g. Renovation deposit, Solar panel capital, Owner drawdown"
-              value={purpose}
-              onChange={(e) => setPurpose(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </div>
-
-          {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
-
-          <button
-            type="submit"
-            disabled={isSubmitting || !purpose.trim()}
-            className="w-full h-11 rounded-xl bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50 shadow-sm"
-          >
-            {isSubmitting ? "Recording…" : "Save Capital Entry"}
-          </button>
-        </form>
-      </div>
-    </div>
+          {isSubmitting ? "Recording…" : "Save Capital Entry"}
+        </button>
+      </form>
+    </Dialog>
   );
 }
 

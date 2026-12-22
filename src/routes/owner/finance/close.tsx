@@ -4,9 +4,8 @@ import {
   Unlock,
   AlertTriangle,
   CheckCircle2,
-  X,
-  ShieldAlert,
 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   useCloseTieOut,
   useReopenTieOut,
@@ -268,47 +267,41 @@ function CloseModal({
   const [typedConfirmation, setTypedConfirmation] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between pb-2 border-b border-hairline">
-          <div className="flex items-center gap-2">
-            <Lock size={18} className="text-accent" />
-            <h2 className="text-base font-bold text-ink">Close Period {period}</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <p className="text-xs text-ink-muted leading-relaxed">
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Close Period ${period}`}
+      size="md"
+      busy={isSubmitting}
+      closeLabel="Close"
+      dismissLabel="Close"
+    >
+      <div className="space-y-4">
+        <p className="t-caption text-ink-muted leading-relaxed">
           Closing an accounting period locks all ledger lines. New expenses and capital transactions
           targeting {period} will be rejected by the backend database controls.
         </p>
 
         <div className="space-y-1.5 pt-2">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
             Type &quot;CLOSE&quot; to confirm
           </label>
           <input
             value={typedConfirmation}
             onChange={(e) => setTypedConfirmation(e.target.value)}
             placeholder="CLOSE"
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
-        {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
+        {error && <p role="alert" className="t-caption text-danger font-medium">{error.message}</p>}
 
         <div className="flex items-center gap-3 pt-2">
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
-            className="flex-1 h-11 rounded-xl border border-hairline text-ink text-sm font-semibold hover:bg-surface-muted transition-colors"
+            className="flex-1 h-11 rounded-[10px] border border-border-control text-ink t-body font-semibold hover:bg-surface-muted transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
@@ -316,13 +309,13 @@ function CloseModal({
             type="button"
             disabled={typedConfirmation !== "CLOSE" || isSubmitting}
             onClick={onConfirm}
-            className="flex-1 h-11 rounded-xl bg-accent text-accent-contrast text-sm font-semibold hover:bg-accent/90 transition-colors disabled:opacity-50 shadow-sm"
+            className="flex-1 h-11 rounded-[10px] bg-accent text-accent-contrast t-body font-semibold hover:bg-accent-pressed transition-colors disabled:opacity-50"
           >
             {isSubmitting ? "Locking…" : "Lock Period"}
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -343,24 +336,17 @@ function ReopenModal({
   const [otp, setOtp] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between pb-2 border-b border-hairline">
-          <div className="flex items-center gap-2">
-            <ShieldAlert size={18} className="text-danger" />
-            <h2 className="text-base font-bold text-ink">Reopen Period {period}</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors"
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <p className="text-xs text-ink-muted leading-relaxed">
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Reopen Period ${period}`}
+      size="md"
+      busy={isSubmitting}
+      closeLabel="Close"
+      dismissLabel="Close"
+    >
+      <div className="space-y-4">
+        <p className="t-caption text-ink-muted leading-relaxed">
           Reopening an accounting period is an audited, privileged action requiring two-factor authorization
           and an explicit audit reason.
         </p>
@@ -373,7 +359,7 @@ function ReopenModal({
           }}
         >
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+            <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
               Reason for Reopening (Required)
             </label>
             <input
@@ -381,43 +367,44 @@ function ReopenModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Audit correction for omitted electricity payment"
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-danger"
+              className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+            <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
               Step-Up Auth OTP (If Required)
             </label>
             <input
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="6-digit OTP code"
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-danger tracking-widest font-mono"
+              className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger tracking-widest font-mono"
             />
           </div>
 
-          {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
+          {error && <p role="alert" className="t-caption text-danger font-medium">{error.message}</p>}
 
           <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="flex-1 h-11 rounded-xl border border-hairline text-ink text-sm font-semibold hover:bg-surface-muted transition-colors"
+              className="flex-1 h-11 rounded-[10px] border border-border-control text-ink t-body font-semibold hover:bg-surface-muted transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !reason.trim()}
-              className="flex-1 h-11 rounded-xl bg-danger text-danger-contrast text-sm font-semibold hover:bg-danger/90 transition-colors disabled:opacity-50 shadow-sm"
+              className="flex-1 h-11 rounded-[10px] bg-danger text-danger-contrast t-body font-semibold hover:opacity-90 transition-colors disabled:opacity-50"
             >
               {isSubmitting ? "Reopening…" : "Confirm Reopen"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </Dialog>
   );
 }
 

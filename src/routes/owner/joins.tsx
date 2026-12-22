@@ -5,6 +5,8 @@ import { activateJoin, getJoinRequests, rejectJoin } from "@/api/join";
 import { getTenantIdPhotoBlob, getTenants } from "@/api/tenants";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { QueryState } from "@/components/shared/QueryState";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Dialog } from "@/components/shared/Dialog";
 import { formatDate, rupeesToPaise } from "@/lib/utils";
 import type { JoinRequest } from "@pg/types";
 import { useLocale } from "@/i18n";
@@ -13,6 +15,7 @@ export const JoinsView: React.FC = () => {
   const { t } = useLocale();
   const queryClient = useQueryClient();
   const [active, setActive] = useState<JoinRequest | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<JoinRequest | null>(null);
   const [room, setRoom] = useState("");
   const [rent, setRent] = useState("");
   const [dueDay, setDueDay] = useState(5);
@@ -176,9 +179,8 @@ export const JoinsView: React.FC = () => {
                   <p className="text-xs text-ink-muted">{formatDate(j.created_at)}</p>
                 </div>
                 <button
-                  onClick={() => {
-                    if (window.confirm(t("owner.joins.rejectConfirm", { name: j.name || j.phone }))) rejectMutation.mutate(j.id);
-                  }}
+                  type="button"
+                  onClick={() => setRejectTarget(j)}
                   className="px-3 py-2 rounded-xl bg-surface text-danger text-sm"
                 >
                   {t("common.reject")}
@@ -189,83 +191,119 @@ export const JoinsView: React.FC = () => {
         </section>
       )}
 
-      {active && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
+      <Dialog
+        open={Boolean(active)}
+        onClose={() => {
+          setActive(null);
+          if (photoUrl) URL.revokeObjectURL(photoUrl);
+          setPhotoUrl(null);
+        }}
+        title={active ? t("owner.joins.modalTitle", { name: active.name || active.phone }) : ""}
+        size="md"
+        busy={activateMutation.isPending}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {active && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
               activateMutation.mutate();
             }}
-            className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 space-y-3 my-8"
+            className="space-y-3"
           >
-            <h3 className="text-lg font-bold text-ink">
-              {t("owner.joins.modalTitle", { name: active.name || active.phone })}
-            </h3>
-            {error && <p className="text-xs text-danger">{error}</p>}
-            <div className="text-xs text-ink-muted space-y-1 rounded-xl bg-bg p-3">
+            {error && <p role="alert" className="t-caption text-danger">{error}</p>}
+            <div className="t-caption text-ink-muted space-y-1 rounded-[10px] bg-surface-muted p-3">
               {active.parent_name && <p>{t("owner.joins.parent", { name: active.parent_name })}</p>}
               {active.emergency_phone && <p className="font-mono">{t("owner.joins.emergency", { phone: active.emergency_phone })}</p>}
               {active.permanent_address && <p>{t("owner.joins.home", { address: active.permanent_address })}</p>}
               {active.current_address && <p>{t("owner.joins.current", { address: active.current_address })}</p>}
             </div>
             {photoUrl && (
-              <img src={photoUrl} alt="ID photo" className="w-full max-h-48 object-contain rounded-xl bg-surface" />
+              <img src={photoUrl} alt="ID photo" className="w-full max-h-48 object-contain rounded-[10px] bg-surface" />
             )}
             <input
               value={room}
               onChange={(e) => setRoom(e.target.value)}
               placeholder={t("owner.joins.roomPlaceholder")}
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              aria-label={t("owner.joins.roomPlaceholder")}
+              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
             />
             <input
               value={rent}
               onChange={(e) => setRent(e.target.value)}
               placeholder={t("owner.joins.rentPlaceholder")}
+              aria-label={t("owner.joins.rentPlaceholder")}
               type="number"
               min={1}
               required
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
             />
             <input
               value={dueDay}
               onChange={(e) => setDueDay(Number(e.target.value))}
+              aria-label="Due day"
               type="number"
               min={1}
               max={28}
               required
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
             />
             <input
               value={deposit}
               onChange={(e) => setDeposit(e.target.value)}
               placeholder={t("owner.joins.depositPlaceholder")}
+              aria-label={t("owner.joins.depositPlaceholder")}
               type="number"
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
+                disabled={activateMutation.isPending}
                 onClick={() => {
                   setActive(null);
                   if (photoUrl) URL.revokeObjectURL(photoUrl);
                   setPhotoUrl(null);
                 }}
-                className="px-3 py-2 text-ink-muted"
+                className="min-h-[44px] px-3 py-2 text-ink-muted"
               >
                 {t("common.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={activateMutation.isPending}
-                className="px-4 py-2 rounded-xl bg-accent text-accent-contrast font-semibold text-sm disabled:opacity-50"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-accent-contrast font-semibold t-body disabled:opacity-50"
               >
-                {activateMutation.isPending && <Loader2 className="w-4 h-4 animate-spin inline mr-1" />}
+                {activateMutation.isPending && <Loader2 className="w-4 h-4 animate-spin inline mr-1" aria-hidden />}
                 {t("owner.joins.confirmAssignment")}
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(rejectTarget)}
+        title={t("common.reject")}
+        description={
+          rejectTarget
+            ? t("owner.joins.rejectConfirm", { name: rejectTarget.name || rejectTarget.phone })
+            : ""
+        }
+        confirmLabel={t("common.reject")}
+        cancelLabel={t("common.cancel")}
+        danger
+        busy={rejectMutation.isPending}
+        onConfirm={() => {
+          if (!rejectTarget) return;
+          const id = rejectTarget.id;
+          rejectMutation.mutate(id, {
+            onSuccess: () => setRejectTarget(null),
+          });
+        }}
+        onCancel={() => setRejectTarget(null)}
+      />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { X, Calculator, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { usePayrollPreview, useFinalizePayroll } from "@/lib/useAttendance";
 import { formatPaise } from "@/lib/utils";
 import { useLocale } from "@/i18n";
@@ -49,26 +50,19 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-surface border border-border rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Calculator className="w-5 h-5 text-accent" />
-            <h3 className="font-semibold text-text text-base">
-              Monthly Payroll Calculation — {cycleMonth}
-            </h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-elevated transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-4 overflow-y-auto flex-1">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={`Monthly Payroll Calculation — ${cycleMonth}`}
+      size="xl"
+      busy={finalizeMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+      className="max-w-3xl"
+    >
+      <div className="space-y-4">
           {errorMessage && (
-            <div className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
+            <div role="alert" className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -224,7 +218,6 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 };

@@ -234,7 +234,7 @@ export const FinanceRefundsView: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-ink">{formatPaise(rf.amount_paise)}</span>
+                        <span className="t-amount font-semibold text-ink">{formatPaise(rf.amount_paise)}</span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                             rf.status === "needs_review"
@@ -268,7 +268,7 @@ export const FinanceRefundsView: React.FC = () => {
             <div className="lg:col-span-5 bg-surface border border-hairline rounded-2xl p-5 space-y-4 h-fit">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
                 <h2 className="text-sm font-bold text-ink">{t("owner.financeRefunds.detailTitle")}</h2>
-                <span className="text-sm font-bold text-ink">{formatPaise(selectedRefund.amount_paise)}</span>
+                <span className="t-amount font-semibold text-ink">{formatPaise(selectedRefund.amount_paise)}</span>
               </div>
 
               <dl className="space-y-2 text-xs">
@@ -392,8 +392,9 @@ export const FinanceRefundsView: React.FC = () => {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder={t("owner.refund.stepUpPlaceholder")}
+                      aria-label={t("owner.refund.stepUpPlaceholder")}
                       maxLength={12}
-                      className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-xs text-ink"
+                      className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-xs text-ink"
                     />
                   </div>
 

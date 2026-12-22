@@ -9,6 +9,7 @@ import { useAuth } from "@/auth/context";
 import { useLocale } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import { LanguageSegmentedControl } from "@/components/common/LanguageSelector";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   UtensilsCrossed,
   ClipboardCheck,
@@ -19,7 +20,6 @@ import {
   ShieldCheck,
   User,
   ArrowLeft,
-  Languages,
 } from "lucide-react";
 
 export type ManagerAction = {
@@ -233,35 +233,30 @@ export const ManagerShell: React.FC = () => {
       )}
 
       {/* Manager First-Access Language Preference Prompt */}
-      {showLanguagePrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-2xl bg-surface border border-hairline p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-accent-tint text-accent">
-                <Languages className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="t-h3">{t("manager.langPromptTitle")}</h3>
-                <p className="t-caption text-ink-muted mt-0.5">{t("manager.langPromptSubtitle")}</p>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <LanguageSegmentedControl />
-            </div>
-
-            <div className="pt-3">
-              <button
-                type="button"
-                onClick={handleDismissLangPrompt}
-                className="w-full h-11 rounded-[10px] bg-accent text-accent-contrast t-body-sm font-semibold transition hover:bg-accent/90"
-              >
-                {t("common.continue")}
-              </button>
-            </div>
+      <Dialog
+        open={showLanguagePrompt}
+        onClose={handleDismissLangPrompt}
+        title={t("manager.langPromptTitle")}
+        description={t("manager.langPromptSubtitle")}
+        size="md"
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        <div className="space-y-4">
+          <div className="pt-1">
+            <LanguageSegmentedControl />
+          </div>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={handleDismissLangPrompt}
+              className="w-full h-11 rounded-[10px] bg-accent text-accent-contrast t-body-sm font-semibold transition hover:bg-accent-pressed"
+            >
+              {t("common.continue")}
+            </button>
           </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 };

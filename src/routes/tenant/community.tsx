@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { QueryErrorBanner } from "@/components/shared/QueryState";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   getTenantMealRSVP,
   submitTenantMealRSVP,
@@ -574,38 +575,45 @@ export const TenantCommunityView: React.FC = () => {
       )}
 
       {/* Dispute Dialog Modal */}
-      {disputingItemId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-surface border border-hairline rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-ink">{t("tenant.community.disputeInspectionItem")}</h3>
-            <p className="text-xs text-ink-muted">
-              Explain why this item should pass (e.g. maintenance was scheduled, photo misinterpretation). Warden will review within 48 hours.
-            </p>
-            <textarea
-              rows={3}
-              value={disputeNote}
-              onChange={(e) => setDisputeNote(e.target.value)}
-              placeholder="Reason for dispute..."
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setDisputingItemId(null)}
-                className="px-3 py-2 rounded-xl text-xs text-ink-muted hover:text-ink"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => disputeMutation.mutate()}
-                disabled={disputeMutation.isPending || !disputeNote.trim()}
-                className="px-4 py-2 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50"
-              >
-                {disputeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Dispute"}
-              </button>
-            </div>
+      <Dialog
+        open={Boolean(disputingItemId)}
+        onClose={() => setDisputingItemId(null)}
+        title={t("tenant.community.disputeInspectionItem")}
+        description="Explain why this item should pass (e.g. maintenance was scheduled, photo misinterpretation). Warden will review within 48 hours."
+        size="md"
+        busy={disputeMutation.isPending}
+        closeLabel="Close"
+        dismissLabel="Close"
+      >
+        <div className="space-y-4">
+          <textarea
+            rows={3}
+            value={disputeNote}
+            onChange={(e) => setDisputeNote(e.target.value)}
+            placeholder="Reason for dispute..."
+            aria-label="Reason for dispute"
+            className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              disabled={disputeMutation.isPending}
+              onClick={() => setDisputingItemId(null)}
+              className="min-h-[44px] px-3 py-2 rounded-[10px] t-caption text-ink-muted hover:text-ink"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => disputeMutation.mutate()}
+              disabled={disputeMutation.isPending || !disputeNote.trim()}
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-accent-contrast font-semibold t-caption hover:bg-accent-pressed disabled:opacity-50"
+            >
+              {disputeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : "Submit Dispute"}
+            </button>
           </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 };

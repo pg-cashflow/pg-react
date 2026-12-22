@@ -1,8 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Building2,
-  X,
   Layers,
   DoorOpen,
   Users,
@@ -20,6 +18,7 @@ import {
 import { createProperty, switchProperty, type CreatePropertyInput, type CustomFloorInput } from "@/api/properties";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { useLocale } from "@/i18n";
+import { Dialog } from "@/components/shared/Dialog";
 import type { Property, PaymentMode } from "@pg/types";
 
 interface AddPropertyModalProps {
@@ -190,31 +189,21 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-surface border border-hairline rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-hairline flex items-center justify-between bg-surface/50">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-accent-tint text-accent">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-ink">{t("owner.property.addNewTitle")}</h2>
-              <p className="text-xs text-ink-muted">{t("owner.property.addNewSubtitle")}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-elevated transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.property.addNewTitle")}
+      description={t("owner.property.addNewSubtitle")}
+      size="xl"
+      busy={createMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+      className="max-w-xl"
+    >
+      {/* Content */}
+      <div className="space-y-6">
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs flex items-center gap-2">
+            <div role="alert" className="p-3.5 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -582,7 +571,6 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
             )}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 };

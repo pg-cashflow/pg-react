@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { X, UserPlus, Building, Smartphone, Loader2, Clock } from "lucide-react";
+import { Building, Smartphone, Loader2, Clock } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useCreatePayee } from "@/lib/usePayouts";
 import { getTenants } from "@/api/tenants";
@@ -102,31 +103,20 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-surface border border-hairline rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-accent-tint text-accent">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-ink">{t("owner.payees.addTitle")}</h2>
-              <p className="text-xs text-ink-muted">{t("owner.payees.addSubtitle")}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-bg transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.payees.addTitle")}
+      description={t("owner.payees.addSubtitle")}
+      size="lg"
+      busy={createPayeeMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
+      {/* Form Body */}
+      <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-danger/10 border border-danger/25 text-danger text-sm font-medium">
+            <div role="alert" className="p-3 rounded-xl bg-danger/10 border border-danger/25 text-danger text-sm font-medium">
               {errorMessage}
             </div>
           )}
@@ -320,7 +310,6 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 };

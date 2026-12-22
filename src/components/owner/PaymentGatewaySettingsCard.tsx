@@ -100,6 +100,7 @@ export const PaymentGatewaySettingsCard: React.FC<{ className?: string; property
         {properties.length > 1 && !propIdProp && (
           <select
             value={activePropertyId}
+            aria-label="Select property for payment gateway settings" // lint-allow-i18n
             onChange={async (e) => {
               const newId = e.target.value;
               setSelectedPropertyId(newId);

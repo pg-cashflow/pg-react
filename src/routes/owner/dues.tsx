@@ -10,6 +10,7 @@ import { StatusPill } from "@/components/shared/StatusPill";
 import { QRModal } from "@/components/shared/QRModal";
 import { QueryState } from "@/components/shared/QueryState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Dialog } from "@/components/shared/Dialog";
 import { displayDueStatus, downloadTextFile, formatDate, formatDaysOverdue, getDaysOverdue, isOverdue, paiseToRupeeInput, rupeesToPaise } from "@/lib/utils";
 import { useLocale, type MessageKey } from "@/i18n";
 import { getPayments } from "@/api/payments";
@@ -17,7 +18,7 @@ import { getProperties } from "@/api/properties";
 import { buildLedgerCsv } from "@/lib/exportLedgerCsv";
 import type { Due, Paise, PayIntent } from "@pg/types";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle, Slash, X, Loader2, IndianRupee, QrCode, Link2 } from "lucide-react";
+import { CheckCircle, Slash, Loader2, IndianRupee, QrCode, Link2 } from "lucide-react";
 
 interface DueTableRowProps {
   due: Due;
@@ -438,7 +439,8 @@ export const DuesView: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+            aria-label={t("owner.dues.filterAllStatuses")}
+            className="px-3.5 py-2 bg-surface border border-border-control rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
           >
             <option value="all">{t("owner.dues.filterAllStatuses")}</option>
             <option value="pending">{t("owner.dues.filterPending")}</option>
@@ -451,7 +453,8 @@ export const DuesView: React.FC = () => {
           <select
             value={tenantFilter}
             onChange={(e) => setTenantFilter(e.target.value)}
-            className="px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+            aria-label={t("owner.dues.filterAllTenants")}
+            className="px-3.5 py-2 bg-surface border border-border-control rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
           >
             <option value="all">{t("owner.dues.filterAllTenants")}</option>
             {tenants.map((t) => (
@@ -580,101 +583,109 @@ export const DuesView: React.FC = () => {
         onClose={closeQrModal}
       />
 
-      {payModalDue && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 relative">
-            <button
-              onClick={() => setPayModalDue(null)}
-              className="absolute top-4 right-4 text-ink-muted hover:text-ink p-1.5 rounded-lg hover:bg-accent-tint transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <h3 className="text-lg font-bold text-ink mb-4">{t("owner.dues.recordCashTitle")}</h3>
-            {modalError && (
-              <div className="mb-4 p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs">
-                {modalError}
-              </div>
-            )}
-            <form onSubmit={handlePaySubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  {t("owner.dues.cashAmountLabel")}
-                </label>
-                <div className="relative">
-                  <IndianRupee className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    type="number"
-                    readOnly
-                    value={payAmountRupees}
-                    className="w-full pl-9 pr-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.dues.noteOptional")}</label>
-                <input
-                  type="text"
-                  value={payNotes}
-                  onChange={(e) => setPayNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm"
-                />
-              </div>
-              <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => setPayModalDue(null)} className="px-4 py-2 text-ink-muted">
-                  {t("common.cancel")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={payMutation.isPending}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-success text-success-contrast font-semibold text-sm disabled:opacity-50"
-                >
-                  {payMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {t("owner.dues.confirmPayment")}
-                </button>
-              </div>
-            </form>
+      <Dialog
+        open={Boolean(payModalDue)}
+        onClose={() => setPayModalDue(null)}
+        title={t("owner.dues.recordCashTitle")}
+        size="md"
+        busy={payMutation.isPending}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {modalError && (
+          <div role="alert" className="mb-4 p-3 rounded-[10px] bg-danger-tint border border-danger/20 text-danger t-caption">
+            {modalError}
           </div>
-        </div>
-      )}
-
-      {waiveModalDue && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 relative">
-            <button
-              onClick={() => setWaiveModalDue(null)}
-              className="absolute top-4 right-4 text-ink-muted hover:text-ink p-1.5 rounded-lg hover:bg-accent-tint transition"
-            >
-              <X className="w-5 h-5" />
+        )}
+        <form onSubmit={handlePaySubmit} className="space-y-4">
+          <div>
+            <label className="block t-caption font-medium text-ink mb-1">
+              {t("owner.dues.cashAmountLabel")}
+            </label>
+            <div className="relative">
+              <IndianRupee className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden />
+              <input
+                type="number"
+                readOnly
+                value={payAmountRupees}
+                className="w-full min-h-[44px] pl-9 pr-3.5 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block t-caption font-medium text-ink mb-1">{t("owner.dues.noteOptional")}</label>
+            <input
+              type="text"
+              value={payNotes}
+              onChange={(e) => setPayNotes(e.target.value)}
+              className="w-full min-h-[44px] px-3.5 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body"
+            />
+          </div>
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={() => setPayModalDue(null)} disabled={payMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
+              {t("common.cancel")}
             </button>
-            <h3 className="text-lg font-bold text-ink mb-4">{t("owner.dues.waiveTitle")}</h3>
-            <div className="text-xs text-ink-muted mb-4 flex items-center gap-1.5 flex-wrap">
+            <button
+              type="submit"
+              disabled={payMutation.isPending}
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-success text-success-contrast font-semibold t-body disabled:opacity-50"
+            >
+              {payMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+              {t("owner.dues.confirmPayment")}
+            </button>
+          </div>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(waiveModalDue)}
+        onClose={() => setWaiveModalDue(null)}
+        title={t("owner.dues.waiveTitle")}
+        size="md"
+        busy={waiveMutation.isPending}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {waiveModalDue && (
+          <>
+            <div className="t-caption text-ink-muted mb-4 flex items-center gap-1.5 flex-wrap">
               <span>{t("owner.dues.waiveTitle")}</span>
               <AmountBadge amount={waiveModalDue.amount} />
               <span>{tenantMap.get(waiveModalDue.tenant_id)}?</span>
             </div>
             {modalError && (
-              <div className="mb-4 p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs">
+              <div role="alert" className="mb-4 p-3 rounded-[10px] bg-danger-tint border border-danger/20 text-danger t-caption">
                 {modalError}
               </div>
             )}
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setWaiveModalDue(null)} className="px-4 py-2 text-ink-muted">
+              <button type="button" onClick={() => setWaiveModalDue(null)} disabled={waiveMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
                 {t("common.cancel")}
               </button>
               <button
+                type="button"
                 onClick={() => setPendingConfirm({ kind: "waive", due: waiveModalDue })}
                 disabled={waiveMutation.isPending}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-danger text-danger-contrast font-semibold text-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-danger text-danger-contrast font-semibold t-body disabled:opacity-50"
               >
-                {waiveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {waiveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                 {t("owner.dues.waiveTitle")}
               </button>
             </div>
-          </div>
-        </div>
-      )}
-      {matchDueRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+          </>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={Boolean(matchDueRow)}
+        onClose={() => setMatchDueRow(null)}
+        title={t("owner.dues.matchTitle")}
+        size="md"
+        busy={matchMutation.isPending}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {matchDueRow && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -688,35 +699,32 @@ export const DuesView: React.FC = () => {
                 utr: matchUtr.trim(),
               });
             }}
-            className="bg-surface border border-hairline rounded-2xl w-full max-w-md p-6 space-y-3 relative"
+            className="space-y-3"
           >
-            <button type="button" onClick={() => setMatchDueRow(null)} className="absolute top-4 right-4 text-ink-muted">
-              <X className="w-5 h-5" />
-            </button>
-            <h3 className="text-lg font-bold text-ink">{t("owner.dues.matchTitle")}</h3>
-            {modalError && <p className="text-xs text-danger">{modalError}</p>}
-            <p className="text-xs text-ink-muted">{t("owner.dues.thAmount")}: ₹{paiseToRupeeInput(matchDueRow.amount)}</p>
+            {modalError && <p role="alert" className="t-caption text-danger">{modalError}</p>}
+            <p className="t-caption text-ink-muted">{t("owner.dues.thAmount")}: <span className="t-amount">₹{paiseToRupeeInput(matchDueRow.amount)}</span></p>
             <input
               value={matchUtr}
               onChange={(e) => setMatchUtr(e.target.value)}
               placeholder={t("owner.dues.upiTxnPlaceholder")}
-              className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              aria-label={t("owner.dues.upiTxnPlaceholder")}
+              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setMatchDueRow(null)} className="px-3 py-2 text-ink-muted">
+              <button type="button" onClick={() => setMatchDueRow(null)} disabled={matchMutation.isPending} className="min-h-[44px] px-3 py-2 text-ink-muted">
                 {t("common.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={matchMutation.isPending}
-                className="px-4 py-2 rounded-xl bg-accent text-accent-contrast font-semibold text-sm disabled:opacity-50"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-accent-contrast font-semibold t-body disabled:opacity-50"
               >
                 {t("owner.dues.keyMatch")}
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
       <ConfirmDialog
         open={pendingConfirm !== null}
         title={

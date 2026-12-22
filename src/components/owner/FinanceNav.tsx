@@ -35,7 +35,10 @@ export const FinanceNav: React.FC = () => {
   const currentPath = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <nav className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-hairline no-scrollbar">
+    <nav
+      aria-label="Finance sections"
+      className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-hairline no-scrollbar"
+    >
       {TABS.map((tab) => {
         const isActive = tab.exact
           ? currentPath === tab.to
@@ -46,13 +49,14 @@ export const FinanceNav: React.FC = () => {
           <Link
             key={tab.to}
             to={tab.to}
+            aria-current={isActive ? "page" : undefined}
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
               isActive
                 ? "bg-ink text-surface shadow-sm"
                 : "text-ink-muted hover:text-ink hover:bg-surface border border-transparent"
             }`}
           >
-            <Icon size={14} className={isActive ? "text-surface" : "text-ink-muted"} />
+            <Icon size={14} aria-hidden className={isActive ? "text-surface" : "text-ink-muted"} />
             <span>{tab.label}</span>
           </Link>
         );

@@ -117,7 +117,8 @@ export const ReconciliationView: React.FC = () => {
               type="date"
               value={balanceDate}
               onChange={(e) => setBalanceDate(e.target.value)}
-              className="px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              aria-label="Reconciliation balance date" // lint-allow-i18n
+              className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink"
             />
             <button
               type="button"
@@ -138,7 +139,8 @@ export const ReconciliationView: React.FC = () => {
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink"
+              aria-label="Reconciliation period" // lint-allow-i18n
+              className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink"
             >
               {periodOptions.map((p) => (
                 <option key={p} value={p}>

@@ -100,13 +100,15 @@ export const ViolationsView: React.FC = () => {
         value={tenantId}
         onChange={(e) => setTenantId(e.target.value)}
         placeholder="Tenant ID"
-        className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+        aria-label="Tenant ID" // lint-allow-i18n
+        className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
       />
       <input
         value={ruleCode}
         onChange={(e) => setRuleCode(e.target.value)}
         placeholder="Rule code"
-        className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+        aria-label="Rule code" // lint-allow-i18n
+        className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
       />
       <div className="grid grid-cols-2 gap-2">
         {(["lifestyle", "safety"] as const).map((s) => (
@@ -126,7 +128,8 @@ export const ViolationsView: React.FC = () => {
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="What happened"
-        className="w-full min-h-[88px] rounded-[10px] border border-hairline bg-surface px-3 py-2"
+        aria-label="Violation description" // lint-allow-i18n
+        className="w-full min-h-[88px] rounded-[10px] border border-border-control bg-surface px-3 py-2"
       />
 
       <div>
@@ -146,8 +149,9 @@ export const ViolationsView: React.FC = () => {
               onClick={clearPhoto}
               className="p-1.5 rounded-full hover:bg-hairline/40 text-ink-muted hover:text-danger"
               title="Remove photo"
+              aria-label="Remove photo"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden />
             </button>
           </div>
         ) : (

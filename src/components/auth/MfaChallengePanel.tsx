@@ -143,8 +143,8 @@ export const MfaChallengePanel: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <div role="alert" className="p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden />
           <span>{error}</span>
         </div>
       )}
@@ -159,6 +159,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={bootstrapToken}
             onChange={(e) => setBootstrapToken(e.target.value)}
             placeholder="Enrollment bootstrap token"
+            aria-label="Enrollment bootstrap token"
             className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm"
             required
           />
@@ -189,6 +190,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="6-digit authenticator code"
+            aria-label="6-digit authenticator code"
             className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm tracking-widest text-center font-mono"
             required
           />
@@ -215,6 +217,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="000000"
+            aria-label="6-digit verification code"
             className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm tracking-widest text-center font-mono"
             required
           />
@@ -249,6 +252,7 @@ export const MfaChallengePanel: React.FC = () => {
             value={recoveryCode}
             onChange={(e) => setRecoveryCode(e.target.value)}
             placeholder="ABCD-EFGH"
+            aria-label="Single-use recovery code"
             className="w-full px-3 py-2 rounded-xl border border-border-control bg-surface-muted text-sm text-center font-mono uppercase"
             required
           />

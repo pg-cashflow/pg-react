@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { X, Calendar, Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { useLeavePolicy, useUpdateLeavePolicy } from "@/lib/useAttendance";
 import { useLocale } from "@/i18n";
 import type { WorkingDaysBasis } from "@pg/types";
@@ -75,30 +76,24 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-surface border border-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-accent" />
-            <h3 className="font-semibold text-text text-base">{t("owner.leave.policyTitle")}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-elevated transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.leave.policyTitle")}
+      size="lg"
+      busy={updateMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
         {isLoading ? (
           <div className="p-8 text-center text-text-muted flex items-center justify-center gap-2">
             <Loader2 className="w-5 h-5 animate-spin" />
             Loading policy...
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {errorMessage && (
-              <div className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
+              <div role="alert" className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -204,7 +199,6 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
             </div>
           </form>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 };

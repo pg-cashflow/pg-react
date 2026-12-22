@@ -162,7 +162,7 @@ export const LoginPage: React.FC = () => {
         className="inline-flex items-center gap-0.5 text-xs text-ink-muted hover:text-danger transition underline cursor-pointer"
         title="Remove invite code"
       >
-        <X className="w-3 h-3" /> {t("auth.clearInvite")}
+        <X className="w-3 h-3" aria-hidden /> {t("auth.clearInvite")}
       </button>
     </span>
   ) : step === "phone" ? (

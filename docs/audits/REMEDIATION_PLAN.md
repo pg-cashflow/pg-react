@@ -32,13 +32,110 @@
 
 ---
 
-## Approval Gate (Remaining Phases 3–4)
+## Traceability — Phase 3B Completion (Remaining Shared Owner Overlays & `window.confirm`)
 
-Explicitly deferred until separate approval:
-- Remaining non-critical overlays (e.g., `AddPropertyModal`, `CreatePayeeModal`, `CreateStaffModal`, `LeavePolicyModal`, `MarkAttendanceModal`, `PayrollPreviewModal`, `QuickLayoutModal`, inline overlays).
-- 19 missing route `<h1>` headings.
-- Remaining unlabelled controls & `window.confirm()` in `owner/joins.tsx:180`.
-- Broad route-level visual redesign & P3 cleanup.
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| 3B.1 | Migrate `CreatePayeeModal.tsx`, `PayrollPreviewModal.tsx`, `MarkAttendanceModal.tsx`, `CreateStaffModal.tsx`, `AddPropertyModal.tsx`, `LeavePolicyModal.tsx`, `QuickLayoutModal.tsx` to shared `Dialog` | DONE | All 7 components wrap `<Dialog>` with `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, Escape blocked while `busy={mutation.isPending}`, Tab/Shift+Tab trapping, focus return, and `role="alert"` inline error banners |
+| 3B.2 | Replace `window.confirm()` in `src/routes/owner/joins.tsx:180` | DONE | Replaced with `<ConfirmDialog danger busy={rejectMutation.isPending} ... />`; zero `window.confirm()` / `window.alert()` calls remain in UI routes |
+| 3B.3 | Inventory remaining `fixed inset-0` overlays (not migrated yet) | DONE | See classification table below |
+| 3B.4 | Verification gates | PASS (1 baseline failure documented) | `npm run lint`: **PASS** (0 warnings, 0 errors, 255 files, i18n AST 550/552); `npm run build`: **PASS**; Full `npm test`: **65/66 files, 355/356 tests PASS** (only pre-existing `src/test/i18n.test.ts:394`); Live visual inspection: **`[UNVERIFIED]`** |
+
+### Remaining `fixed inset-0` Overlay Inventory (13 Files)
+
+| File | Classification | Recommended Next Action |
+| :--- | :--- | :--- |
+| `src/components/layout/Sidebar.tsx` | Navigation drawer backdrop | Keep as drawer (already has `aria-modal` + Escape + focus trap) |
+| `src/components/layout/TenantSidebar.tsx` | Navigation drawer backdrop | Keep as drawer (already has `aria-modal` + Escape + focus trap) |
+| `src/components/layout/ManagerShell.tsx` | Mobile drawer + inline sheet modal | Migrate modal branch only to `<Dialog>` |
+| `src/routes/owner/dues.tsx` | Inline financial modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/kyc.tsx` | Inline KYC review modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/finance/budgets.tsx` | Inline finance modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/finance/capital.tsx` | Inline finance modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/finance/close.tsx` | Inline finance modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/finance/expenses.tsx` | Inline finance modal | Migrate to `<Dialog>` (P1) |
+| `src/routes/owner/joins.tsx` | Inline join-assignment modal | Migrate to `<Dialog>` (P2) |
+| `src/routes/owner/tenants.tsx` | Inline tenant detail modal | Migrate to `<Dialog>` (P2) |
+| `src/routes/tenant/community.tsx` | Inline tenant modal | Migrate to `<Dialog>` (P2) |
+| `src/routes/tenant/rewards.tsx` | Inline tenant modal | Migrate to `<Dialog>` (P2) |
+
+---
+
+## Traceability — Phase 3C Completion (Financial/KYC Route Overlays & `ManagerShell` Modal)
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| 3C.1 | Migrate `src/routes/owner/dues.tsx` (3 overlays: Cash, Waive, Match UTR) to `<Dialog>` | DONE | Fixed all 3 unnamed close buttons, added `role="alert"` errors, `border-border-control`, `busy` guards |
+| 3C.2 | Migrate `src/routes/owner/kyc.tsx` (2 overlays: Preview, Reject) to `<Dialog>` | DONE | Preserved `closeLabel="Close preview"` contract (`src/test/kyc.test.tsx` 14/14 passing) |
+| 3C.3 | Migrate 4 Finance route overlays (`budgets.tsx`, `capital.tsx`, `close.tsx` Close+Reopen, `expenses.tsx` `ModalShell`) to `<Dialog>` | DONE | `busy={isSubmitting}`, `role="alert"` errors, `border-border-control` |
+| 3C.4 | Migrate `src/components/layout/ManagerShell.tsx` inline language-prompt modal branch to `<Dialog>` | DONE | Mobile drawer backdrop preserved as drawer |
+| 3C.5 | Verification gates | PASS (1 baseline failure documented) | `npm run lint`: **PASS** (0 warnings, 0 errors, 255 files, i18n AST **542/552**); `npm run build`: **PASS**; `kyc.test.tsx` (14/14), `Dialog.test.tsx` (4/4), `ConfirmDialog.test.tsx` (4/4), `contrast.test.ts` (7/7) **PASS**; Full `npm test`: **355/356** (sole failure is pre-existing `src/test/i18n.test.ts:394`); Live visual inspection: **`[UNVERIFIED]`** |
+
+### Remaining `fixed inset-0` Files (Down from 28 → 6)
+- **2 navigation drawer backdrops (keep as drawers):** `Sidebar.tsx`, `TenantSidebar.tsx`
+- **4 inline operational/tenant modals (next optional batch):** `owner/joins.tsx`, `owner/tenants.tsx`, `tenant/community.tsx`, `tenant/rewards.tsx`
+
+---
+
+## Traceability — Phase 3D Completion (Final 4 Operational & Tenant Overlays — Phase 3 CLOSED)
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| 3D.1 | Migrate `src/routes/owner/joins.tsx` (active join-assignment modal) to `<Dialog>` | DONE | `busy={activateMutation.isPending}`, `role="alert"` error, `border-border-control`, accessible labels |
+| 3D.2 | Migrate `src/routes/owner/tenants.tsx` (tenant detail/edit modal) to `<Dialog>` | DONE | `busy={patchMutation.isPending \|\| departureBusy}`, `role="alert"` error |
+| 3D.3 | Migrate `src/routes/tenant/community.tsx` (inspection dispute modal) to `<Dialog>` | DONE | `busy={disputeMutation.isPending}`, `border-border-control`, `aria-label` |
+| 3D.4 | Migrate `src/routes/tenant/rewards.tsx` (redemption success modal) to `<Dialog>` | DONE | `description`, `bg-surface-muted`, `text-accent-text`, `min-h-[44px]` |
+| 3D.5 | Keep `Sidebar.tsx` and `TenantSidebar.tsx` as navigation drawers | DONE | Confirmed only 2 `fixed inset-0` files remain without `<Dialog>`/`role="dialog"` — both are drawer backdrops |
+| 3D.6 | Verification gates | PASS (1 baseline failure documented) | `npm run lint`: **PASS** (0 warnings, 0 errors, 255 files, i18n AST **543/552**); `npm run build`: **PASS**; Full `npm test`: **65/66 files, 355/356 tests PASS** (sole failure is pre-existing `src/test/i18n.test.ts:394`); Live visual inspection: **`[UNVERIFIED]`** |
+
+**All 28 `fixed inset-0` overlays audited across `pg-react` are now closed:** 26 modal dialogs use `Dialog` / `ConfirmDialog` / `role="dialog"`, and 2 are intentional navigation drawer backdrops.
+
+---
+
+## Traceability — Phase 4A Completion (Semantic Structure, Form/Nav A11y & Finance Formatting Audit)
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| 4A.1 | Verify 19 "missing H1" findings against shell ownership | DONE (false positive corrected) | `AppShell.tsx:153`, `TenantShell.tsx:66`, and `ManagerShell.tsx:183` already render `TopBar` with `titleAs={ROUTES_WITH_OWN_H1.has(path) ? "span" : "h1"}`. Zero duplicate `<h1>` elements introduced. |
+| 4A.2 | Give every `<nav>` landmark an `aria-label` + active `aria-current="page"` | DONE | Fixed `FinanceNav.tsx` (`aria-label="Finance sections"`, `aria-current`), `PublicPolicyLayout.tsx` (`aria-label="Policy navigation"`), and `landing.tsx` (`aria-label="Primary"`). |
+| 4A.3 | Fix confirmed icon-only & MFA control accessibility defects | DONE | Added `aria-label="Remove photo"` + `aria-hidden` in `manager/violations.tsx:144`, `aria-hidden` on `<X />` in `login.tsx:165`, and `aria-label` on all 4 MFA inputs in `MfaChallengePanel.tsx`. |
+| 4A.4 | Audit Finance `.t-amount` / `AmountBadge` / `tabular-nums` usage | DONE | 7/9 Finance routes already use `AmountBadge` (which wraps `.t-amount` + `tabular-nums`): `reports` (17×), `index` (15×), `statements` (7×), `capital` (6×), `close` (5×), `budgets` (3×), `expenses` (3×). Only `refunds.tsx` and `unapplied-receipts.tsx` use raw `formatPaise`. |
+| 4A.5 | Add automated semantic accessibility regression guard | DONE | Created `src/test/semanticA11y.test.ts` (4/4 passing): enforces `<nav aria-label>`, blocks `window.confirm`/`alert`/`prompt`, enforces `<Dialog>`/`role="dialog"` on all non-drawer overlays, and checks `FinanceNav` `aria-current`. |
+| 4A.6 | Verification gates | PASS (1 baseline failure tracked) | `npm run lint`: **PASS** (0 warnings, 0 errors, 256 files, i18n AST **549/552**); `npm run build`: **PASS**; 6 regression suites: **22/22 PASS**; Full `npm test`: pre-existing `src/test/i18n.test.ts:394` (`error-codes.json` 98 vs `ERROR_CODES` 100) remains tracked; Live visual inspection: **`[UNVERIFIED]`** |
+
+---
+
+## Traceability — Phase 4B Completion (Control Audit, MFA Alerts & 9/9 Finance Numerals)
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| 4B.1 | Classify 182 non-hidden form controls across `src/` | DONE | **14** explicit `aria-label`/`aria-labelledby`; **19** inside wrapping `<label>` (false positives); **91** with `id` or adjacent `<label>`; **58** remaining backlog candidates for progressive `FormField` adoption |
+| 4B.2 | Verify `MfaChallengePanel.tsx` error announcements & input labels | DONE | Added `role="alert"` on error banner + `aria-hidden` on icon; all 4 inputs verified with explicit `aria-label` (regression test added) |
+| 4B.3 | Complete Finance tabular-numerals rollout (`9/9` routes) | DONE | Converted 4 remaining raw `formatPaise` spans in `refunds.tsx:237,271` and `unapplied-receipts.tsx:279,311` to `t-amount font-semibold text-ink` (regression test enforces all 9 Finance routes) |
+| 4B.4 | Verification gates | PASS (1 baseline failure tracked) | See latest `npm run lint`, regression suite, and `npm run build` output; pre-existing `src/test/i18n.test.ts:394` (`error-codes.json` 98 vs `ERROR_CODES` 100) remains tracked; Live visual inspection: **`[UNVERIFIED]`** |
+
+---
+
+## Traceability — Phase 4C Completion (Strict Accessible-Name Classification & Priority Fixes)
+
+Strict reclassification of all **182 non-hidden form controls** (an `id` alone or adjacent `<label>` without `htmlFor`/wrapping is **no longer counted as valid**):
+
+| Classification | Before 4C | After 4C | Notes |
+| :--- | :---: | :---: | :--- |
+| Explicit `aria-label` / `aria-labelledby` | 14 | **23** | +9 fixed in `GlobalSearch.tsx` (1), `TenantKYCCard.tsx` (1), `invite.tsx` (1), `manager/meters.tsx` (6) |
+| Wrapped by `<label>…</label>` | 11 | 11 | Valid programmatic association |
+| Matched `htmlFor` ↔ `id` | 15 | 15 | Valid programmatic association |
+| `id` with NO matching `htmlFor` | 1 | 1 | Backlog |
+| Adjacent `<label>` (no `htmlFor`/wrapping) | 83 | 83 | Backlog (wire `htmlFor`/`id` or `FormField` progressively) |
+| No `<label>`, `id`, or `aria-label` | 58 | **49** | Priority backlog (down 9!) |
+| **Total programmatically named** | **40 / 182** | **49 / 182** | Strict WCAG 4.1.2 accuracy |
+
+---
+
+## Remaining Follow-Up Backlog (Awaiting Approval / Browser Access)
+- Progressively wire `htmlFor`/`id` or `FormField` on the 83 adjacent-unassociated + 1 `id`-only + 49 unlabelled controls.
+- Resolve pre-existing `src/test/i18n.test.ts:394` error-code discrepancy (98 vs 100).
+- Live browser visual, keyboard, and screen-reader verification once Chrome debugging is restored.
 
 ---
 

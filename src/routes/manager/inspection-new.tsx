@@ -224,7 +224,8 @@ export const InspectionNewView: React.FC = () => {
             <select
               value={selectedRoomId}
               onChange={(e) => setSelectedRoomId(e.target.value)}
-              className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+              aria-label={t("manager.inspection.selectRoom")}
+              className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
             >
               <option value="">{t("manager.inspection.selectRoom")}</option>
               {rooms.map((r) => (
@@ -238,7 +239,8 @@ export const InspectionNewView: React.FC = () => {
             <select
               value={selectedFloorId}
               onChange={(e) => setSelectedFloorId(e.target.value)}
-              className="w-full h-12 rounded-[10px] border border-hairline bg-surface px-3"
+              aria-label={t("manager.inspection.selectFloor")}
+              className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
             >
               <option value="">{t("manager.inspection.selectFloor")}</option>
               {floors.map((f) => (
@@ -390,7 +392,8 @@ export const InspectionNewView: React.FC = () => {
             value={roundNotes}
             onChange={(e) => setRoundNotes(e.target.value)}
             placeholder="Round notes (optional)"
-            className="w-full min-h-[88px] rounded-[10px] border border-hairline bg-surface px-3 py-2 t-body"
+            aria-label="Round notes" // lint-allow-i18n
+            className="w-full min-h-[88px] rounded-[10px] border border-border-control bg-surface px-3 py-2 t-body"
           />
         </div>
       )}

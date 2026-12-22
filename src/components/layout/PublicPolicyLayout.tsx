@@ -19,7 +19,7 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
   return (
     <div className="min-h-screen bg-bg text-ink flex flex-col selection:bg-accent-tint selection:text-accent">
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
-        <nav className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
+        <nav aria-label="Policy navigation" className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               to="/landing"

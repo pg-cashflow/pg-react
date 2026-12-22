@@ -9,9 +9,9 @@ import {
   Search,
   Eye,
   ExternalLink,
-  FileText,
   X,
 } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import {
   getOwnerKYCQueue,
   approveOwnerKYC,
@@ -231,9 +231,10 @@ export const OwnerKYCView: React.FC = () => {
           <input
             type="text"
             placeholder={t("kyc.searchPlaceholder")}
+            aria-label={t("kyc.searchPlaceholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-surface border border-hairline rounded-xl text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full pl-10 pr-4 py-2 bg-surface border border-border-control rounded-xl text-ink placeholder:text-ink-muted text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       )}
@@ -336,53 +337,43 @@ export const OwnerKYCView: React.FC = () => {
       </div>
 
       {/* Document Preview Modal */}
-      {previewItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline rounded-2xl max-w-3xl w-full p-5 space-y-4 max-h-[92vh] flex flex-col shadow-2xl">
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-hairline pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-accent" />
-                  <h3 className="t-h3">{t("kyc.modalTitle")}</h3>
-                </div>
-                <div className="flex items-center gap-2 mt-1 t-caption text-ink-muted flex-wrap">
-                  <span className="font-medium text-ink">
-                    {previewItem.tenant_name || t("tenant.profile")}
-                  </span>
-                  {previewItem.room_number && (
-                    <span className="px-1.5 py-0.5 rounded bg-bg border border-hairline font-mono text-xs">
-                      {t("tenant.room")} {previewItem.room_number}
-                    </span>
-                  )}
-                  {previewItem.document_name && (
-                    <span className="text-ink-faint truncate max-w-[200px]" title={previewItem.document_name}>
-                      • {previewItem.document_name}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleClosePreview}
-                className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-bg transition"
-                aria-label="Close preview"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      <Dialog
+        open={Boolean(previewItem)}
+        onClose={handleClosePreview}
+        title={t("kyc.modalTitle")}
+        description={previewItem?.tenant_name || undefined}
+        size="xl"
+        busy={approveMutation.isPending}
+        closeLabel="Close preview"
+        dismissLabel="Close preview"
+        className="max-w-3xl"
+      >
+        {previewItem && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 t-caption text-ink-muted flex-wrap">
+              {previewItem.room_number && (
+                <span className="px-1.5 py-0.5 rounded bg-surface-muted border border-hairline font-mono t-caption">
+                  {t("tenant.room")} {previewItem.room_number}
+                </span>
+              )}
+              {previewItem.document_name && (
+                <span className="text-ink-faint truncate max-w-[260px]" title={previewItem.document_name}>
+                  {previewItem.document_name}
+                </span>
+              )}
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-auto rounded-xl bg-bg border border-hairline flex items-center justify-center min-h-[380px] p-2">
+            <div className="flex-1 overflow-auto rounded-[10px] bg-bg border border-hairline flex items-center justify-center min-h-[380px] p-2">
               {previewLoading ? (
                 <div className="flex flex-col items-center gap-3 py-12 text-ink-muted">
-                  <Loader2 className="w-8 h-8 animate-spin text-accent" />
+                  <Loader2 className="w-8 h-8 animate-spin text-accent-text" aria-hidden />
                   <span className="t-body-sm">{t("kyc.loadingPreview")}</span>
                 </div>
               ) : previewError ? (
-                <div className="max-w-md text-center p-6 space-y-3">
+                <div role="alert" className="max-w-md text-center p-6 space-y-3">
                   <div className="w-12 h-12 rounded-full bg-warning-tint text-warning flex items-center justify-center mx-auto">
-                    <AlertTriangle className="w-6 h-6" />
+                    <AlertTriangle className="w-6 h-6" aria-hidden />
                   </div>
                   <h4 className="t-body font-semibold text-ink">{t("kyc.previewUnavailable")}</h4>
                   <p className="t-caption text-ink-muted">{previewError}</p>
@@ -413,9 +404,9 @@ export const OwnerKYCView: React.FC = () => {
                     href={previewBlobUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-accent hover:underline t-caption font-semibold"
+                    className="inline-flex items-center gap-1.5 text-accent-text hover:underline t-caption font-semibold"
                   >
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="w-4 h-4" aria-hidden />
                     {t("kyc.openNewTab")}
                   </a>
                 )}
@@ -428,9 +419,9 @@ export const OwnerKYCView: React.FC = () => {
                     handleClosePreview();
                     openRejectDialog(itemToReject);
                   }}
-                  className="h-9 px-3 rounded-[10px] border border-hairline text-danger t-caption font-semibold hover:bg-bg transition flex items-center gap-1.5"
+                  className="min-h-[44px] h-10 px-3 rounded-[10px] border border-border-control text-danger t-caption font-semibold hover:bg-surface-muted transition flex items-center gap-1.5"
                 >
-                  <XCircle className="w-4 h-4" />
+                  <XCircle className="w-4 h-4" aria-hidden />
                   {t("kyc.reject")}
                 </button>
                 <button
@@ -440,13 +431,13 @@ export const OwnerKYCView: React.FC = () => {
                     handleApprove(previewItem);
                     handleClosePreview();
                   }}
-                  className="h-9 px-4 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold flex items-center gap-1.5 hover:bg-accent/90 transition disabled:opacity-50"
+                  className="min-h-[44px] h-10 px-4 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold flex items-center gap-1.5 hover:bg-accent-pressed transition disabled:opacity-50"
                 >
                   {approveMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
                   ) : (
                     <>
-                      <CheckCircle className="w-4 h-4" />
+                      <CheckCircle className="w-4 h-4" aria-hidden />
                       {t("kyc.approve")}
                     </>
                   )}
@@ -454,65 +445,74 @@ export const OwnerKYCView: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Reject Modal */}
-      {rejectingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-surface border border-hairline rounded-2xl p-6 max-w-md w-full space-y-4">
-            <div>
-              <h3 className="t-h3 text-danger">{t("kyc.rejectModalTitle")}</h3>
-              <p className="t-caption text-ink-muted mt-1">
-                {t("kyc.rejectModalSubtitle", { name: rejectingItem.tenant_name || t("tenant.profile") })}
-              </p>
-            </div>
+      <Dialog
+        open={Boolean(rejectingItem)}
+        onClose={() => {
+          setRejectingItem(null);
+          setRejectReason("");
+          setReasonError(null);
+        }}
+        title={t("kyc.rejectModalTitle")}
+        description={
+          rejectingItem
+            ? t("kyc.rejectModalSubtitle", { name: rejectingItem.tenant_name || t("tenant.profile") })
+            : undefined
+        }
+        size="md"
+        busy={rejectMutation.isPending}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="t-caption font-medium text-ink-muted block">
+              {t("kyc.rejectReasonLabel")}
+            </label>
+            <textarea
+              rows={3}
+              value={rejectReason}
+              onChange={(e) => {
+                setRejectReason(e.target.value);
+                setReasonError(null);
+              }}
+              placeholder={t("kyc.rejectReasonPlaceholder")}
+              className="w-full p-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body-sm placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            />
+            {reasonError && <p role="alert" className="t-caption text-danger">{reasonError}</p>}
+          </div>
 
-            <div className="space-y-1.5">
-              <label className="t-caption font-medium text-ink-muted block">
-                {t("kyc.rejectReasonLabel")}
-              </label>
-              <textarea
-                rows={3}
-                value={rejectReason}
-                onChange={(e) => {
-                  setRejectReason(e.target.value);
-                  setReasonError(null);
-                }}
-                placeholder={t("kyc.rejectReasonPlaceholder")}
-                className="w-full p-3 rounded-[10px] border border-hairline bg-bg text-ink t-body-sm placeholder:text-ink-faint focus:outline-none focus:ring-1 focus:ring-accent"
-              />
-              {reasonError && <p className="t-caption text-danger">{reasonError}</p>}
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setRejectingItem(null);
-                  setRejectReason("");
-                  setReasonError(null);
-                }}
-                className="h-10 px-4 rounded-[10px] border border-hairline t-caption font-semibold hover:bg-bg transition"
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                disabled={rejectMutation.isPending}
-                onClick={handleConfirmReject}
-                className="h-10 px-4 rounded-[10px] bg-danger text-danger-contrast t-caption font-semibold flex items-center gap-1.5 hover:bg-danger/90 transition disabled:opacity-50"
-              >
-                {rejectMutation.isPending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  t("kyc.confirmReject")
-                )}
-              </button>
-            </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              disabled={rejectMutation.isPending}
+              onClick={() => {
+                setRejectingItem(null);
+                setRejectReason("");
+                setReasonError(null);
+              }}
+              className="min-h-[44px] px-4 rounded-[10px] border border-border-control t-caption font-semibold hover:bg-surface-muted transition"
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              disabled={rejectMutation.isPending}
+              onClick={handleConfirmReject}
+              className="min-h-[44px] px-4 rounded-[10px] bg-danger text-danger-contrast t-caption font-semibold flex items-center gap-1.5 hover:opacity-90 transition disabled:opacity-50"
+            >
+              {rejectMutation.isPending ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+              ) : (
+                t("kyc.confirmReject")
+              )}
+            </button>
           </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 };

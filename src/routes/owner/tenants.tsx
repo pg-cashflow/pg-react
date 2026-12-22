@@ -13,6 +13,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { QueryState } from "@/components/shared/QueryState";
+import { Dialog } from "@/components/shared/Dialog";
 import { formatPaise, rupeesToPaise, paiseToRupeeInput, localDateInputValue, formatDate } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Search, Loader2, Phone, ShieldCheck, Clock, AlertTriangle } from "lucide-react";
@@ -261,29 +262,33 @@ export const TenantsView: React.FC = () => {
         </QueryState>
       </div>
 
-      {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
-          <div className="bg-surface border border-hairline rounded-2xl w-full max-w-lg p-6 my-8 space-y-4">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-ink">{selected.name}</h3>
-                {selected.status === "active" ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-semibold bg-success-tint text-success border border-success/20">
-                    Active
-                  </span>
-                ) : selected.status === "pending_allocation" ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-semibold bg-warning-tint text-warning border border-warning/20">
-                    Awaiting Room
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-medium bg-hairline/30 text-ink-muted border border-hairline capitalize">
-                    {selected.status}
-                  </span>
-                )}
-              </div>
-              <button onClick={() => setSelected(null)} className="text-ink-muted">{t("common.close")}</button>
+      <Dialog
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.name ?? ""}
+        size="lg"
+        busy={patchMutation.isPending || departureBusy}
+        closeLabel={t("common.close")}
+        dismissLabel={t("common.close")}
+      >
+        {selected && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              {selected.status === "active" ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-semibold bg-success-tint text-success border border-success/20">
+                  Active
+                </span>
+              ) : selected.status === "pending_allocation" ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-semibold bg-warning-tint text-warning border border-warning/20">
+                  Awaiting Room
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full t-micro font-medium bg-hairline/30 text-ink-muted border border-hairline capitalize">
+                  {selected.status}
+                </span>
+              )}
             </div>
-            {error && <p className="text-xs text-danger">{error}</p>}
+            {error && <p role="alert" className="t-caption text-danger">{error}</p>}
             <div className="text-xs text-ink-muted space-y-1 rounded-xl bg-bg p-3">
               {selected.parent_name && <p>Parent: {selected.parent_name}</p>}
               {selected.emergency_phone && (
@@ -497,8 +502,8 @@ export const TenantsView: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
       <ConfirmDialog
         open={!!confirm}
         title={confirm?.title ?? ""}

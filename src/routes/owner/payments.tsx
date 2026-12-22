@@ -89,9 +89,10 @@ export const PaymentsView: React.FC = () => {
           <input
             type="text"
             placeholder="Search loaded payments by tenant, UPI ref, or note..."
+            aria-label="Search loaded payments by tenant, UPI ref, or note" // lint-allow-i18n
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-surface border border-hairline rounded-xl text-ink text-sm"
+            className="w-full pl-10 pr-4 py-2 bg-surface border border-border-control rounded-xl text-ink text-sm"
           />
         </div>
         <div className="flex items-center gap-3 text-xs text-ink-muted">

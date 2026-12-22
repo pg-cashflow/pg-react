@@ -84,7 +84,8 @@ export const InvitePage: React.FC = () => {
               if (property) setProperty(null);
             }}
             placeholder="Invite code"
-            className="w-full h-12 px-4 bg-bg border border-hairline rounded-[10px] text-ink font-mono tracking-widest text-center text-base focus:outline-none focus:ring-2 focus:ring-accent"
+            aria-label="Invite code" // lint-allow-i18n
+            className="w-full h-12 px-4 bg-bg border border-border-control rounded-[10px] text-ink font-mono tracking-widest text-center text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             autoCapitalize="characters"
           />
           <button

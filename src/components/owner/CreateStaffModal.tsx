@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { X, UserPlus, Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
+import { Dialog } from "@/components/shared/Dialog";
 import { useCreateStaffProfile } from "@/lib/useAttendance";
 import { usePayees } from "@/lib/usePayouts";
 import { useLocale } from "@/i18n";
@@ -98,24 +99,18 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-surface border border-border rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-accent" />
-            <h3 className="font-semibold text-text text-base">{t("owner.staff.addTitle")}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-elevated transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      title={t("owner.staff.addTitle")}
+      size="lg"
+      busy={createStaffMutation.isPending}
+      closeLabel={t("common.close")}
+      dismissLabel={t("common.close")}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
-            <div className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
+            <div role="alert" className="flex items-center gap-2 p-3 text-sm text-danger-text bg-danger-bg border border-danger-border rounded-xl">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -262,7 +257,6 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 };

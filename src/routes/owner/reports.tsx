@@ -224,7 +224,8 @@ export const ReportsView: React.FC = () => {
                         autoFocus
                         onChange={(e) => setNote(e.target.value)}
                         placeholder={t("owner.reports.rejectNotePlaceholder")}
-                        className="flex-1 px-3 py-2 bg-surface border border-hairline rounded-xl text-sm text-ink focus:outline-none focus:ring-2 focus:ring-danger/50"
+                        aria-label={t("owner.reports.rejectNotePlaceholder")}
+                        className="flex-1 px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/50"
                       />
                       <button
                         onClick={() => rejectMutation.mutate({ id: r.id, n: note })}
