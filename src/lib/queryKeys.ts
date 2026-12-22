@@ -121,6 +121,12 @@ export const QUERY_KEYS = {
     ["platform", "payouts", "reconcile-cases", status || "all"] as const,
   platformPayoutReconciliationCaseEvents: (caseId: string) =>
     ["platform", "payouts", "reconcile-cases", caseId, "events"] as const,
+  platformPayoutBatchApprovalCases: (status?: string) =>
+    ["platform", "payouts", "approval-cases", status || "all"] as const,
+  platformPayoutBatchApprovalCase: (caseId: string) =>
+    ["platform", "payouts", "approval-cases", caseId] as const,
+  platformPayoutBatches: (status?: string) =>
+    ["platform", "payouts", "batches", status || "all"] as const,
   platformPayoutExceptions: (limit?: number, offset?: number) =>
     ["platform", "payouts", "exceptions", limit || 50, offset || 0] as const,
 };

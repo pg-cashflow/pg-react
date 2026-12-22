@@ -6,6 +6,8 @@ import type {
   PlatformRefundDeadLetterDetail,
   PlatformRefundRecoveryAuditEntry,
   PlatformPayoutReconciliationCase,
+  PlatformPayoutBatch,
+  PlatformPayoutBatchApprovalCase,
 } from "@pg/types";
 import {
   listPlatformRefundDeadLetters,
@@ -17,6 +19,11 @@ import {
   approvePlatformPayoutReconciliationCase,
   rejectPlatformPayoutReconciliationCase,
   createPayoutReconciliationCase,
+  listPlatformPayoutBatches,
+  createPlatformPayoutBatchApprovalCase,
+  listPlatformPayoutBatchApprovalCases,
+  approvePlatformPayoutBatchApprovalCase,
+  rejectPlatformPayoutBatchApprovalCase,
 } from "@/api/platformFinance";
 import { listPlatformPayoutExceptions } from "@/api/payouts";
 import { QUERY_KEYS } from "@/lib/queryKeys";
@@ -800,6 +807,8 @@ function ReconciliationCasesTab() {
               className="text-sm text-ink-muted hover:text-ink underline"
               onClick={() => {
                 setSelectedCase(null);
+                setApproveNotes("");
+                setRejectReason("");
                 setActionError(null);
                 setActionSuccess(null);
               }}
@@ -954,9 +963,389 @@ function ReconciliationCasesTab() {
   );
 }
 
+// ─── Batch approvals tab (maker-checker) ─────────────────────────────────────
+
+function BatchApprovalsTab() {
+  const { t } = useLocale();
+  const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
+  const [selectedCase, setSelectedCase] = useState<PlatformPayoutBatchApprovalCase | null>(null);
+  const [showProposeForm, setShowProposeForm] = useState(false);
+  const [batchId, setBatchId] = useState("");
+  const [evidenceRef, setEvidenceRef] = useState("");
+  const [evidenceHash, setEvidenceHash] = useState("");
+  const [proposeNotes, setProposeNotes] = useState("");
+  const [approveNotes, setApproveNotes] = useState("");
+  const [rejectReason, setRejectReason] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const casesQuery = useQuery({
+    queryKey: QUERY_KEYS.platformPayoutBatchApprovalCases(statusFilter),
+    queryFn: () => listPlatformPayoutBatchApprovalCases(statusFilter, 50, 0),
+  });
+
+  const batchesQuery = useQuery({
+    queryKey: QUERY_KEYS.platformPayoutBatches("all"),
+    queryFn: () => listPlatformPayoutBatches(undefined, 50, 0),
+    enabled: showProposeForm,
+  });
+
+  const cases = casesQuery.data?.cases ?? [];
+  const batches: PlatformPayoutBatch[] = batchesQuery.data?.batches ?? [];
+
+  const createMut = useMutation({
+    mutationFn: () =>
+      createPlatformPayoutBatchApprovalCase(batchId, {
+        notes: proposeNotes.trim(),
+        evidence_ref: evidenceRef.trim(),
+        evidence_hash: evidenceHash.trim(),
+      }),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess(t("platform.batchApproval.createSuccess"));
+      setShowProposeForm(false);
+      setBatchId("");
+      setEvidenceRef("");
+      setEvidenceHash("");
+      setProposeNotes("");
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "approval-cases"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  const approveMut = useMutation({
+    mutationFn: (caseId: string) =>
+      approvePlatformPayoutBatchApprovalCase(caseId, approveNotes.trim() || undefined),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess(t("platform.batchApproval.approveSuccess"));
+      setSelectedCase(null);
+      setApproveNotes("");
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "approval-cases"] });
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "batches"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  const rejectMut = useMutation({
+    mutationFn: (caseId: string) =>
+      rejectPlatformPayoutBatchApprovalCase(caseId, rejectReason.trim()),
+    onSuccess: () => {
+      setActionError(null);
+      setActionSuccess(t("platform.batchApproval.rejectSuccess"));
+      setSelectedCase(null);
+      setRejectReason("");
+      queryClient.invalidateQueries({ queryKey: ["platform", "payouts", "approval-cases"] });
+    },
+    onError: (err) => setActionError(formatApiError(err, t)),
+  });
+
+  if (casesQuery.isLoading)
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 className="animate-spin text-ink-muted" />
+      </div>
+    );
+  if (casesQuery.isError)
+    return <ErrorBanner message={formatApiError(casesQuery.error, t)} />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap">
+          {(["pending", "approved", "rejected", "all"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={`rounded-lg px-3 py-1 text-sm border ${
+                statusFilter === s
+                  ? "bg-ink text-surface border-ink"
+                  : "bg-surface text-ink-muted border-hairline hover:text-ink"
+              }`}
+              onClick={() => {
+                setStatusFilter(s);
+                setSelectedCase(null);
+                setApproveNotes("");
+                setRejectReason("");
+                setActionError(null);
+              }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="rounded-lg border border-hairline bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:bg-bg"
+          onClick={() => {
+            setShowProposeForm((v) => !v);
+            setSelectedCase(null);
+            setActionError(null);
+            setActionSuccess(null);
+          }}
+        >
+          {showProposeForm ? t("platform.finance.close") : t("platform.batchApproval.proposeBtn")}
+        </button>
+      </div>
+
+      <p className="text-xs text-ink-muted">{t("platform.batchApproval.makerCheckerHint")}</p>
+
+      {actionSuccess && <SuccessBanner message={actionSuccess} />}
+      {actionError && <ErrorBanner message={actionError} />}
+
+      {showProposeForm && (
+        <div className="rounded-xl border border-hairline p-4 space-y-3 bg-surface">
+          <h4 className="font-semibold text-sm text-ink">{t("platform.batchApproval.proposeTitle")}</h4>
+          {batchesQuery.isLoading ? (
+            <Loader2 size={14} className="animate-spin text-ink-muted" />
+          ) : batchesQuery.isError ? (
+            <ErrorBanner message={formatApiError(batchesQuery.error, t)} />
+          ) : batches.length === 0 ? (
+            <p className="text-xs text-ink-muted">{t("platform.batchApproval.noBatches")}</p>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  {t("platform.batchApproval.selectBatch")}
+                </label>
+                <select
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm"
+                  value={batchId}
+                  onChange={(e) => setBatchId(e.target.value)}
+                >
+                  <option value="">{t("platform.batchApproval.selectBatch")}</option>
+                  {batches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.batch_number} · {formatPaise(b.total_amount_paise)} · {b.item_count} · {b.status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  {t("platform.batchApproval.evidenceRef")}
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm"
+                  value={evidenceRef}
+                  onChange={(e) => setEvidenceRef(e.target.value)}
+                  placeholder={t("platform.batchApproval.evidenceRefPlaceholder")}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  {t("platform.batchApproval.evidenceHash")}
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm font-mono"
+                  value={evidenceHash}
+                  onChange={(e) => setEvidenceHash(e.target.value)}
+                  placeholder={t("platform.batchApproval.evidenceHashPlaceholder")}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1">
+                  {t("platform.batchApproval.notes")}
+                </label>
+                <textarea
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
+                  rows={2}
+                  value={proposeNotes}
+                  onChange={(e) => setProposeNotes(e.target.value)}
+                  placeholder={t("platform.batchApproval.notesPlaceholder")}
+                />
+              </div>
+              <button
+                type="button"
+                className="rounded-lg bg-ink px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                disabled={
+                  createMut.isPending ||
+                  !batchId ||
+                  !evidenceRef.trim() ||
+                  !evidenceHash.trim() ||
+                  !proposeNotes.trim()
+                }
+                onClick={() => {
+                  setActionError(null);
+                  setActionSuccess(null);
+                  createMut.mutate();
+                }}
+              >
+                {createMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                {t("platform.batchApproval.submitBtn")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {cases.length === 0 && !showProposeForm && (
+        <p className="text-sm text-ink-muted py-8 text-center">{t("platform.batchApproval.empty")}</p>
+      )}
+
+      {selectedCase && (
+        <div className="rounded-xl border border-hairline p-4 space-y-4 bg-surface">
+          <div className="flex justify-between">
+            <h4 className="font-semibold text-sm text-ink">{t("platform.batchApproval.caseDetail")}</h4>
+            <button
+              type="button"
+              className="text-sm text-ink-muted hover:text-ink underline"
+              onClick={() => {
+                setSelectedCase(null);
+                setApproveNotes("");
+                setRejectReason("");
+                setActionError(null);
+                setActionSuccess(null);
+              }}
+            >
+              {t("platform.finance.close")}
+            </button>
+          </div>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+            <dt className="text-ink-muted">{t("platform.batchApproval.caseId")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.id}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.batchId")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.payout_batch_id}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.propertyId")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.property_id}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.status")}</dt>
+            <dd>
+              <StatusBadge status={selectedCase.status} />
+            </dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.maker")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.maker_id}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.checker")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.checker_id || "—"}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.snapshotHash")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.snapshot_hash}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.evidenceRef")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.evidence_ref}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.evidenceHash")}</dt>
+            <dd className="font-mono text-xs text-ink break-all">{selectedCase.evidence_hash}</dd>
+            <dt className="text-ink-muted">{t("platform.batchApproval.notes")}</dt>
+            <dd className="text-ink">{selectedCase.notes || "—"}</dd>
+            {selectedCase.rejection_reason && (
+              <>
+                <dt className="text-ink-muted">{t("platform.batchApproval.rejectionReason")}</dt>
+                <dd className="text-danger">{selectedCase.rejection_reason}</dd>
+              </>
+            )}
+          </dl>
+
+          {selectedCase.status === "pending" && (
+            <>
+              <div className="space-y-2 border-t border-hairline pt-3">
+                <label className="text-sm font-medium text-ink">{t("platform.batchApproval.approveNotes")}</label>
+                <textarea
+                  className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
+                  rows={2}
+                  value={approveNotes}
+                  onChange={(e) => setApproveNotes(e.target.value)}
+                  placeholder={t("platform.batchApproval.optionalNotes")}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  disabled={approveMut.isPending || rejectMut.isPending}
+                  onClick={() => {
+                    setActionError(null);
+                    setActionSuccess(null);
+                    approveMut.mutate(selectedCase.id);
+                  }}
+                >
+                  {approveMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                  {t("platform.batchApproval.approveBtn")}
+                </button>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-ink">{t("platform.batchApproval.rejectReason")}</label>
+                <textarea
+                  className="w-full rounded-lg border border-danger/30 bg-bg text-ink p-2 text-sm resize-none"
+                  rows={2}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder={t("platform.batchApproval.rejectReasonPlaceholder")}
+                />
+                <button
+                  type="button"
+                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  disabled={
+                    approveMut.isPending ||
+                    rejectMut.isPending ||
+                    rejectReason.trim().length < 3
+                  }
+                  onClick={() => {
+                    setActionError(null);
+                    setActionSuccess(null);
+                    rejectMut.mutate(selectedCase.id);
+                  }}
+                >
+                  {rejectMut.isPending && <Loader2 size={14} className="animate-spin" />}
+                  {t("platform.batchApproval.rejectBtn")}
+                </button>
+              </div>
+            </>
+          )}
+          {actionError && <ErrorBanner message={actionError} />}
+        </div>
+      )}
+
+      {cases.length > 0 && !selectedCase && !showProposeForm && (
+        <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">
+          <table className="w-full text-sm">
+            <thead className="bg-bg text-left">
+              <tr>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.batchApproval.caseId")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.batchApproval.batchId")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.batchApproval.status")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.batchApproval.maker")}</th>
+                <th className="px-3 py-2 font-medium text-ink-muted">{t("platform.batchApproval.created")}</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {cases.map((c: PlatformPayoutBatchApprovalCase) => (
+                <tr key={c.id} className="hover:bg-bg">
+                  <td className="px-3 py-2 font-mono text-xs text-ink max-w-[120px] truncate">{c.id}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-ink max-w-[120px] truncate">{c.payout_batch_id}</td>
+                  <td className="px-3 py-2">
+                    <StatusBadge status={c.status} />
+                  </td>
+                  <td className="px-3 py-2 font-mono text-xs text-ink">{c.maker_id.slice(0, 8)}…</td>
+                  <td className="px-3 py-2 text-xs text-ink-muted">
+                    {new Date(c.created_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      className="text-accent hover:underline text-xs font-medium"
+                      onClick={() => {
+                        setSelectedCase(c);
+                        setApproveNotes("");
+                        setRejectReason("");
+                        setActionError(null);
+                        setActionSuccess(null);
+                      }}
+                    >
+                      {t("platform.refund.inspectAction")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Main view ───────────────────────────────────────────────────────────────
 
-type Tab = "refunds" | "exceptions" | "recon";
+type Tab = "refunds" | "exceptions" | "recon" | "batchApprovals";
 
 export function PlatformFinanceView() {
   const { t } = useLocale();
@@ -966,6 +1355,7 @@ export function PlatformFinanceView() {
     { key: "refunds", label: t("platform.finance.refundDeadLetters") },
     { key: "exceptions", label: t("platform.finance.payoutExceptions") },
     { key: "recon", label: t("platform.finance.reconciliationCases") },
+    { key: "batchApprovals", label: t("platform.finance.batchApprovals") },
   ];
 
   return (
@@ -995,6 +1385,7 @@ export function PlatformFinanceView() {
         {activeTab === "refunds" && <RefundDeadLettersTab />}
         {activeTab === "exceptions" && <PayoutExceptionsTab />}
         {activeTab === "recon" && <ReconciliationCasesTab />}
+        {activeTab === "batchApprovals" && <BatchApprovalsTab />}
       </div>
     </div>
   );

@@ -103,13 +103,14 @@ export const ManagerMfaBootstrapModal: React.FC<ManagerMfaBootstrapModalProps> =
   };
 
   // Trigger exactly one issuance when opened for a manager; never auto-retry.
+  const managerId = manager?.id ?? null;
   useEffect(() => {
-    if (!manager || !propertyId) {
+    if (!managerId || !propertyId) {
       clearEphemeralState();
       return;
     }
-    void requestToken(manager.id, propertyId);
-  }, [manager?.id, propertyId]);
+    void requestToken(managerId, propertyId);
+  }, [managerId, propertyId]);
 
   if (!manager) {
     return null;

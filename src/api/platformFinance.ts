@@ -5,6 +5,8 @@ import type {
   PlatformRefundRecoveryResult,
   PlatformPayoutReconciliationCase,
   PayoutReconciliationCaseEvent,
+  PlatformPayoutBatch,
+  PlatformPayoutBatchApprovalCase,
   PayoutExceptionItem,
 } from "@pg/types";
 
@@ -179,6 +181,89 @@ export const rejectPlatformPayoutReconciliationCase = async (
     {
       method: "POST",
       body: JSON.stringify({ reason }),
+    }
+  );
+};
+
+// ─── Payout batch release approval cases (maker-checker) ─────────────────────
+
+export const listPlatformPayoutBatches = async (
+  status?: string,
+  limit = 50,
+  offset = 0
+): Promise<{ batches: PlatformPayoutBatch[] }> => {
+  const sp = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (status && status !== "all") sp.set("status", status);
+  const data = await apiFetch<{ batches?: PlatformPayoutBatch[] }>(
+    `/platform/payouts/batches?${sp.toString()}`
+  );
+  return { batches: unwrapList(data as { batches: PlatformPayoutBatch[] }, "batches") };
+};
+
+export interface CreatePayoutBatchApprovalCaseInput {
+  notes: string;
+  evidence_ref: string;
+  evidence_hash: string;
+}
+
+export const createPlatformPayoutBatchApprovalCase = async (
+  batchId: string,
+  input: CreatePayoutBatchApprovalCaseInput
+): Promise<{ case: PlatformPayoutBatchApprovalCase }> => {
+  return apiFetch<{ case: PlatformPayoutBatchApprovalCase }>(
+    `/platform/payouts/batches/${batchId}/approval-cases`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  );
+};
+
+export const listPlatformPayoutBatchApprovalCases = async (
+  status?: string,
+  limit = 50,
+  offset = 0
+): Promise<{ cases: PlatformPayoutBatchApprovalCase[] }> => {
+  const sp = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (status && status !== "all") sp.set("status", status);
+  const data = await apiFetch<{ cases?: PlatformPayoutBatchApprovalCase[] }>(
+    `/platform/payouts/approval-cases?${sp.toString()}`
+  );
+  return {
+    cases: unwrapList(data as { cases: PlatformPayoutBatchApprovalCase[] }, "cases"),
+  };
+};
+
+export const getPlatformPayoutBatchApprovalCase = async (
+  caseId: string
+): Promise<{ case: PlatformPayoutBatchApprovalCase }> => {
+  return apiFetch<{ case: PlatformPayoutBatchApprovalCase }>(
+    `/platform/payouts/approval-cases/${caseId}`
+  );
+};
+
+export const approvePlatformPayoutBatchApprovalCase = async (
+  caseId: string,
+  notes?: string
+): Promise<{ batch: PlatformPayoutBatch }> => {
+  return apiFetch<{ batch: PlatformPayoutBatch }>(
+    `/platform/payouts/approval-cases/${caseId}/approve`,
+    {
+      method: "POST",
+      body: JSON.stringify({ notes: notes ?? "" }),
+    }
+  );
+};
+
+export const rejectPlatformPayoutBatchApprovalCase = async (
+  caseId: string,
+  rejectionReason: string
+): Promise<{ case: PlatformPayoutBatchApprovalCase }> => {
+  return apiFetch<{ case: PlatformPayoutBatchApprovalCase }>(
+    `/platform/payouts/approval-cases/${caseId}/reject`,
+    {
+      method: "POST",
+      body: JSON.stringify({ rejection_reason: rejectionReason }),
     }
   );
 };

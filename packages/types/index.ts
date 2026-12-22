@@ -1436,3 +1436,41 @@ export interface PayoutReconciliationCaseEvent {
   created_at: string;
 }
 
+export type PayoutBatchApprovalCaseStatus = "pending" | "approved" | "rejected";
+
+export interface PlatformPayoutBatch {
+  id: string;
+  property_id: string;
+  batch_number: string;
+  format_type: string;
+  status: string;
+  total_amount_paise: number;
+  item_count: number;
+  created_by: string;
+  approved_by?: string;
+  approved_at?: string;
+  file_checksum?: string;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlatformPayoutBatchApprovalCase {
+  id: string;
+  payout_batch_id: string;
+  property_id: string;
+  maker_id: string;
+  checker_id?: string;
+  status: PayoutBatchApprovalCaseStatus;
+  batch_snapshot?: string;
+  snapshot_hash: string;
+  schema_version: number;
+  notes: string;
+  evidence_ref: string;
+  evidence_hash: string;
+  rejection_reason?: string;
+  created_at: string;
+  reviewed_at?: string;
+  updated_at: string;
+}
+

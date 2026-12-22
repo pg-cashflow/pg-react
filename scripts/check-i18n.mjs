@@ -9,7 +9,7 @@ const LOCALES = ["en-IN", "te-IN", "ta-IN", "kn-IN"];
 
 // Ratchet baseline ceiling: build fails if AST-detected literal strings exceed this limit.
 // As files are converted to t(), decrease this number to prevent future regressions.
-const BASELINE_LITERAL_CEILING = 557;
+const BASELINE_LITERAL_CEILING = 552;
 
 const SKIP_FILES = new Set([
   "landing.tsx",

@@ -6,6 +6,8 @@ import type {
   PlatformRefundDeadLetterItem,
   PlatformRefundDeadLetterDetail,
   PlatformPayoutReconciliationCase,
+  PlatformPayoutBatch,
+  PlatformPayoutBatchApprovalCase,
 } from "@pg/types";
 import * as platformFinanceApi from "../api/platformFinance";
 import * as payoutsApi from "../api/payouts";
@@ -421,6 +423,304 @@ describe("Phase 3 Platform Finance UI", () => {
     await vi.waitFor(() => {
       expect(approveSpy).toHaveBeenCalledWith("case-1", undefined);
       expect(container.textContent).toContain("Reconciliation case approved.");
+    });
+  });
+
+  it("renders Batch Approvals tab, inspects case, and approves batch release", async () => {
+    const sampleBatchCase: PlatformPayoutBatchApprovalCase = {
+      id: "bcase-1",
+      payout_batch_id: "batch-100",
+      property_id: "prop-1",
+      maker_id: "maker-user-1",
+      status: "pending",
+      snapshot_hash: "abc123snapshothash",
+      schema_version: 1,
+      notes: "Verified payroll sheet",
+      evidence_ref: "ticket:FIN-42",
+      evidence_hash: "deadbeefsha256",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const approvedBatch: PlatformPayoutBatch = {
+      id: "batch-100",
+      property_id: "prop-1",
+      batch_number: "PB-2026-001",
+      format_type: "instruction_sheet",
+      status: "approved",
+      total_amount_paise: 500000,
+      item_count: 2,
+      created_by: "owner-1",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutBatchApprovalCases").mockResolvedValue({
+      cases: [sampleBatchCase],
+    });
+    const approveSpy = vi
+      .spyOn(platformFinanceApi, "approvePlatformPayoutBatchApprovalCase")
+      .mockResolvedValue({ batch: approvedBatch });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const tabBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Batch Approvals"
+    )!;
+    await act(async () => {
+      tabBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("bcase-1");
+      expect(container.textContent).toContain("batch-100");
+    });
+
+    const inspectBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Inspect"
+    )!;
+    await act(async () => {
+      inspectBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("abc123snapshothash");
+      expect(container.textContent).toContain("ticket:FIN-42");
+      expect(container.textContent).toContain("Approve Batch Release");
+    });
+
+    const approveBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Approve Batch Release"
+    )!;
+    await act(async () => {
+      approveBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(approveSpy).toHaveBeenCalledWith("bcase-1", undefined);
+      expect(container.textContent).toContain("Payout batch approved and signed for release.");
+    });
+  });
+
+  it("rejects a batch approval case with required rejection_reason", async () => {
+    const sampleBatchCase: PlatformPayoutBatchApprovalCase = {
+      id: "bcase-2",
+      payout_batch_id: "batch-200",
+      property_id: "prop-2",
+      maker_id: "maker-user-2",
+      status: "pending",
+      snapshot_hash: "snap-hash-2",
+      schema_version: 1,
+      notes: "Pending checker",
+      evidence_ref: "ticket:FIN-99",
+      evidence_hash: "ev-hash-2",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutBatchApprovalCases").mockResolvedValue({
+      cases: [sampleBatchCase],
+    });
+    const rejectSpy = vi
+      .spyOn(platformFinanceApi, "rejectPlatformPayoutBatchApprovalCase")
+      .mockResolvedValue({
+        case: { ...sampleBatchCase, status: "rejected", rejection_reason: "Mismatch in total" },
+      });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const tabBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Batch Approvals"
+    )!;
+    await act(async () => {
+      tabBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("bcase-2");
+    });
+
+    const inspectBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Inspect"
+    )!;
+    await act(async () => {
+      inspectBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("Reject Case");
+    });
+
+    const rejectBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Reject Case"
+    )!;
+    expect(rejectBtn.disabled).toBe(true);
+
+    const textareas = container.querySelectorAll("textarea");
+    await act(async () => {
+      setInputValue(textareas[1], "Mismatch in total");
+    });
+    expect(rejectBtn.disabled).toBe(false);
+
+    await act(async () => {
+      rejectBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(rejectSpy).toHaveBeenCalledWith("bcase-2", "Mismatch in total");
+      expect(container.textContent).toContain("Batch approval case rejected.");
+    });
+  });
+
+  it("proposes a new batch approval case via the form", async () => {
+    const sampleBatch: PlatformPayoutBatch = {
+      id: "batch-300",
+      property_id: "prop-3",
+      batch_number: "PB-2026-003",
+      format_type: "instruction_sheet",
+      status: "draft",
+      total_amount_paise: 750000,
+      item_count: 3,
+      created_by: "owner-3",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutBatchApprovalCases").mockResolvedValue({
+      cases: [],
+    });
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutBatches").mockResolvedValue({
+      batches: [sampleBatch],
+    });
+    const createSpy = vi
+      .spyOn(platformFinanceApi, "createPlatformPayoutBatchApprovalCase")
+      .mockResolvedValue({
+        case: {
+          id: "bcase-3",
+          payout_batch_id: "batch-300",
+          property_id: "prop-3",
+          maker_id: "maker-3",
+          status: "pending",
+          snapshot_hash: "snap-3",
+          schema_version: 1,
+          notes: "Checked bank details",
+          evidence_ref: "ticket:FIN-300",
+          evidence_hash: "hash-300",
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      });
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const tabBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Batch Approvals"
+    )!;
+    await act(async () => {
+      tabBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("Propose Batch Approval");
+    });
+
+    const proposeBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Propose Batch Approval"
+    )!;
+    await act(async () => {
+      proposeBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("PB-2026-003");
+    });
+
+    const select = container.querySelector("select") as HTMLSelectElement;
+    await act(async () => {
+      select.value = "batch-300";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const inputs = container.querySelectorAll("input");
+    const textarea = container.querySelector("textarea")!;
+    await act(async () => {
+      setInputValue(inputs[0], "ticket:FIN-300");
+      setInputValue(inputs[1], "hash-300");
+      setInputValue(textarea, "Checked bank details");
+    });
+
+    const submitBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Submit Proposal"
+    )!;
+    expect(submitBtn.disabled).toBe(false);
+
+    await act(async () => {
+      submitBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith("batch-300", {
+        notes: "Checked bank details",
+        evidence_ref: "ticket:FIN-300",
+        evidence_hash: "hash-300",
+      });
+      expect(container.textContent).toContain(
+        "Batch approval case submitted for checker review."
+      );
+    });
+  });
+
+  it("shows maker-checker error inline when self-approval is rejected by backend", async () => {
+    const sampleBatchCase: PlatformPayoutBatchApprovalCase = {
+      id: "bcase-self",
+      payout_batch_id: "batch-self",
+      property_id: "prop-1",
+      maker_id: "same-user",
+      status: "pending",
+      snapshot_hash: "snap-self",
+      schema_version: 1,
+      notes: "Attempt self approve",
+      evidence_ref: "ticket:FIN-SELF",
+      evidence_hash: "hash-self",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    vi.spyOn(platformFinanceApi, "listPlatformPayoutBatchApprovalCases").mockResolvedValue({
+      cases: [sampleBatchCase],
+    });
+    vi.spyOn(platformFinanceApi, "approvePlatformPayoutBatchApprovalCase").mockRejectedValue(
+      new Error("maker cannot approve own batch approval case")
+    );
+
+    await renderWithQuery(<PlatformFinanceView />);
+
+    const tabBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Batch Approvals"
+    )!;
+    await act(async () => {
+      tabBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("bcase-self");
+    });
+
+    const inspectBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Inspect"
+    )!;
+    await act(async () => {
+      inspectBtn.click();
+    });
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("Approve Batch Release");
+    });
+
+    const approveBtn = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Approve Batch Release"
+    )!;
+    await act(async () => {
+      approveBtn.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("maker cannot approve own batch approval case");
+      expect(container.textContent).not.toContain(
+        "Payout batch approved and signed for release."
+      );
     });
   });
 });
