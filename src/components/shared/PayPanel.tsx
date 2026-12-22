@@ -178,16 +178,28 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
       pay.availability_status === "AGE_VERIFICATION_REQUIRED" ||
       pay.availability_status === "TEMPORARILY_UNAVAILABLE"
     ) {
+      const titleKey =
+        pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
+          ? "paypanel.guardianConsentTitle"
+          : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
+            ? "paypanel.ageVerificationTitle"
+            : "paypanel.temporarilyUnavailableTitle";
+      const descKey =
+        pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
+          ? "paypanel.guardianConsentDesc"
+          : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
+            ? "paypanel.ageVerificationDesc"
+            : "paypanel.temporarilyUnavailableDesc";
       return (
         <div className="p-4 rounded-[14px] bg-warning-tint/30 border border-warning/20 space-y-2">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="t-body font-semibold text-ink">
-                {t("tenant.dashboard.kycRequiredTitle")}
+                {t(titleKey)}
               </p>
               <p className="t-body-sm text-ink-muted">
-                {t("tenant.dashboard.kycRequiredDesc")}
+                {t(descKey)}
               </p>
             </div>
           </div>

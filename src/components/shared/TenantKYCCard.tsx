@@ -84,6 +84,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
   const isVerified = kyc?.status === "verified";
   const isPendingReview = kyc?.status === "pending_manual_review";
   const isRejected = kyc?.status === "rejected";
+  const isRevoked = kyc?.status === "revoked";
   const failureReasonUpper = (kyc?.failure_reason ?? "").toUpperCase();
   const isDigiLockerExpired =
     kyc?.method === "digilocker" &&
@@ -151,7 +152,14 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
     },
     onSuccess: (res) => {
       if (res && (res as any).status === "failed") {
-        setUiError(t("error.kyc.qr_invalid"));
+        const reason = String((res as any).failure_reason ?? "").toUpperCase();
+        if (reason === "LINK_EXPIRED" || reason === "CONSENT_EXPIRED" || reason === "CONSENT_WINDOW_EXPIRED") {
+          setUiError(t("kyc.digilocker.expiredReturnDesc"));
+        } else if (reason.includes("MINOR") || reason.includes("AGE")) {
+          setUiError(t("paypanel.guardianConsentDesc"));
+        } else {
+          setUiError(t("error.kyc.qr_invalid"));
+        }
         return;
       }
       setSuccessMsg(t("kyc.card.qrVerifiedSuccess"));
@@ -313,6 +321,8 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Reset the input so selecting the same file again triggers onChange (C3-FE-06).
+    e.target.value = "";
     if (!file) return;
 
     setUploadProgress(null);
@@ -465,6 +475,19 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
           {kyc?.created_at && (
             <p className="t-caption text-ink-faint">{t("kyc.card.submittedOn", { date: formatDate(kyc.created_at) })}</p>
           )}
+        </div>
+      )}
+
+      {/* Revoked View (C3-FE-08) */}
+      {isRevoked && (
+        <div className="rounded-[10px] bg-warning-tint/30 border border-warning/30 p-3.5 space-y-2">
+          <div className="flex items-center gap-2 text-warning">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <h3 className="t-body font-semibold">{t("kyc.digilocker.revokedReturnTitle")}</h3>
+          </div>
+          <p className="t-caption text-ink-muted">
+            {t("kyc.digilocker.revokedReturnDesc")}
+          </p>
         </div>
       )}
 

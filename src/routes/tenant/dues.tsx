@@ -56,38 +56,58 @@ export const TenantDuesView: React.FC = () => {
           </button>
         </div>
       )}
-      {isKycReady && !isKycVerified && (
-        <button
-          type="button"
-          onClick={() => setShowKycModal(true)}
-          className={`w-full text-left p-4 rounded-[14px] border flex items-center justify-between cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
-            isKycPendingReview
-              ? "bg-warning-tint/30 border-warning/20 text-warning"
-              : "bg-accent-tint border-accent/20 text-accent hover:border-accent/40"
-          }`}
-        >
-          <div className="flex items-center gap-3 min-w-0 pr-2">
-            {isKycPendingReview ? (
-              <Clock className="w-5 h-5 shrink-0" />
-            ) : (
-              <ShieldCheck className="w-5 h-5 shrink-0" />
-            )}
-            <div className="min-w-0">
-              <p className="t-body font-semibold">
-                {isKycPendingReview
-                  ? t("tenant.dashboard.kycReviewTitle")
-                  : t("tenant.dashboard.kycRequiredTitle")}
-              </p>
-              <p className="t-caption text-ink-muted mt-0.5 truncate">
-                {isKycPendingReview
-                  ? t("tenant.dashboard.kycReviewDesc")
-                  : t("tenant.dashboard.kycRequiredDesc")}
-              </p>
+      {isKycReady && !isKycVerified && (() => {
+        const st = kyc?.status;
+        const isDanger = st === "rejected" || st === "failed";
+        const isWarning = isKycPendingReview || st === "expired" || st === "revoked";
+        const bannerTitle = isKycPendingReview
+          ? t("tenant.dashboard.kycReviewTitle")
+          : st === "rejected"
+            ? t("kyc.card.rejectedTitle")
+            : st === "failed"
+              ? t("kyc.digilocker.failed")
+              : st === "expired"
+                ? t("kyc.digilocker.expiredReturnTitle")
+                : st === "revoked"
+                  ? t("kyc.digilocker.revokedReturnTitle")
+                  : t("tenant.dashboard.kycRequiredTitle");
+        const bannerDesc = isKycPendingReview
+          ? t("tenant.dashboard.kycReviewDesc")
+          : st === "rejected"
+            ? t("kyc.card.rejectedHelp")
+            : st === "failed"
+              ? t("kyc.digilocker.failedDesc")
+              : st === "expired"
+                ? t("kyc.digilocker.expiredReturnDesc")
+                : st === "revoked"
+                  ? t("kyc.digilocker.revokedReturnDesc")
+                  : t("tenant.dashboard.kycRequiredDesc");
+        const colorClass = isDanger
+          ? "bg-danger-tint/40 border-danger/25 text-danger"
+          : isWarning
+            ? "bg-warning-tint/30 border-warning/20 text-warning"
+            : "bg-accent-tint border-accent/20 text-accent hover:border-accent/40";
+        return (
+          <button
+            type="button"
+            onClick={() => setShowKycModal(true)}
+            className={`w-full text-left p-4 rounded-[14px] border flex items-center justify-between cursor-pointer transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${colorClass}`}
+          >
+            <div className="flex items-center gap-3 min-w-0 pr-2">
+              {isWarning ? (
+                <Clock className="w-5 h-5 shrink-0" />
+              ) : (
+                <ShieldCheck className="w-5 h-5 shrink-0" />
+              )}
+              <div className="min-w-0">
+                <p className="t-body font-semibold">{bannerTitle}</p>
+                <p className="t-caption text-ink-muted mt-0.5 truncate">{bannerDesc}</p>
+              </div>
             </div>
-          </div>
-          <ArrowRight className="w-4 h-4 shrink-0 text-ink-muted" />
-        </button>
-      )}
+            <ArrowRight className="w-4 h-4 shrink-0 text-ink-muted" />
+          </button>
+        );
+      })()}
 
       {showKycModal && (
         <TenantKYCCard

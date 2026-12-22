@@ -53,11 +53,19 @@ export const TenantKYCReturnView: React.FC = () => {
           clearTimeout(pollTimerRef.current);
           pollTimerRef.current = null;
         }
-        if (v.failure_reason === "AADHAAR_NOT_LINKED") {
+        const reason = (v.failure_reason || "").trim().toUpperCase();
+        if (reason === "AADHAAR_NOT_LINKED") {
           setStatus("AADHAAR_NOT_LINKED");
+        } else if (
+          reason === "LINK_EXPIRED" ||
+          reason === "CONSENT_EXPIRED" ||
+          reason === "CONSENT_WINDOW_EXPIRED"
+        ) {
+          setStatus("EXPIRED");
+          setErrorMessage(t("kyc.digilocker.expiredReturnDesc"));
         } else {
           setStatus("FAILED");
-          setErrorMessage(v.failure_reason || t("kyc.digilocker.failedViaProvider"));
+          setErrorMessage(t("kyc.digilocker.failedViaProvider"));
         }
         queryClient.invalidateQueries({ queryKey: QUERY_KEYS.tenantKYCStatus });
         return true;

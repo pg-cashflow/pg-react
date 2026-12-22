@@ -342,12 +342,23 @@ describe("OwnerKYCView", () => {
     const closeBtn = container?.querySelector('button[aria-label="Close preview"]') as HTMLButtonElement | null;
     expect(closeBtn).toBeDefined();
 
-    await act(async () => {
-      closeBtn?.click();
-    });
-    await flushQueries();
+    // Close preview: delayed revoke keeps blob alive for 60s so external tabs do not 404 (C3-FE-03).
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        closeBtn?.click();
+        await Promise.resolve();
+      });
+      expect(revokeObjectURLSpy).not.toHaveBeenCalled();
 
-    expect(revokeObjectURLSpy).toHaveBeenCalledWith("blob:http://localhost/mock-blob-uuid");
+      await act(async () => {
+        vi.advanceTimersByTime(60000);
+        await Promise.resolve();
+      });
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith("blob:http://localhost/mock-blob-uuid");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("handles preview error gracefully when document is not found", async () => {

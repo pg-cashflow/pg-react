@@ -41,12 +41,14 @@ export const OwnerKYCView: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const previewController = useRef<AbortController | null>(null);
+  const delayedRevokeUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => () => previewController.current?.abort(), []);
 
   useEffect(() => {
+    const delayedUrls = delayedRevokeUrlsRef.current;
     return () => {
-      if (previewBlobUrl) {
+      if (previewBlobUrl && !delayedUrls.has(previewBlobUrl)) {
         URL.revokeObjectURL(previewBlobUrl);
       }
     };
@@ -54,7 +56,9 @@ export const OwnerKYCView: React.FC = () => {
 
   const revokeWithDelay = (url: string) => {
     // 60-second delay prevents 404 in newly opened external browser tabs
+    delayedRevokeUrlsRef.current.add(url);
     setTimeout(() => {
+      delayedRevokeUrlsRef.current.delete(url);
       try {
         URL.revokeObjectURL(url);
       } catch {
