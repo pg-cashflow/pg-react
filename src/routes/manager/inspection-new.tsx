@@ -358,10 +358,11 @@ export const InspectionNewView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1.5">
+                <label htmlFor="inspection-failure-notes" className="block t-label font-semibold text-ink mb-1.5">
                   Failure Notes (Optional)
                 </label>
                 <textarea
+                  id="inspection-failure-notes"
                   value={current.notes}
                   onChange={(e) =>
                     setItems((prev) =>
@@ -369,7 +370,7 @@ export const InspectionNewView: React.FC = () => {
                     )
                   }
                   placeholder="Explain why this item failed..."
-                  className="w-full min-h-[88px] rounded-[10px] border border-hairline bg-surface px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  className="w-full min-h-[88px] rounded-[10px] border border-border-control bg-surface px-3 py-2 t-body-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
                 />
               </div>
             </div>

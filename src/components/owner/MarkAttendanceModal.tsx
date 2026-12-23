@@ -142,8 +142,9 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-border">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-medium text-text-muted">{t("owner.attendance.workDate")}</label>
+              <label htmlFor="mark-attendance-date" className="t-label font-medium text-text-muted">{t("owner.attendance.workDate")}</label>
               <input
+                id="mark-attendance-date"
                 type="date"
                 required
                 value={workDate}

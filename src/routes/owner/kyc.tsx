@@ -469,10 +469,11 @@ export const OwnerKYCView: React.FC = () => {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="t-caption font-medium text-ink-muted block">
+            <label htmlFor="kyc-reject-reason" className="t-label font-medium text-ink-muted block">
               {t("kyc.rejectReasonLabel")}
             </label>
             <textarea
+              id="kyc-reject-reason"
               rows={3}
               value={rejectReason}
               onChange={(e) => {

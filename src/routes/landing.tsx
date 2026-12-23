@@ -16,54 +16,38 @@ import { PwaInstallPrompt } from "@/components/common/PwaInstallPrompt";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { useLocale } from "@/i18n";
 
-const FUNDAMENTALS = [
-  {
-    icon: ShieldCheck,
-    title: "Real identity, not a selfie photo",
-    description: "Smart OCR document verification and Secure QR as the entry gate. DPDP Act 2023 compliant, zero plain-text storage.",
-  },
-  {
-    icon: QrCode,
-    title: "Room & floor-bound invite codes",
-    description: "Codes are generated per bed and room. Tenants land precisely where they are assigned.",
-  },
-  {
-    icon: Receipt,
-    title: "Rent without the WhatsApp chase",
-    description: "Automated due codes (PG-XXXXXX), instant dynamic UPI QR, and one-click reminder tokens.",
-  },
-  {
-    icon: Lock,
-    title: "Owner-controlled access scopes",
-    description: "Wardens see only their building's daily checklist. Owner bank reserves and VPAs stay private.",
-  },
-];
-
-const VERIFICATION_STEPS = [
-  {
-    step: "01",
-    title: "Enter the room code",
-    description: "Issued by the owner or warden — bound to a specific building, floor, and room. Never guessable.",
-  },
-  {
-    step: "02",
-    title: "Phone authentication",
-    description: "Secure one-time phone passcode verifies your mobile number before any records are created.",
-  },
-  {
-    step: "03",
-    title: "Smart OCR & Secure QR — fast verification",
-    description: "Check confirms your real name, DOB, and masked UID via Smart OCR or Secure QR.",
-  },
-  {
-    step: "04",
-    title: "Manual review fallback",
-    description: "If automated verification needs review, documents route to manual review by your owner. Never left in limbo.",
-  },
-];
-
 export const LandingPage: React.FC = () => {
   const { t } = useLocale();
+
+  const FUNDAMENTALS = [
+    {
+      icon: ShieldCheck,
+      title: t("landing.fundamentals.idTitle"),
+      description: t("landing.fundamentals.idDesc"),
+    },
+    {
+      icon: QrCode,
+      title: t("landing.fundamentals.qrTitle"),
+      description: t("landing.fundamentals.qrDesc"),
+    },
+    {
+      icon: Receipt,
+      title: t("landing.fundamentals.rentTitle"),
+      description: t("landing.fundamentals.rentDesc"),
+    },
+    {
+      icon: Lock,
+      title: t("landing.fundamentals.scopeTitle"),
+      description: t("landing.fundamentals.scopeDesc"),
+    },
+  ];
+
+  const VERIFICATION_STEPS = [
+    { step: "01", title: t("landing.steps.1.title"), description: t("landing.steps.1.desc") },
+    { step: "02", title: t("landing.steps.2.title"), description: t("landing.steps.2.desc") },
+    { step: "03", title: t("landing.steps.3.title"), description: t("landing.steps.3.desc") },
+    { step: "04", title: t("landing.steps.4.title"), description: t("landing.steps.4.desc") },
+  ];
 
   const roles = [
     {
@@ -72,10 +56,10 @@ export const LandingPage: React.FC = () => {
       tagline: t("landing.tenantsTagline"),
       description: t("landing.tenantsDesc"),
       benefits: [
-        "Room & floor-bound invite code",
-        "Smart OCR & Secure QR verification in 20 seconds",
-        "Pay dues via UPI QR or deep link with instant UTR slip",
-        "Keep your on-time streak flame burning to earn perks",
+        t("landing.tenants.benefit1"),
+        t("landing.tenants.benefit2"),
+        t("landing.tenants.benefit3"),
+        t("landing.tenants.benefit4"),
       ],
       ctaText: t("landing.joinWithCode"),
       ctaLink: "/",
@@ -86,10 +70,10 @@ export const LandingPage: React.FC = () => {
       tagline: t("landing.ownersTagline"),
       description: t("landing.ownersDesc"),
       benefits: [
-        "Consolidated live dues ledger across all rooms",
-        "Automated bank statement CSV and 12-digit UTR reconciliation",
-        "Every tenant identity-checked before move-in",
-        "Provision wardens with restricted property-level access",
+        t("landing.owners.benefit1"),
+        t("landing.owners.benefit2"),
+        t("landing.owners.benefit3"),
+        t("landing.owners.benefit4"),
       ],
       ctaText: t("landing.ownerLogin"),
       ctaLink: "/login",
@@ -100,10 +84,10 @@ export const LandingPage: React.FC = () => {
       tagline: t("landing.wardensTagline"),
       description: t("landing.wardensDesc"),
       benefits: [
-        "Owner-provisioned credentials scoped to assigned property",
-        "Room inspection audits with mandatory photo failure proof",
-        "Daily kitchen meal headcount forecast for breakfast, lunch, and dinner",
-        "Log electricity sub-meters and resolve safety hazards",
+        t("landing.wardens.benefit1"),
+        t("landing.wardens.benefit2"),
+        t("landing.wardens.benefit3"),
+        t("landing.wardens.benefit4"),
       ],
       ctaText: t("landing.ownerLogin"),
       ctaLink: "/login",

@@ -141,13 +141,14 @@ export const ProofUploadForm: React.FC<ProofUploadFormProps> = ({
       </div>
 
       <div>
-        <label className="block t-caption text-ink-muted mb-1.5">{t("proof.utrLabel")}</label>
+        <label htmlFor="proof-utr-input" className="block t-label text-ink-muted mb-1.5">{t("proof.utrLabel")}</label>
         <input
+          id="proof-utr-input"
           value={utr}
           onChange={(e) => setUtr(e.target.value)}
           placeholder={t("proof.utrPlaceholder")}
           maxLength={18}
-          className="w-full h-12 px-4 rounded-[10px] border border-hairline bg-surface t-code text-base"
+          className="w-full h-12 px-4 rounded-[10px] border border-border-control bg-surface t-code text-base"
         />
       </div>
 

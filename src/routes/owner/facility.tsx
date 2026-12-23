@@ -342,22 +342,24 @@ export const OwnerFacilityView: React.FC = () => {
             </h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.floorNumber")}</label>
+                <label htmlFor="facility-floor-number" className="block t-label font-medium text-ink mb-1">{t("owner.facility.floorNumber")}</label>
                 <input
+                  id="facility-floor-number"
                   type="number"
                   value={floorNumber}
                   onChange={(e) => setFloorNumber(e.target.value)}
                   placeholder="e.g. 1"
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.floorNameDesc")}</label>
+                <label htmlFor="facility-floor-name" className="block t-label font-medium text-ink mb-1">{t("owner.facility.floorNameDesc")}</label>
                 <input
+                  id="facility-floor-name"
                   value={floorName}
                   onChange={(e) => setFloorName(e.target.value)}
                   placeholder="e.g. First Floor - North"
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                 />
               </div>
               <button
@@ -417,11 +419,12 @@ export const OwnerFacilityView: React.FC = () => {
             </h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.floor")}</label>
+                <label htmlFor="facility-room-floor" className="block t-label font-medium text-ink mb-1">{t("owner.facility.floor")}</label>
                 <select
+                  id="facility-room-floor"
                   value={roomFloorId}
                   onChange={(e) => setRoomFloorId(e.target.value)}
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                 >
                   <option value="">{t("owner.facility.selectFloor")}</option>
                   {floors.map((f) => (
@@ -432,31 +435,34 @@ export const OwnerFacilityView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.roomNumberName")}</label>
+                <label htmlFor="facility-room-number" className="block t-label font-medium text-ink mb-1">{t("owner.facility.roomNumberName")}</label>
                 <input
+                  id="facility-room-number"
                   value={roomNumber}
                   onChange={(e) => setRoomNumber(e.target.value)}
                   placeholder="e.g. 101"
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.capacity")}</label>
+                  <label htmlFor="facility-room-capacity" className="block t-label font-medium text-ink mb-1">{t("owner.facility.capacity")}</label>
                   <input
+                    id="facility-room-capacity"
                     type="number"
                     value={roomCapacity}
                     onChange={(e) => setRoomCapacity(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                    className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.includedUnitsKwh")}</label>
+                  <label htmlFor="facility-included-units" className="block t-label font-medium text-ink mb-1">{t("owner.facility.includedUnitsKwh")}</label>
                   <input
+                    id="facility-included-units"
                     type="number"
                     value={includedUnits}
                     onChange={(e) => setIncludedUnits(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                    className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
                   />
                 </div>
               </div>
@@ -523,12 +529,13 @@ export const OwnerFacilityView: React.FC = () => {
             </p>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.phoneHelper")}</label>
+                <label htmlFor="facility-manager-phone" className="block t-label font-medium text-ink mb-1">{t("owner.facility.phoneHelper")}</label>
                 <input
+                  id="facility-manager-phone"
                   value={managerPhone}
                   onChange={(e) => setManagerPhone(e.target.value)}
                   placeholder="e.g. 9876543210 or +919876543210"
-                  className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink font-mono"
+                  className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink font-mono"
                 />
                 <span className="t-micro text-ink-muted mt-1 block">
                   Standard 10-digit Indian mobile number or international + format.
@@ -638,64 +645,70 @@ export const OwnerFacilityView: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.pointValuePaise")}</label>
+              <label htmlFor="facility-point-value" className="block t-label font-medium text-ink mb-1">{t("owner.facility.pointValuePaise")}</label>
               <input
+                id="facility-point-value"
                 type="number"
                 value={settings.point_value_paise}
                 onChange={(e) => setSettings({ ...settings, point_value_paise: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
               <span className="t-micro text-ink-muted">{t("owner.facility.pointValueNote")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.monthlyBudgetPaise")}</label>
+              <label htmlFor="facility-monthly-budget" className="block t-label font-medium text-ink mb-1">{t("owner.facility.monthlyBudgetPaise")}</label>
               <input
+                id="facility-monthly-budget"
                 type="number"
                 value={settings.monthly_budget_paise}
                 onChange={(e) => setSettings({ ...settings, monthly_budget_paise: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.maxEarnCap")}</label>
+              <label htmlFor="facility-earn-cap" className="block t-label font-medium text-ink mb-1">{t("owner.facility.maxEarnCap")}</label>
               <input
+                id="facility-earn-cap"
                 type="number"
                 value={settings.earn_cap_per_tenant}
                 onChange={(e) => setSettings({ ...settings, earn_cap_per_tenant: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.mealRsvpSubcap")}</label>
+              <label htmlFor="facility-rsvp-subcap" className="block t-label font-medium text-ink mb-1">{t("owner.facility.mealRsvpSubcap")}</label>
               <input
+                id="facility-rsvp-subcap"
                 type="number"
                 value={settings.rsvp_sub_cap}
                 onChange={(e) => setSettings({ ...settings, rsvp_sub_cap: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.cleanlinessThreshold")}</label>
+              <label htmlFor="facility-cleanliness-threshold" className="block t-label font-medium text-ink mb-1">{t("owner.facility.cleanlinessThreshold")}</label>
               <input
+                id="facility-cleanliness-threshold"
                 type="number"
                 value={settings.floor_bonus_threshold}
                 onChange={(e) => setSettings({ ...settings, floor_bonus_threshold: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
               <span className="t-micro text-ink-muted">{t("owner.facility.cleanlinessMultiplierNote")}</span>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1">{t("owner.facility.electricityTariff")}</label>
+              <label htmlFor="facility-electricity-tariff" className="block t-label font-medium text-ink mb-1">{t("owner.facility.electricityTariff")}</label>
               <input
+                id="facility-electricity-tariff"
                 type="number"
                 value={settings.electricity_tariff_paise}
                 onChange={(e) => setSettings({ ...settings, electricity_tariff_paise: parseInt(e.target.value, 10) || 0 })}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               />
             </div>
           </div>

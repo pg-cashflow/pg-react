@@ -474,10 +474,11 @@ export const RefundModal: React.FC<RefundModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink uppercase mb-1.5">
+                <label htmlFor="refund-modal-reason" className="block t-label font-semibold text-ink uppercase mb-1.5">
                   {t("owner.refund.reasonLabel")}
                 </label>
                 <input
+                  id="refund-modal-reason"
                   type="text"
                   maxLength={100}
                   value={reason}
@@ -494,10 +495,11 @@ export const RefundModal: React.FC<RefundModalProps> = ({
 
               {needsStepUp && (
                 <div className="p-3.5 bg-accent-tint border border-accent/20 rounded-xl space-y-2">
-                  <label className="block text-xs font-semibold text-ink uppercase">
+                  <label htmlFor="refund-modal-otp" className="block t-label font-semibold text-ink uppercase">
                     {t("owner.refund.stepUpLabel")}
                   </label>
                   <input
+                    id="refund-modal-otp"
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"

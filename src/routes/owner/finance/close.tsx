@@ -283,10 +283,11 @@ function CloseModal({
         </p>
 
         <div className="space-y-1.5 pt-2">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="close-confirm-input" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Type &quot;CLOSE&quot; to confirm
           </label>
           <input
+            id="close-confirm-input"
             value={typedConfirmation}
             onChange={(e) => setTypedConfirmation(e.target.value)}
             placeholder="CLOSE"
@@ -359,10 +360,11 @@ function ReopenModal({
           }}
         >
           <div className="space-y-1.5">
-            <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+            <label htmlFor="reopen-reason-input" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Reason for Reopening (Required)
             </label>
             <input
+              id="reopen-reason-input"
               required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -372,10 +374,11 @@ function ReopenModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+            <label htmlFor="reopen-otp-input" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Step-Up Auth OTP (If Required)
             </label>
             <input
+              id="reopen-otp-input"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="6-digit OTP code"

@@ -288,10 +288,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-medium text-ink-muted block mb-1">
+              <label htmlFor="slot-invite-rent" className="t-label font-medium text-ink-muted block mb-1">
                 {t("owner.slotInvites.monthlyRent")}
               </label>
               <input
+                id="slot-invite-rent"
                 type="number"
                 min="0"
                 value={rentRupees}
@@ -304,10 +305,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
             </div>
 
             <div>
-              <label className="text-xs font-medium text-ink-muted block mb-1">
+              <label htmlFor="slot-invite-deposit" className="t-label font-medium text-ink-muted block mb-1">
                 {t("owner.slotInvites.securityDeposit")}
               </label>
               <input
+                id="slot-invite-deposit"
                 type="number"
                 min="0"
                 value={depositRupees}
@@ -320,10 +322,11 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
             </div>
 
             <div>
-              <label className="text-xs font-medium text-ink-muted block mb-1">
+              <label htmlFor="slot-invite-due-day" className="t-label font-medium text-ink-muted block mb-1">
                 {t("owner.slotInvites.dueDay")}
               </label>
               <input
+                id="slot-invite-due-day"
                 type="number"
                 min="1"
                 max="28"

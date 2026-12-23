@@ -274,16 +274,17 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-ink-muted mb-1 font-medium">
+                <label htmlFor="batch-confirm-count" className="block t-label text-ink-muted mb-1 font-medium">
                   Confirm Item Count ({batch.item_count})
                 </label>
                 <div className="relative">
                   <input
+                    id="batch-confirm-count"
                     type="number"
                     placeholder={`Type ${batch.item_count}`}
                     value={itemCountInput}
                     onChange={(e) => setItemCountInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-[10px] text-ink t-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   {isCountMatched && (
                     <CheckCircle2 className="w-4 h-4 text-success absolute right-3.5 top-1/2 -translate-y-1/2" />
@@ -292,17 +293,18 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-ink-muted mb-1 font-medium">
+                <label htmlFor="batch-confirm-rupees" className="block t-label text-ink-muted mb-1 font-medium">
                   Confirm Total Rupees ({batch.total_amount_paise / 100})
                 </label>
                 <div className="relative">
                   <input
+                    id="batch-confirm-rupees"
                     type="number"
                     step="0.01"
                     placeholder={`Type ${batch.total_amount_paise / 100}`}
                     value={rupeesInput}
                     onChange={(e) => setRupeesInput(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-[10px] text-ink t-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   {isAmountMatched && (
                     <CheckCircle2 className="w-4 h-4 text-success absolute right-3.5 top-1/2 -translate-y-1/2" />

@@ -285,10 +285,11 @@ export const RefundApprovalsPanel: React.FC = () => {
 
             <form onSubmit={handleApprove} className="space-y-3">
               <div>
-                <label className="block t-caption font-medium text-ink-muted mb-1">
+                <label htmlFor="refund-approval-note" className="block t-caption font-medium text-ink-muted mb-1">
                   Approval Note (Optional)
                 </label>
                 <input
+                  id="refund-approval-note"
                   type="text"
                   maxLength={100}
                   value={approvalNote}
@@ -300,10 +301,11 @@ export const RefundApprovalsPanel: React.FC = () => {
 
               {needsStepUp && (
                 <div>
-                  <label className="block t-caption font-medium text-danger mb-1">
+                  <label htmlFor="refund-step-up-otp" className="block t-caption font-medium text-danger mb-1">
                     Authorization OTP *
                   </label>
                   <input
+                    id="refund-step-up-otp"
                     type="text"
                     required
                     maxLength={6}
@@ -372,10 +374,11 @@ export const RefundApprovalsPanel: React.FC = () => {
 
             <form onSubmit={handleReject} className="space-y-3">
               <div>
-                <label className="block t-caption font-medium text-ink-muted mb-1">
+                <label htmlFor="refund-rejection-reason" className="block t-caption font-medium text-ink-muted mb-1">
                   Rejection Reason *
                 </label>
                 <textarea
+                  id="refund-rejection-reason"
                   required
                   rows={3}
                   maxLength={200}

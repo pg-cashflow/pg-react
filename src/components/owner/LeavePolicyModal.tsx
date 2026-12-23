@@ -100,10 +100,11 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
             )}
 
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="leave-policy-free-leaves" className="block t-label font-medium text-text-muted mb-1">
                 Monthly Free Leaves Allowed
               </label>
               <input
+                id="leave-policy-free-leaves"
                 type="number"
                 min="0"
                 max="15"
@@ -118,10 +119,11 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="leave-policy-basis" className="block t-label font-medium text-text-muted mb-1">
                 Working Days Calculation Basis
               </label>
               <select
+                id="leave-policy-basis"
                 value={basis}
                 onChange={(e) => setBasis(e.target.value as WorkingDaysBasis)}
                 className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
@@ -133,11 +135,12 @@ export const LeavePolicyModal: React.FC<LeavePolicyModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="leave-policy-holiday" className="block t-label font-medium text-text-muted mb-1">
                 Paid Holidays Calendar
               </label>
               <div className="flex items-center gap-2 mb-2">
                 <input
+                  id="leave-policy-holiday"
                   type="date"
                   value={newHoliday}
                   onChange={(e) => setNewHoliday(e.target.value)}

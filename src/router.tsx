@@ -339,6 +339,19 @@ const indexRoute = createRoute({
   ),
 });
 
+const inviteRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/invite",
+  beforeLoad: ({ location }) => {
+    throw redirect({
+      to: "/",
+      search: location.search,
+      hash: location.hash || undefined,
+      replace: true,
+    });
+  },
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
@@ -781,6 +794,7 @@ const rootKYC = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  inviteRedirectRoute,
   landingRoute,
   loginRoute,
   activationRoute,

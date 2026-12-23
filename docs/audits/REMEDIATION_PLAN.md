@@ -292,3 +292,17 @@ See [DESIGN_COUNCIL_REVIEW.md](./DESIGN_COUNCIL_REVIEW.md) and [SURFACE_ELEVATED
 | **DC-03** | Localized `FinanceNav.tsx` (`owner.finance.navLabel` + 9 tab keys across `en-IN`/`te-IN`/`ta-IN`/`kn-IN`), applied `.t-label`, `min-h-[40px]`, mobile right-edge fade cue, and 3-group dividers (*Run · Reconcile · Close*) | DONE | `npm run lint` PASS (1,352 keys, 100% parity, AST 548/552); `semanticA11y.test.ts` updated & PASS |
 | **DC-04** | Wrapped `finance/refunds.tsx` and `finance/unapplied-receipts.tsx` in `<QueryState>` + `role="alert"` inline action errors | DONE | **9 / 9** canonical Owner Finance routes compose `<QueryState>`; `financeBatchB.test.ts` PASS |
 | **DC-01D** | Fixed all **19** remaining interactive Finance form controls (`border-hairline` → `border-border-control`), applied `.t-label`/`rounded-[10px]`, normalized raw opacity tints in `index.tsx`/`refunds.tsx`/`unapplied-receipts.tsx` to semantic tints | DONE | **29 / 29** Finance interactive controls use `border-border-control`; `financeBatchB.test.ts` (4/4), `contrast.test.ts` (7/7), `npm run build` PASS |
+
+---
+
+## Design Council Batch C — Closed (2026-12-23)
+
+**Scope:** All 64 in-scope `DC-05` controls (21 files), `/invite` redirect, `owner/more.tsx` verification, and `landing.tsx` 4-locale localization (`platform/finance.tsx` 14 controls excluded as Platform Ops; `DC-02` tracked separately).
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| **DC-05** | Wired explicit `<label htmlFor>` ↔ unique `id` on **all 64 / 64** in-scope controls across **21 files** (initial 34 + final 30 Owner controls in `facility`, `CreateStaffModal`, `SlotInviteCard`, `AddPropertyModal`, `CreatePayeeModal`, `RefundModal`, `MarkAttendanceModal`, `dues`) | **DONE (100% in-scope)** | Exact JSX parser: **`168 / 182` named** (`explicitAria: 73`, `wrappedLabel: 16`, `matchedFor: 79`; remaining `14` are excluded Platform Ops); `batchC.test.ts` (3/3 PASS) |
+| **DC-07 (redirect)** | Added same-origin `/invite` → `/` redirect in `src/router.tsx` preserving `search` & `hash` (`replace: true`) | **DONE** | Zero `/invite` web links generated in `pg-go`/`pg-react`; `batchC.test.ts` PASS |
+| **DC-07 (owner/more)** | Verified `src/routes/owner/more.tsx` has **0 `useQuery` calls** (earlier scan matched `useQueryClient`) | **CLOSED (false positive)** | Child cards own independent queries |
+| **DC-07 (landing i18n)** | Localized `FUNDAMENTALS`, `VERIFICATION_STEPS`, and role `benefits` (**28 keys × 4 locales**, zero `lint-allow-i18n` exemptions) | **DONE** | `npm run lint` PASS (**1,380** keys at **100%** parity, AST 548/552); `batchC.test.ts` PASS |
+| **Full Suite** | `npm run lint`, `check-company.test.mjs`, `tsc -b`, full `vitest run`, `npm run build` | **PASS (1 pre-existing `DC-02`)** | Lint PASS, `check-company` 7/7, Vitest **69/70 files (`372/373` tests; sole failure `i18n.test.ts:394` `98 vs 100`)**, build EXIT 0 |

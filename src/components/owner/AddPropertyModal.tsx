@@ -216,10 +216,11 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
             </h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">
+                <label htmlFor="add-property-name" className="block t-label font-medium text-ink mb-1">
                   Property Name <span className="text-danger">*</span>
                 </label>
                 <input
+                  id="add-property-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -230,10 +231,11 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1">
+                <label htmlFor="add-property-address" className="block t-label font-medium text-ink mb-1">
                   Address / Landmark (Optional)
                 </label>
                 <input
+                  id="add-property-address"
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}

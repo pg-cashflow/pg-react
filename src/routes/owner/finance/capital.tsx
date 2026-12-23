@@ -206,10 +206,11 @@ function CapitalModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="capital-kind" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Transaction Type
           </label>
           <select
+            id="capital-kind"
             value={kind}
             onChange={(e) => setKind(e.target.value as CapitalKind)}
             className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink text-base sm:t-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -221,10 +222,11 @@ function CapitalModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="capital-amount" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Amount (₹)
           </label>
           <input
+            id="capital-amount"
             required
             type="number"
             min="0.01"
@@ -237,10 +239,11 @@ function CapitalModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="capital-purpose" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Purpose / Note
           </label>
           <input
+            id="capital-purpose"
             required
             placeholder="e.g. Renovation deposit, Solar panel capital, Owner drawdown"
             value={purpose}

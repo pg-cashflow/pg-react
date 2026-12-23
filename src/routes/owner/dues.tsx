@@ -614,8 +614,9 @@ export const DuesView: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="block t-caption font-medium text-ink mb-1">{t("owner.dues.noteOptional")}</label>
+            <label htmlFor="dues-cash-note" className="block t-label font-medium text-ink mb-1">{t("owner.dues.noteOptional")}</label>
             <input
+              id="dues-cash-note"
               type="text"
               value={payNotes}
               onChange={(e) => setPayNotes(e.target.value)}

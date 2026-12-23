@@ -215,10 +215,11 @@ function BudgetModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="budget-category" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Category
           </label>
           <select
+            id="budget-category"
             disabled={!!initial}
             value={categoryCode}
             onChange={(e) => setCategoryCode(e.target.value)}
@@ -233,10 +234,11 @@ function BudgetModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="budget-period-month" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Period Month
           </label>
           <input
+            id="budget-period-month"
             disabled
             value={periodMonth}
             className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface-muted text-ink-muted text-base sm:t-body font-medium"
@@ -244,10 +246,11 @@ function BudgetModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-caption font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="budget-target-amount" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Budget Target (₹)
           </label>
           <input
+            id="budget-target-amount"
             required
             type="number"
             min="0.01"

@@ -437,11 +437,12 @@ export const TenantCommunityView: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase">{t("tenant.community.category")}</label>
+              <label htmlFor="hazard-category" className="block t-label font-medium text-ink mb-1.5 uppercase">{t("tenant.community.category")}</label>
               <select
+                id="hazard-category"
                 value={hzCat}
                 onChange={(e) => setHzCat(e.target.value)}
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink"
               >
                 <option value="Water leakage / Plumbing">{t("tenant.community.catPlumbing")}</option>
                 <option value="Electrical / Wiring hazard">{t("tenant.community.catElectrical")}</option>
@@ -452,19 +453,21 @@ export const TenantCommunityView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase">{t("tenant.community.description")}</label>
+              <label htmlFor="hazard-description" className="block t-label font-medium text-ink mb-1.5 uppercase">{t("tenant.community.description")}</label>
               <textarea
+                id="hazard-description"
                 rows={3}
                 value={hzDesc}
                 onChange={(e) => setHzDesc(e.target.value)}
                 placeholder="Describe the issue, exact floor/room location..."
-                className="w-full px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                className="w-full px-3 py-2 bg-surface border border-border-control rounded-[10px] t-body-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink mb-1.5 uppercase">{t("tenant.community.photoEvidenceOptional")}</label>
+              <label htmlFor="hazard-photo" className="block t-label font-medium text-ink mb-1.5 uppercase">{t("tenant.community.photoEvidenceOptional")}</label>
               <input
+                id="hazard-photo"
                 type="file"
                 accept="image/*"
                 onChange={(e) => setHzPhoto(e.target.files?.[0] || null)}

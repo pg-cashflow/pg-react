@@ -390,10 +390,11 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
 
                   {mode === "refund" && (
                     <div className="space-y-1">
-                      <label className="block t-label font-semibold text-ink">
+                      <label htmlFor="unapplied-refund-reason" className="block t-label font-semibold text-ink">
                         {t("owner.unapplied.reasonLabel")}
                       </label>
                       <input
+                        id="unapplied-refund-reason"
                         type="text"
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
@@ -405,10 +406,11 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
                   )}
 
                   <div className="space-y-1">
-                    <label className="block t-label font-semibold text-ink">
+                    <label htmlFor="unapplied-notes" className="block t-label font-semibold text-ink">
                       {t("owner.unapplied.notesLabel")}
                     </label>
                     <input
+                      id="unapplied-notes"
                       type="text"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}

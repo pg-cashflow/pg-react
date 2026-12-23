@@ -117,10 +117,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-text-muted mb-1">
+            <label htmlFor="create-staff-name" className="block t-label font-medium text-text-muted mb-1">
               Full Name *
             </label>
             <input
+              id="create-staff-name"
               type="text"
               required
               value={name}
@@ -132,10 +133,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="create-staff-role" className="block t-label font-medium text-text-muted mb-1">
                 Role *
               </label>
               <select
+                id="create-staff-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
@@ -149,10 +151,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="create-staff-phone" className="block t-label font-medium text-text-muted mb-1">
                 Phone Number
               </label>
               <input
+                id="create-staff-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -164,10 +167,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
 
           {role === "Other" && (
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="create-staff-custom-role" className="block t-label font-medium text-text-muted mb-1">
                 Custom Role Name *
               </label>
               <input
+                id="create-staff-custom-role"
                 type="text"
                 required
                 value={customRole}
@@ -180,10 +184,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="create-staff-wage" className="block t-label font-medium text-text-muted mb-1">
                 Monthly Wage (₹) *
               </label>
               <input
+                id="create-staff-wage"
                 type="number"
                 step="1"
                 min="1"
@@ -196,10 +201,11 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-text-muted mb-1">
+              <label htmlFor="create-staff-start-date" className="block t-label font-medium text-text-muted mb-1">
                 Start Date *
               </label>
               <input
+                id="create-staff-start-date"
                 type="date"
                 required
                 value={effectiveFrom}

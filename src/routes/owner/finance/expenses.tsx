@@ -291,10 +291,11 @@ function AddExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-category" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Category
           </label>
           <select
+            id="expense-category"
             value={categoryCode}
             onChange={(e) => setCategoryCode(e.target.value)}
             className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-medium focus:outline-none focus:ring-2 focus:ring-accent"
@@ -308,10 +309,11 @@ function AddExpenseModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-description" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Description
           </label>
           <input
+            id="expense-description"
             required
             placeholder="e.g. October Water Tanker supply"
             value={description}
@@ -322,10 +324,11 @@ function AddExpenseModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+            <label htmlFor="expense-amount" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Amount (₹)
             </label>
             <input
+              id="expense-amount"
               required
               type="number"
               min="0.01"
@@ -338,10 +341,11 @@ function AddExpenseModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+            <label htmlFor="expense-occurred-at" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Date Incurred
             </label>
             <input
+              id="expense-occurred-at"
               required
               type="date"
               value={occurredAt}
@@ -352,10 +356,11 @@ function AddExpenseModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-vendor" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Vendor Name (Optional)
           </label>
           <input
+            id="expense-vendor"
             placeholder="e.g. Kaveri Water Supplies"
             value={vendorName}
             onChange={(e) => setVendorName(e.target.value)}
@@ -436,10 +441,11 @@ function PayExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-pay-method" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Payment Method
           </label>
           <select
+            id="expense-pay-method"
             value={method}
             onChange={(e) => setMethod(e.target.value)}
             className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-medium focus:outline-none focus:ring-2 focus:ring-accent"
@@ -452,10 +458,11 @@ function PayExpenseModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-pay-amount" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Amount Paid (₹)
           </label>
           <input
+            id="expense-pay-amount"
             required
             type="number"
             min="0.01"
@@ -508,10 +515,11 @@ function VoidExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="expense-void-reason" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Reason for Voiding
           </label>
           <input
+            id="expense-void-reason"
             required
             placeholder="e.g. Duplicate bill, vendor cancelled order"
             value={reason}

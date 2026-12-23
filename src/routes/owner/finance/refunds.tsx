@@ -346,10 +346,11 @@ export const FinanceRefundsView: React.FC = () => {
                   )}
 
                   <div className="space-y-1">
-                    <label className="block t-label font-semibold text-ink">
+                    <label htmlFor="refund-resolution-reason" className="block t-label font-semibold text-ink">
                       {t("owner.financeRefunds.resolutionReasonLabel")}
                     </label>
                     <input
+                      id="refund-resolution-reason"
                       type="text"
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}

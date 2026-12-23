@@ -181,10 +181,11 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">
+            <label htmlFor="create-payee-name" className="block t-label font-semibold text-ink uppercase tracking-wider mb-1">
               {t("owner.payees.fullLegalName")}
             </label>
             <input
+              id="create-payee-name"
               type="text"
               required
               placeholder="e.g. Ramesh Kumar"
@@ -195,10 +196,11 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1">
+            <label htmlFor="create-payee-phone" className="block t-label font-semibold text-ink uppercase tracking-wider mb-1">
               {t("owner.payees.phoneOptional")}
             </label>
             <input
+              id="create-payee-phone"
               type="tel"
               placeholder="+91 98765 43210"
               value={phone}

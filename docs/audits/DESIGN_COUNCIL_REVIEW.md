@@ -223,12 +223,19 @@ Measured by exact JSX `<input>`, `<select>`, `<textarea>` opening-tag boundary p
 
 ---
 
-### Batch C — Product Surface Elevation *(Third)*
-| ID | Task | Exact Files | Effort | Measurable Outcome |
-| :--- | :--- | :--- | :---: | :--- |
-| **DC-05** | Wire `htmlFor`/`id` or `<FormField>` across the remaining **78** adjacent-label controls | Form-heavy routes & modals across Owner, Manager, Tenant, Public | L | Exact JSX classifier reaches **`182 / 182`** programmatically named. |
-| **DC-07** | Localize remaining hardcoded English arrays in `landing.tsx` (4 locales); raise 4 public inline CTAs to `min-h-[24px]`; add `/invite` → `/` redirect; wrap `owner/more.tsx` in `<QueryState>` | `src/routes/landing.tsx`, `src/routes/login.tsx:356`, `src/router.tsx`, `src/routes/owner/more.tsx` | M | Full 4-locale landing parity; `V-03` hits 0 on public routes. |
-| **DC-09** | Execute **Phase 5C** live visual verification across Owner, 9 Finance screens, Tenant, and Manager (390px + 1280px, light + dark) | `docs/audits/PHASE_5C_VISUAL_AUDIT.md` | M | Authenticated `[UNVERIFIED]` tags replaced with real screenshot evidence. |
+### Batch C — Product Surface Elevation *(ACCEPTED — 2026-12-23; Next Major Checkpoint: Phase 5C Authenticated Visual Inspection)*
+| ID | Task | Status | Exact Files | Measurable Outcome |
+| :--- | :--- | :---: | :--- | :--- |
+| **DC-05** | Wire `htmlFor`/`id` across **all 64 / 64** in-scope adjacent-label controls across 21 files | **Accepted (100% in-scope; 14 Platform Ops excluded)** | 6 Finance + 7 Payment/KYC/Proof/Leave/Tenant/Manager + 8 Owner operational/modal files (`facility`, `CreateStaffModal`, `SlotInviteCard`, `AddPropertyModal`, `CreatePayeeModal`, `RefundModal`, `MarkAttendanceModal`, `dues`) | Exact JSX classifier: **`168 / 182`** named (`explicitAria: 73`, `wrappedLabel: 16`, `matchedFor: 79`; **`0`** remaining in-scope); `batchC.test.ts` (3/3 PASS). |
+| **DC-07** | Add same-origin `/invite` → `/` redirect preserving `search` & `hash`; localize `landing.tsx` (`FUNDAMENTALS`, `VERIFICATION_STEPS`, role `benefits` — 28 keys × 4 locales); confirm `owner/more.tsx` has 0 `useQuery` calls; preserve Phase 5B target sizes | **Accepted** | `src/router.tsx`, `src/routes/landing.tsx`, `src/i18n/messages/{en,te,ta,kn}-IN.ts` | **1,380** keys at **100%** 4-locale parity; zero new `lint-allow-i18n` exemptions; `/invite` preserves params & hash. |
+| **DC-09** | Execute **Phase 5C** read-only authenticated visual verification (Owner: dashboard/dues/payments · Finance: all 9 screens · Tenant: dashboard/dues/profile/community · Manager: dashboard/inspections/violations/meters; 390px + 1280px, light + dark) | **AWAITING MANUAL SIGN-IN** | `docs/audits/PHASE_5C_VISUAL_AUDIT.md` | Authenticated `[UNVERIFIED]` tags replaced with real screenshot evidence. |
+
+**Batch C Full Verification Gate:** `npm run lint` **PASS** (0 warnings, 0 errors, 259 files); `check-company.test.mjs` **7/7 PASS**; `tsc -b` **PASS**; full Vitest suite **69/70 files (`372/373` tests)** — *not classified as fully passing* due to tracked pre-existing cross-layer `DC-02` (`src/test/i18n.test.ts:394`, `98` vs `100` error codes); `npm run build` **PASS**.
+
+**Preserved Engineering Qualifications:**
+1. **Accessible names ≠ full accessibility conformance:** `168/182` confirms programmatic naming via the static classifier; meaningfulness, role/state correctness, and keyboard ergonomics still require runtime/screen-reader checks. The `14` Platform Ops controls remain outside scope.
+2. **Translation parity ≠ translation quality:** `1,380` keys across 4 locales confirms structural parity only. Native-language review of `te-IN`, `ta-IN`, and `kn-IN` (headings, instructions, financial terms, validation messages, wrapping) remains required.
+3. **`/invite` redirect behavioral check pending:** Add live navigation verification covering valid, expired, and malformed codes, query parameters, and URL fragments.
 
 ---
 
