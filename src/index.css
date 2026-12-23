@@ -81,6 +81,9 @@
   --hairline: var(--raw-hairline-dark);
   --border-control: var(--raw-border-control-dark);
   --accent-text: var(--raw-teal-dark-mode);
+  --accent-tint: var(--raw-teal-tint-dark);
+  --accent: var(--raw-teal-dark-mode);
+  --focus-ring: var(--raw-teal-dark-mode);
   --danger: var(--raw-red-dark-mode);   --danger-tint: var(--raw-red-tint-dark); --danger-contrast: var(--raw-paper-dark);
   --success: var(--raw-green-dark-mode); --success-tint: var(--raw-green-tint-dark); --success-contrast: var(--raw-paper-dark);
   --warning: var(--raw-marigold-dark-mode); --warning-tint: var(--raw-marigold-tint-dark);
@@ -188,12 +191,13 @@ body {
 }
 
 .t-display { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.t-page-title { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .t-h1 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
 .t-h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
 .t-h3 { font-size: 16px; line-height: 22px; font-weight: 600; }
 .t-body { font-size: 14px; line-height: 20px; font-weight: 400; }
-.t-body-sm { font-size: 13px; line-height: 18px; font-weight: 400; }
-.t-caption { font-size: 12px; line-height: 16px; font-weight: 500; }
+.t-body-sm, .t-table { font-size: 13px; line-height: 18px; font-weight: 400; }
+.t-caption, .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
 .t-micro { font-size: 12px; line-height: 16px; font-weight: 500; }
 .t-amount { font-size: 15px; line-height: 20px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
 .t-amount-lg { font-size: 26px; line-height: 30px; font-weight: 500; font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; user-select: text; -webkit-user-select: text; }
@@ -396,7 +400,10 @@ body {
 
 :lang(te-IN) .t-body-sm,
 :lang(ta-IN) .t-body-sm,
-:lang(kn-IN) .t-body-sm {
+:lang(kn-IN) .t-body-sm,
+:lang(te-IN) .t-table,
+:lang(ta-IN) .t-table,
+:lang(kn-IN) .t-table {
   font-size: 14px;
   line-height: 1.6;
 }
@@ -404,6 +411,9 @@ body {
 :lang(te-IN) .t-caption,
 :lang(ta-IN) .t-caption,
 :lang(kn-IN) .t-caption,
+:lang(te-IN) .t-label,
+:lang(ta-IN) .t-label,
+:lang(kn-IN) .t-label,
 :lang(te-IN) .t-micro,
 :lang(ta-IN) .t-micro,
 :lang(kn-IN) .t-micro {

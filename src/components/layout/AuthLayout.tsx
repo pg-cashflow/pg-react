@@ -23,7 +23,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
       </div>
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/landing" className="block t-caption font-semibold text-accent">
+          <Link to="/landing" className="inline-flex items-center min-h-[24px] t-caption font-semibold text-accent-text">
             {t("common.appName")}
           </Link>
           {Icon && (

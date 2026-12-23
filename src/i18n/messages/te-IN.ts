@@ -46,6 +46,10 @@ export const teIN: Record<MessageKey, string> = {
   "topbar.enabling": "ఆన్ చేస్తోంది...",
   "topbar.openMenu": "మెనూ తెరవండి",
   "topbar.newProperty": "కొత్త ప్రాపర్టీ",
+  "topbar.collapseSidebar": "సైడ్‌బార్ కుదించు",
+  "topbar.collapseSidebarTitle": "సైడ్‌బార్ కుదించు (హోవర్ చేసినప్పుడు విస్తరిస్తుంది)",
+  "topbar.pinSidebar": "సైడ్‌బార్ పిన్ చేయి",
+  "topbar.pinSidebarTitle": "సైడ్‌బార్ తెరిచి పిన్ చేయి",
 
   // Dashboard
   "dashboard.rentReminders": "అద్దె రిమైండర్లు",
@@ -1154,6 +1158,16 @@ export const teIN: Record<MessageKey, string> = {
   "owner.finance.colDebit": "డెబిట్",
   "owner.finance.colCredit": "క్రెడిట్",
   "owner.finance.colNetBalance": "నికర బ్యాలెన్స్",
+  "owner.finance.navLabel": "ఫైనాన్స్ విభాగాలు",
+  "owner.finance.nav.overview": "సమీక్ష",
+  "owner.finance.nav.expenses": "ఖర్చులు",
+  "owner.finance.nav.budgets": "బడ్జెట్‌లు",
+  "owner.finance.nav.capital": "మూలధనం",
+  "owner.finance.nav.unappliedReceipts": "వర్తించని రసీదులు",
+  "owner.finance.nav.refunds": "వాపసులు",
+  "owner.finance.nav.statements": "స్టేట్‌మెంట్‌లు",
+  "owner.finance.nav.reports": "సమగ్రత నివేదికలు",
+  "owner.finance.nav.close": "నెల ముగింపు",
 
   // Payout cooling off & notice keys
   "owner.payouts.coolingOffTitle": "కూలింగ్-ఆఫ్ వ్యవధి సక్రియంగా ఉంది:",

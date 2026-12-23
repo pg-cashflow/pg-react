@@ -358,6 +358,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                 <input
                   type="text"
                   placeholder={t("owner.slotInvites.overCapacityPlaceholder")}
+                  aria-label={t("owner.slotInvites.overCapacityPlaceholder")}
                   value={overCapacityReason}
                   onChange={(e) => setOverCapacityReason(e.target.value)}
                   className="w-full px-3 py-1.5 text-xs rounded-lg border border-hairline bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"

@@ -161,9 +161,10 @@ export const TenantsView: React.FC = () => {
         <input
           type="text"
           placeholder={t("owner.tenants.searchPlaceholder")}
+          aria-label={t("owner.tenants.searchPlaceholder")}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-surface border border-hairline rounded-xl text-ink placeholder:text-ink-muted text-sm"
+          className="w-full pl-10 pr-4 py-2 bg-surface border border-border-control rounded-xl text-ink placeholder:text-ink-muted text-sm"
         />
       </div>
 
@@ -306,10 +307,10 @@ export const TenantsView: React.FC = () => {
               )}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input value={editName} onChange={(e) => setEditName(e.target.value)} className="px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
-              <input value={editRoom} onChange={(e) => setEditRoom(e.target.value)} placeholder="Room" className="px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
-              <input value={editRent} onChange={(e) => setEditRent(e.target.value)} type="number" className="px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
-              <input value={editDue} onChange={(e) => setEditDue(Number(e.target.value))} type="number" min={1} max={28} className="px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
+              <input value={editName} onChange={(e) => setEditName(e.target.value)} aria-label="Tenant name" className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
+              <input value={editRoom} onChange={(e) => setEditRoom(e.target.value)} placeholder="Room" aria-label="Room number" className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
+              <input value={editRent} onChange={(e) => setEditRent(e.target.value)} type="number" aria-label="Monthly rent" className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
+              <input value={editDue} onChange={(e) => setEditDue(Number(e.target.value))} type="number" min={1} max={28} aria-label="Due day of month" className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
             </div>
             <button
               disabled={patchMutation.isPending}
@@ -364,7 +365,7 @@ export const TenantsView: React.FC = () => {
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91…" className="w-full pl-9 px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
+                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91…" aria-label="Tenant phone number" className="w-full pl-9 px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
                 </div>
                 <button
                   onClick={() =>
@@ -380,7 +381,7 @@ export const TenantsView: React.FC = () => {
             )}
 
             <div className="flex gap-2 items-center">
-              <input type="date" value={vacateDate} onChange={(e) => setVacateDate(e.target.value)} className="px-3 py-2 bg-surface rounded-xl text-sm text-ink" />
+              <input type="date" value={vacateDate} onChange={(e) => setVacateDate(e.target.value)} aria-label="Vacate date" className="px-3 py-2 bg-surface border border-border-control rounded-xl text-sm text-ink" /> {/* lint-allow-i18n */}
               <button
                 onClick={() =>
                   prorateTenant(selected.id, new Date(vacateDate).toISOString())
@@ -465,14 +466,16 @@ export const TenantsView: React.FC = () => {
                     value={cashReceiptRef}
                     onChange={(e) => setCashReceiptRef(e.target.value)}
                     placeholder={t("owner.departure.receiptPlaceholder")}
-                    className="flex-1 min-w-[160px] px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-hairline"
+                    aria-label={t("owner.departure.receiptPlaceholder")}
+                    className="flex-1 min-w-[160px] px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-border-control"
                   />
                   <input
                     type="text"
                     value={cashOtp}
                     onChange={(e) => setCashOtp(e.target.value)}
                     placeholder={t("owner.departure.otpPlaceholder")}
-                    className="w-40 px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-hairline"
+                    aria-label={t("owner.departure.otpPlaceholder")}
+                    className="w-40 px-3 py-2 bg-surface rounded-xl text-sm text-ink border border-border-control"
                   />
                   <button
                     type="button"

@@ -74,19 +74,23 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             onClick={onToggleSidebarPinned}
             className="hidden lg:flex p-2 -ml-2 rounded-xl text-ink-muted hover:text-ink hover:bg-accent-tint transition active:scale-95 items-center justify-center min-h-[38px] min-w-[38px]"
-            title={isSidebarPinned ? "Collapse sidebar (expand on hover)" : "Pin sidebar open"}
-            aria-label={isSidebarPinned ? "Collapse sidebar" : "Pin sidebar"}
+            title={isSidebarPinned ? t("topbar.collapseSidebarTitle") : t("topbar.pinSidebarTitle")}
+            aria-label={isSidebarPinned ? t("topbar.collapseSidebar") : t("topbar.pinSidebar")}
           >
             <SidebarToggleIcon className="w-5 h-5" isPinned={isSidebarPinned} />
           </button>
         )}
         {leading}
         <div>
-          {React.createElement(titleAs, { className: "block t-h3 text-ink tracking-tight" }, title)}
+          {React.createElement(
+            titleAs,
+            { className: `block ${titleAs === "h1" ? "t-page-title" : "t-h3"} text-ink tracking-tight` },
+            title
+          )}
           {subtitle && <p className="t-caption text-ink-muted">{subtitle}</p>}
         </div>
         {isStandalone && (
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-tint text-accent t-micro font-medium border border-accent/20">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-tint text-accent-text t-micro font-medium border border-accent/20">
             <Smartphone className="w-3 h-3" /> PWA
           </span>
         )}

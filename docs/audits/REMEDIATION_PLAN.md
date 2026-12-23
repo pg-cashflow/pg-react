@@ -132,10 +132,73 @@ Strict reclassification of all **182 non-hidden form controls** (an `id` alone o
 
 ---
 
-## Remaining Follow-Up Backlog (Awaiting Approval / Browser Access)
-- Progressively wire `htmlFor`/`id` or `FormField` on the 83 adjacent-unassociated + 1 `id`-only + 49 unlabelled controls.
-- Resolve pre-existing `src/test/i18n.test.ts:394` error-code discrepancy (98 vs 100).
-- Live browser visual, keyboard, and screen-reader verification once Chrome debugging is restored.
+## Traceability — Phase 4D Completion (Priority Finance/KYC/Payment/Manager Controls)
+
+| Classification | Before 4D | After 4D | Change |
+| :--- | :---: | :---: | :--- |
+| Explicit `aria-label` / `aria-labelledby` | 23 | **40** | +17 controls fixed across Finance, KYC, Payments, Reconciliation, Dues, Reports, Payment Gateway, Manager Inspections/Violations/Meters |
+| Wrapped by `<label>…</label>` | 11 | 11 | Valid |
+| Matched `htmlFor` ↔ `id` | 15 | 15 | Valid |
+| `id` with NO matching `htmlFor` | 1 | 1 | False positive (`OtpInput.tsx:83` already has `aria-label="Verification code"` on line 98) |
+| Adjacent `<label>` (no `htmlFor`/wrapping) | 83 | 83 | Backlog |
+| No `<label>`, `id`, or `aria-label` | 49 | **32** | **-17** (includes 2 `sr-only` file inputs inside wrapping labels) |
+| **Total programmatically named** | **49 / 182** | **66 / 182** | Strict WCAG 4.1.2 |
+
+---
+
+## Traceability — Phase 4E Completion (Exact Tag-Boundary Classifier & Owner Control Closure)
+
+Mutually exclusive JSX tag-boundary inventory (`182 === 182`, zero double-counting, zero unmatched-ID bucket):
+
+| Category | Phase 4C Base | After 4E | Delta |
+| :--- | :---: | :---: | :---: |
+| Explicit `aria-label` / `aria-labelledby` | 14 | **62** | **+48** |
+| Wrapped by `<label>…</label>` | 11 | **14** | +3 (exact nesting detection) |
+| Matched `htmlFor` ↔ `id` | 15 | **15** | — |
+| **Confirmed programmatically named** | **40 / 182** | **91 / 182** | **+51 (more than doubled)** |
+| Adjacent `<label>` (no `htmlFor`/wrapping) | 83 | **78** | -5 |
+| No `<label>`, `id`, or `aria-label` | 58 | **13** | **-45** |
+| **Total non-hidden controls** | **182** | **182** | **Sum verified** |
+
+Phase 4E remediated **21 controls** (+`border-border-control`) in 3 files:
+- `src/routes/owner/tenants.tsx` (9 controls)
+- `src/routes/owner/more.tsx` (7 controls)
+- `src/components/owner/CreatePayeeModal.tsx` (5 controls)
+
+---
+
+---
+
+## Phase 5B Status — Live Public Visual Fixes (`[VERIFIED]`)
+
+| Finding | Fix | Before | After |
+| :--- | :--- | :---: | :---: |
+| **V-01 (P1)** | Added `flex-wrap justify-center sm:justify-end gap-x-5 gap-y-2` on `src/routes/landing.tsx` footer links (no `overflow-x: hidden`) | `58px` overflow (390px) | **`0px` overflow** (light & dark) |
+| **V-02 (P1)** | Fixed missing public `.dark` overrides for `--accent-tint`, `--accent`, and `--focus-ring` in `src/index.css` + solid `bg-accent-tint` in `login.tsx` | Washed-out light-teal `#E4F0EC` card in dark mode | **Crisp dark-teal tint** (`login_desktop_dark_fixed.png`) |
+| **V-03 (P2)** | Added `inline-flex items-center min-h-[24px]` hit areas in `landing.tsx`, `PublicPolicyLayout.tsx`, `login.tsx`, and `AuthLayout.tsx` | `landing`: 16/10, `privacy`: 7, `login`: 3 | `landing`: **3** (inline card CTAs), `privacy`: **0**, `login`: **1** |
+| **V-04 (Info)** | Checked `src/router.tsx:337` | Unknown | Canonical invite route is **`/`** (`<InvitePage />`); **not broken** (`0px` overflow, 1 `<h1>`) |
+
+- **Verification gates:** `npm run lint` **PASS** (0 warnings, 0 errors, i18n **549/552**); `contrast.test.ts` (7/7) + `semanticA11y.test.ts` (7/7) **PASS**; `npm run build` **PASS**; `pg-go/web/` **clean**.
+- **After-state artifacts:** `C:\Users\divak\.gemini\antigravity\brain\0a428de7-cf00-4852-bdf8-3bb31c2d4568\phase5b_screenshots\` (including `login_desktop_dark_fixed.png`).
+- **Remaining unverified surfaces:** Authenticated Owner, 9 Finance screens, Tenant, and Manager (pending designated test accounts).
+
+- **Dev server:** `http://127.0.0.1:5173/` (HTTP `200`).
+- **Live captures:** **16 real Chrome 159.0.8154.113 screenshots + `metrics.json`** captured via direct CDP against isolated `--user-data-dir=%TEMP%\pg-react-visual-audit` (zero source/CSS/token/component modifications).
+- **Full report:** [PHASE_5A_VISUAL_AUDIT.md](./PHASE_5A_VISUAL_AUDIT.md)
+- **Live-verified public defects:**
+  - `V-01 (P1)`: `/landing` mobile horizontal overflow **`58px`** at 390×844 (light & dark).
+  - `V-02 (P1)`: `/login` dark-mode tip banner washed-out background / low contrast in `login_desktop_dark.png`.
+  - `V-03 (P2)`: Sub-24px interactive target heights (`landing`: 16 desktop / 10 mobile, `privacy`: 7, `login`: 3).
+  - `V-04 (Info)`: `/invite` renders 404 (`"This page isn't on the ledger"`).
+- **Zero console errors** across all 16 captures.
+- **Authenticated surfaces** (Owner, 9 Finance screens, Tenant, Manager) remain **`[UNVERIFIED]`** pending test-account login in the isolated browser profile.
+
+---
+
+## Next Phase — Live Visual Design Elevation (Pending Browser Access)
+- Restore Chrome debugging / visual preview to audit and elevate Public, Owner (+ 9 Finance screens), Tenant, and Manager at 390px + 1280px (light & dark).
+- Optionally continue converting the 78 adjacent-label + 13 remaining `noLabelAtAll` controls to `FormField` / `htmlFor`.
+- Track pre-existing `src/test/i18n.test.ts:394` error-code discrepancy (98 vs 100).
 
 ---
 
@@ -203,3 +266,29 @@ Strict reclassification of all **182 non-hidden form controls** (an `id` alone o
    - Screenshot 390px + 1280px in light & dark modes across Public, Owner (+ Finance), Tenant, and Manager.
    - Manual keyboard-only Tab/Escape/focus-return walkthrough of every dialog and money flow.
    - Screen-reader spot check (NVDA/VoiceOver) on `OtpInput`, `ConfirmDialog`/`Dialog`, `StatusPill`, `FinanceNav`, and `PayPanel`.
+
+---
+
+## Design Council Batch A — Completed (2026-12-22)
+
+See [DESIGN_COUNCIL_REVIEW.md](./DESIGN_COUNCIL_REVIEW.md) and [SURFACE_ELEVATED_MATRIX.md](./SURFACE_ELEVATED_MATRIX.md).
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| **DC-01A** | Added semantic recipes `.t-page-title`, `.t-label`, `.t-table` reusing existing scale values + grouped `te-IN`/`ta-IN`/`kn-IN` Indic rules in `src/index.css`; synced `docs/DESIGN_SYSTEM.md` & `docs/CRAFT.md` | DONE | `src/test/typographyContract.test.ts` (3/3 PASS) |
+| **DC-01B** | Fixed shared PWA badge foreground contrast in `src/components/layout/TopBar.tsx:89` (`text-accent` → `text-accent-text`) | DONE | `typographyContract.test.ts` + `contrast.test.ts` (7/7 PASS) |
+| **DC-01C** | Published exact 64-entry contextual classification matrix for `bg-surface-elevated` (zero blind global remaps; 5/7 files had pre-existing dirty edits, deferred to Batch D `DC-08`) | DONE | `docs/audits/SURFACE_ELEVATED_MATRIX.md` |
+| **DC-02** | Investigated `src/test/i18n.test.ts:394` (`error-codes.json` 98 vs `ERROR_CODES` 100: `push.endpointInvalid`, `push.endpointConflict`). Verified `pg-go/internal` has zero references and `error-codes.json` matches `pg-go` byte-for-byte. | BLOCKED ON BACKEND PARITY | Untouched to respect frozen `pg-go` boundary |
+| **DC-06** | Switched `TopBar` `titleAs="h1"` to `.t-page-title`; localized sidebar collapse/pin labels & tooltips across `en-IN`, `te-IN`, `ta-IN`, `kn-IN` (1,342 keys, 100% parity) | DONE | `npm run lint` PASS (i18n AST 549/552); `typographyContract.test.ts` PASS |
+
+---
+
+## Design Council Batch B — Completed (2026-12-22)
+
+**Scope:** Exactly 9 canonical Owner Finance routes + `FinanceNav.tsx` (`platform/finance.tsx` explicitly excluded).
+
+| ID | Deliverable | Status | Evidence |
+| :--- | :--- | :---: | :--- |
+| **DC-03** | Localized `FinanceNav.tsx` (`owner.finance.navLabel` + 9 tab keys across `en-IN`/`te-IN`/`ta-IN`/`kn-IN`), applied `.t-label`, `min-h-[40px]`, mobile right-edge fade cue, and 3-group dividers (*Run · Reconcile · Close*) | DONE | `npm run lint` PASS (1,352 keys, 100% parity, AST 548/552); `semanticA11y.test.ts` updated & PASS |
+| **DC-04** | Wrapped `finance/refunds.tsx` and `finance/unapplied-receipts.tsx` in `<QueryState>` + `role="alert"` inline action errors | DONE | **9 / 9** canonical Owner Finance routes compose `<QueryState>`; `financeBatchB.test.ts` PASS |
+| **DC-01D** | Fixed all **19** remaining interactive Finance form controls (`border-hairline` → `border-border-control`), applied `.t-label`/`rounded-[10px]`, normalized raw opacity tints in `index.tsx`/`refunds.tsx`/`unapplied-receipts.tsx` to semantic tints | DONE | **29 / 29** Finance interactive controls use `border-border-control`; `financeBatchB.test.ts` (4/4), `contrast.test.ts` (7/7), `npm run build` PASS |

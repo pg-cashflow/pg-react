@@ -46,6 +46,10 @@ export const taIN: Record<MessageKey, string> = {
   "topbar.enabling": "இயக்குகிறது...",
   "topbar.openMenu": "மெனுவைத் திற",
   "topbar.newProperty": "புதிய சொத்து",
+  "topbar.collapseSidebar": "பக்கப்பட்டியைச் சுருக்கு",
+  "topbar.collapseSidebarTitle": "பக்கப்பட்டியைச் சுருக்கு (ஹோவரில் விரியும்)",
+  "topbar.pinSidebar": "பக்கப்பட்டியைப் பின் செய்",
+  "topbar.pinSidebarTitle": "பக்கப்பட்டியைத் திறந்த நிலையில் பின் செய்",
 
   // Dashboard
   "dashboard.rentReminders": "வாடகை நினைவூட்டல்கள்",
@@ -1154,6 +1158,16 @@ export const taIN: Record<MessageKey, string> = {
   "owner.finance.colDebit": "பற்று",
   "owner.finance.colCredit": "வரவு",
   "owner.finance.colNetBalance": "நிகர இருப்பு",
+  "owner.finance.navLabel": "நிதிப் பிரிவுகள்",
+  "owner.finance.nav.overview": "மேலோட்டம்",
+  "owner.finance.nav.expenses": "செலவுகள்",
+  "owner.finance.nav.budgets": "பட்ஜெட்கள்",
+  "owner.finance.nav.capital": "மூலதனம்",
+  "owner.finance.nav.unappliedReceipts": "பொருத்தப்படாத ரசீதுகள்",
+  "owner.finance.nav.refunds": "பணத்திரும்பல்கள்",
+  "owner.finance.nav.statements": "அறிக்கைகள்",
+  "owner.finance.nav.reports": "நேர்மை அறிக்கைகள்",
+  "owner.finance.nav.close": "மாத முடிவு",
 
   // Payout cooling off & notice keys
   "owner.payouts.coolingOffTitle": "கூலிங்-ஆஃப் காலம் செயலில் உள்ளது:",

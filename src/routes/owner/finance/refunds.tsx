@@ -16,6 +16,7 @@ import {
   resolveReviewRefund,
 } from "@/api/payments";
 import { FinanceNav } from "@/components/owner/FinanceNav";
+import { QueryState } from "@/components/shared/QueryState";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { formatPaise } from "@/lib/utils";
 import { formatApiError, useLocale } from "@/i18n";
@@ -189,32 +190,23 @@ export const FinanceRefundsView: React.FC = () => {
         ))}
       </div>
 
-      {refundsQuery.isLoading ? (
-        <div className="p-8 bg-surface border border-hairline rounded-2xl flex items-center justify-center gap-2 text-sm text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>{t("owner.financeRefunds.loading")}</span>
-        </div>
-      ) : refundsQuery.isError ? (
-        <div className="p-6 bg-danger/10 border border-danger/20 rounded-2xl flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm text-danger">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{formatApiError(refundsQuery.error, t)}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => refundsQuery.refetch()}
-            className="px-3.5 py-1.5 bg-surface border border-hairline rounded-xl text-xs font-semibold text-ink"
-          >
-            {t("owner.financeRefunds.retry")}
-          </button>
-        </div>
-      ) : refunds.length === 0 ? (
-        <div className="p-8 bg-surface border border-hairline rounded-2xl text-center space-y-2">
-          <CheckCircle2 className="w-8 h-8 text-success mx-auto" />
-          <p className="text-sm font-semibold text-ink">{t("owner.financeRefunds.emptyTitle")}</p>
-          <p className="text-xs text-ink-muted">{t("owner.financeRefunds.emptyDesc")}</p>
-        </div>
-      ) : (
+      <QueryState
+        isLoading={refundsQuery.isLoading}
+        isError={refundsQuery.isError}
+        error={
+          refundsQuery.error
+            ? new Error(formatApiError(refundsQuery.error, t))
+            : null
+        }
+        isEmpty={refunds.length === 0}
+        loadingMessage={t("owner.financeRefunds.loading")}
+        emptyMessage={t("owner.financeRefunds.emptyTitle")}
+        emptyAction={
+          <p className="t-caption text-ink-muted">{t("owner.financeRefunds.emptyDesc")}</p>
+        }
+        onRetry={() => refundsQuery.refetch()}
+        isFetching={refundsQuery.isFetching}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Refund Queue */}
           <div className="lg:col-span-7 space-y-3">
@@ -236,14 +228,14 @@ export const FinanceRefundsView: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="t-amount font-semibold text-ink">{formatPaise(rf.amount_paise)}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`px-2 py-0.5 rounded-full t-label font-semibold ${
                             rf.status === "needs_review"
-                              ? "bg-warning/15 text-warning"
+                              ? "bg-warning-tint text-warning"
                               : rf.status === "succeeded"
-                                ? "bg-success/15 text-success"
+                                ? "bg-success-tint text-success"
                                 : rf.status === "failed" || rf.status === "cancelled"
-                                  ? "bg-danger/15 text-danger"
-                                  : "bg-accent-tint text-accent"
+                                  ? "bg-danger-tint text-danger"
+                                  : "bg-accent-tint text-accent-text"
                           }`}
                         >
                           {rf.status}
@@ -308,8 +300,8 @@ export const FinanceRefundsView: React.FC = () => {
               )}
 
               {actionError && (
-                <div className="p-3 bg-danger/10 border border-danger/20 rounded-xl text-xs text-danger flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div role="alert" className="p-3 bg-danger-tint border border-danger/20 rounded-xl t-label text-danger flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
                   <span>{actionError}</span>
                 </div>
               )}
@@ -354,7 +346,7 @@ export const FinanceRefundsView: React.FC = () => {
                   )}
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-ink">
+                    <label className="block t-label font-semibold text-ink">
                       {t("owner.financeRefunds.resolutionReasonLabel")}
                     </label>
                     <input
@@ -363,7 +355,7 @@ export const FinanceRefundsView: React.FC = () => {
                       onChange={(e) => setReason(e.target.value)}
                       placeholder={t("owner.financeRefunds.resolutionReasonPlaceholder")}
                       maxLength={255}
-                      className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-xs text-ink"
+                      className="w-full px-3 py-2 bg-bg border border-border-control rounded-[10px] t-body-sm text-ink"
                     />
                   </div>
 
@@ -438,7 +430,7 @@ export const FinanceRefundsView: React.FC = () => {
             </div>
           )}
         </div>
-      )}
+      </QueryState>
     </div>
   );
 };

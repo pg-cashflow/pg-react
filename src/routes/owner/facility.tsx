@@ -249,8 +249,9 @@ export const OwnerFacilityView: React.FC = () => {
           {propertyList.length > 0 && (
             <select
               value={propertyId}
+              aria-label="Select property" // lint-allow-i18n
               onChange={(e) => handlePropertyChange(e.target.value)}
-              className="px-3 py-2 bg-surface border border-hairline rounded-xl text-xs text-ink font-medium"
+              className="px-3 py-2 bg-surface border border-border-control rounded-xl text-xs text-ink font-medium"
             >
               {propertyList.map((p) => (
                 <option key={p.id} value={p.id}>

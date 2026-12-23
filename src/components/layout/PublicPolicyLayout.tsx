@@ -23,7 +23,7 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
           <div className="flex items-center gap-3">
             <Link
               to="/landing"
-              className="t-h3 font-bold tracking-tight text-ink hover:text-accent transition-colors flex items-center gap-2"
+              className="t-h3 font-bold tracking-tight text-ink hover:text-accent-text transition-colors inline-flex items-center min-h-[24px] gap-2"
             >
               <span className="w-2.5 h-2.5 rounded-full bg-accent" />
               <span>PG Cashflow</span>
@@ -53,7 +53,7 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
           <div className="mb-8">
             <Link
               to="/landing"
-              className="inline-flex items-center gap-1.5 t-caption font-medium text-ink-muted hover:text-accent transition-colors mb-4"
+              className="inline-flex items-center min-h-[24px] gap-1.5 t-caption font-medium text-ink-muted hover:text-accent-text transition-colors mb-4"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Overview</span>
@@ -82,11 +82,11 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-5 t-caption font-medium text-ink-muted">
-            <Link to="/terms" className="hover:text-ink transition-colors">Terms of Service</Link>
-            <Link to="/privacy" className="hover:text-ink transition-colors">Privacy Policy</Link>
-            <Link to="/refund-policy" className="hover:text-ink transition-colors">Refund Policy</Link>
-            <Link to="/contact" className="hover:text-ink transition-colors">Contact Us</Link>
-            <Link to="/landing" className="hover:text-ink transition-colors">Overview</Link>
+            <Link to="/terms" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Terms of Service</Link>
+            <Link to="/privacy" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Privacy Policy</Link>
+            <Link to="/refund-policy" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Refund Policy</Link>
+            <Link to="/contact" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Contact Us</Link>
+            <Link to="/landing" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Overview</Link>
           </div>
         </div>
       </footer>

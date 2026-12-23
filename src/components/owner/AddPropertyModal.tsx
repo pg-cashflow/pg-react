@@ -387,6 +387,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                     <span className="block t-micro text-ink-muted mb-1">{t("owner.layout.startFloor")}</span>
                     <select
                       value={startFloor}
+                      aria-label={t("owner.layout.startFloor")}
                       onChange={(e) => {
                         setStartFloor(parseInt(e.target.value, 10));
                         setCustomEditing(false);
@@ -442,8 +443,9 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                               key={rIdx}
                               type="text"
                               value={rm}
+                              aria-label={`Floor ${fl.floor_number} room ${rIdx + 1} number`} // lint-allow-i18n
                               onChange={(e) => handleRoomChange(fIdx, rIdx, e.target.value)}
-                              className="w-14 px-1.5 py-0.5 text-center t-micro font-medium bg-surface-elevated border border-hairline rounded-md text-ink"
+                              className="w-14 px-1.5 py-0.5 text-center t-micro font-medium bg-surface-elevated border border-border-control rounded-md text-ink"
                             />
                           ) : (
                             <span

@@ -24,6 +24,7 @@ Must pass before merge if the PR touches pay, UTR, join, dues, reports, or ident
 - [ ] Nav labels match the job (pay lives on Dues; Passbook is history)
 - [ ] Dialogs & KYC/auth modals expose `role="dialog"`, `aria-modal="true"`, Escape dismissal, and focus trap/return (`Dialog` / `ConfirmDialog`)
 - [ ] Form controls use `border-border-control` and programmatic `<label>` association (`FormField`)
+- [ ] Shell headings use `.t-page-title`; form labels use `.t-label`; dense table cells use `.t-table` (preserving Indic script parity)
 
 ## Fast lanes (OK to ship rough)
 

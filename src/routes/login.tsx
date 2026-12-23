@@ -185,7 +185,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={handleClearInvite}
-              className="text-xs text-ink-muted hover:text-ink transition underline cursor-pointer"
+              className="inline-flex items-center min-h-[24px] text-xs text-ink-muted hover:text-ink transition underline cursor-pointer"
             >
               {t("auth.clearInvite")}
             </button>
@@ -208,16 +208,16 @@ export const LoginPage: React.FC = () => {
 
         {/* Spark testing guidance */}
         {import.meta.env.DEV && (
-        <div className="mb-5 p-3 rounded-xl bg-accent-tint/50 border border-accent/20 text-xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-medium text-accent">
-              <Sparkles className="w-3.5 h-3.5" />
+        <div className="mb-5 p-3 rounded-xl bg-accent-tint border border-accent/25 text-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-medium text-accent-text">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden />
               Firebase Spark Testing Tip
             </span>
             <button
               type="button"
               onClick={() => setShowTestHelper(!showTestHelper)}
-              className="t-micro underline text-accent hover:opacity-80"
+              className="inline-flex items-center min-h-[24px] t-micro underline text-accent-text hover:opacity-80"
             >
               {showTestHelper ? "Hide" : "Show test numbers"}
             </button>
@@ -353,7 +353,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowLostPhoneHelp((prev) => !prev)}
-                className="text-xs text-ink-muted hover:text-ink transition underline"
+                className="inline-flex items-center min-h-[24px] text-xs text-ink-muted hover:text-ink transition underline"
               >
                 {t("auth.cantAccessPhone")}
               </button>

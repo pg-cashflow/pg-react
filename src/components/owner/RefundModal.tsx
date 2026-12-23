@@ -461,6 +461,7 @@ export const RefundModal: React.FC<RefundModalProps> = ({
                     min="0.01"
                     max={maxAmountRupees}
                     value={rupeesInput}
+                    aria-label={t("owner.refund.title")}
                     onChange={(e) => setRupeesInput(e.target.value)}
                     required
                     disabled={isSubmitting || attemptPending}

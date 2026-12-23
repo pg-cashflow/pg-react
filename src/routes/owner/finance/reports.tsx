@@ -56,14 +56,14 @@ export const FinanceReportsView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="report-period" className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="report-period" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Period
           </label>
           <select
             id="report-period"
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
+            className="h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
           >
             {periodOptions.map((p) => (
               <option key={p} value={p}>

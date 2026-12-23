@@ -58,7 +58,7 @@ describe("Phase 3 & 4A semantic accessibility regressions", () => {
   it("sets aria-current on active FinanceNav tab", () => {
     const src = readFileSync(join(ROOT, "components", "owner", "FinanceNav.tsx"), "utf8");
     expect(src).toContain('aria-current={isActive ? "page" : undefined}');
-    expect(src).toContain('aria-label="Finance sections"');
+    expect(src).toContain('aria-label={t("owner.finance.navLabel")}');
   });
 
   it("uses tabular numeric formatting (AmountBadge or t-amount) on all 9 Finance routes", () => {

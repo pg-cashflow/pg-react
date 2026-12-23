@@ -222,6 +222,7 @@ export const CreateStaffModal: React.FC<CreateStaffModalProps> = ({
             ) : (
               <select
                 value={payeeId}
+                aria-label={t("owner.staff.selectPayee")}
                 onChange={(e) => setPayeeId(e.target.value)}
                 required
                 className="w-full px-3 py-2 text-sm bg-surface-elevated border border-border rounded-xl text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"

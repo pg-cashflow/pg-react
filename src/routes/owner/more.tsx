@@ -120,41 +120,47 @@ export const MoreView: React.FC = () => {
             value={walkName}
             onChange={(e) => setWalkName(e.target.value)}
             placeholder="Name *"
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            aria-label="Tenant full name" // lint-allow-i18n
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <input
             value={walkPhone}
             onChange={(e) => setWalkPhone(e.target.value)}
             placeholder="Phone (optional)"
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            aria-label="Tenant phone number" // lint-allow-i18n
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <input
             value={walkRoom}
             onChange={(e) => setWalkRoom(e.target.value)}
             placeholder="Room"
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            aria-label="Room number" // lint-allow-i18n
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <input
             value={walkRent}
             onChange={(e) => setWalkRent(e.target.value)}
             placeholder="Rent ₹ *"
+            aria-label="Monthly rent in rupees" // lint-allow-i18n
             type="number"
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <input
             value={walkDue}
             onChange={(e) => setWalkDue(Number(e.target.value))}
+            aria-label="Due day of month" // lint-allow-i18n
             type="number"
             min={1}
             max={28}
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <input
             value={walkDeposit}
             onChange={(e) => setWalkDeposit(e.target.value)}
             placeholder="Deposit ₹ (optional)"
+            aria-label="Security deposit in rupees" // lint-allow-i18n
             type="number"
-            className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full px-3 py-2 bg-bg border border-border-control rounded-xl text-sm text-ink placeholder-ink-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <button
             type="submit"
@@ -174,6 +180,7 @@ export const MoreView: React.FC = () => {
         <input
           type="file"
           accept=".csv,text/csv"
+          aria-label="Import tenants CSV file" // lint-allow-i18n
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) importMutation.mutate(f);

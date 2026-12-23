@@ -156,6 +156,7 @@ export const AttendanceView: React.FC = () => {
             <input
               type="month"
               value={selectedMonth}
+              aria-label="Attendance month" // lint-allow-i18n
               onChange={(e) => setSelectedMonth(e.target.value)}
               className="bg-transparent text-text text-sm font-medium focus:outline-none"
             />

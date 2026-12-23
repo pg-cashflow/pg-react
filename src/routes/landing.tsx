@@ -120,7 +120,7 @@ export const LandingPage: React.FC = () => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent" />
             </span> */}
-            <Link to="/" className="t-h3 font-bold tracking-tight text-ink hover:text-accent transition-colors">
+            <Link to="/" className="inline-flex items-center min-h-[24px] t-h3 font-bold tracking-tight text-ink hover:text-accent-text transition-colors">
               PG Cashflow
             </Link>
             {/* <span className="hidden sm:inline-flex items-center rounded-full bg-accent-tint px-2 py-0.5 t-caption font-semibold text-accent border border-hairline">
@@ -129,10 +129,10 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-6 t-body-sm font-medium text-ink-muted">
-            <a href="#roles" className="hover:text-ink transition-colors">Portals</a>
-            <a href="#fundamentals" className="hover:text-ink transition-colors">The Ledger</a>
-            <a href="#verification" className="hover:text-ink transition-colors">ID Verification</a>
-            <a href="#security" className="hover:text-ink transition-colors">Security</a>
+            <a href="#roles" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Portals</a>
+            <a href="#fundamentals" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">The Ledger</a>
+            <a href="#verification" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">ID Verification</a>
+            <a href="#security" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Security</a>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -318,7 +318,7 @@ export const LandingPage: React.FC = () => {
                   <div className="mt-6 pt-4 border-t border-hairline">
                     <Link
                       to={role.ctaLink}
-                      className="inline-flex items-center gap-1.5 t-body-sm font-semibold text-accent hover:underline"
+                      className="inline-flex items-center min-h-[24px] gap-1.5 t-body-sm font-semibold text-accent-text hover:underline"
                     >
                       <span>{role.ctaText}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -466,15 +466,15 @@ export const LandingPage: React.FC = () => {
             <span className="t-body-sm text-ink-muted">· Built for Indian PGs and hostels.</span>
           </div>
 
-          <div className="flex items-center gap-6 t-caption font-medium text-ink-muted">
-            <Link to="/" className="hover:text-ink transition-colors">{t("join.pageTitle")}</Link>
-            <Link to="/login" className="hover:text-ink transition-colors">{t("landing.ownerLogin")}</Link>
-            <a href="#roles" className="hover:text-ink transition-colors">Portals</a>
-            <a href="#security" className="hover:text-ink transition-colors">Security</a>
-            <Link to="/terms" className="hover:text-ink transition-colors">Terms</Link>
-            <Link to="/privacy" className="hover:text-ink transition-colors">Privacy</Link>
-            <Link to="/refund-policy" className="hover:text-ink transition-colors">Refunds</Link>
-            <Link to="/contact" className="hover:text-ink transition-colors">Contact</Link>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2 t-caption font-medium text-ink-muted">
+            <Link to="/" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">{t("join.pageTitle")}</Link>
+            <Link to="/login" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">{t("landing.ownerLogin")}</Link>
+            <a href="#roles" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Portals</a>
+            <a href="#security" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Security</a>
+            <Link to="/terms" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Terms</Link>
+            <Link to="/privacy" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Privacy</Link>
+            <Link to="/refund-policy" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Refunds</Link>
+            <Link to="/contact" className="inline-flex items-center min-h-[24px] hover:text-ink transition-colors">Contact</Link>
           </div>
         </div>
       </footer>

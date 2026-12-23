@@ -291,13 +291,13 @@ function AddExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Category
           </label>
           <select
             value={categoryCode}
             onChange={(e) => setCategoryCode(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-medium focus:outline-none focus:ring-2 focus:ring-accent"
           >
             {CATEGORY_PRESETS.map((p) => (
               <option key={p.code} value={p.code}>
@@ -308,7 +308,7 @@ function AddExpenseModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Description
           </label>
           <input
@@ -316,13 +316,13 @@ function AddExpenseModal({
             placeholder="e.g. October Water Tanker supply"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+            <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Amount (₹)
             </label>
             <input
@@ -333,12 +333,12 @@ function AddExpenseModal({
               placeholder="0.00"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+            <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
               Date Incurred
             </label>
             <input
@@ -346,46 +346,46 @@ function AddExpenseModal({
               type="date"
               value={occurredAt}
               onChange={(e) => setOccurredAt(e.target.value)}
-              className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Vendor Name (Optional)
           </label>
           <input
             placeholder="e.g. Kaveri Water Supplies"
             value={vendorName}
             onChange={(e) => setVendorName(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         <div className="flex items-center gap-6 pt-1">
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink">
+          <label className="flex items-center gap-2 cursor-pointer t-label font-medium text-ink">
             <input
               type="checkbox"
               checked={emergency}
               onChange={(e) => setEmergency(e.target.checked)}
-              className="rounded border-hairline text-accent focus:ring-accent"
+              className="rounded border-border-control text-accent focus:ring-accent"
             />
             Emergency bypass
           </label>
 
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink">
+          <label className="flex items-center gap-2 cursor-pointer t-label font-medium text-ink">
             <input
               type="checkbox"
               checked={isRecurring}
               onChange={(e) => setIsRecurring(e.target.checked)}
-              className="rounded border-hairline text-accent focus:ring-accent"
+              className="rounded border-border-control text-accent focus:ring-accent"
             />
             Recurring monthly
           </label>
         </div>
 
-        {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
+        {error && <p role="alert" className="t-label text-danger font-medium">{error.message}</p>}
 
         <button
           type="submit"
@@ -436,13 +436,13 @@ function PayExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Payment Method
           </label>
           <select
             value={method}
             onChange={(e) => setMethod(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-medium focus:outline-none focus:ring-2 focus:ring-accent"
           >
             <option value="bank_transfer">{t("owner.finance.bankTransfer")}</option>
             <option value="upi">{t("owner.finance.upi")}</option>
@@ -452,7 +452,7 @@ function PayExpenseModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Amount Paid (₹)
           </label>
           <input
@@ -462,11 +462,11 @@ function PayExpenseModal({
             step="0.01"
             value={amountRupees}
             onChange={(e) => setAmountRupees(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
-        {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
+        {error && <p role="alert" className="t-label text-danger font-medium">{error.message}</p>}
 
         <button
           type="submit"
@@ -508,7 +508,7 @@ function VoidExpenseModal({
         }}
       >
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Reason for Voiding
           </label>
           <input
@@ -516,11 +516,11 @@ function VoidExpenseModal({
             placeholder="e.g. Duplicate bill, vendor cancelled order"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full h-11 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-danger"
+            className="w-full h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body focus:outline-none focus:ring-2 focus:ring-danger"
           />
         </div>
 
-        {error && <p className="text-xs text-danger font-medium">{error.message}</p>}
+        {error && <p role="alert" className="t-label text-danger font-medium">{error.message}</p>}
 
         <button
           type="submit"

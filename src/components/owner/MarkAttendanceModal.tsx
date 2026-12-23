@@ -210,6 +210,7 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
                     <input
                       type="text"
                       placeholder="Optional notes / reason..."
+                      aria-label={`Attendance notes for ${staff.name}`} // lint-allow-i18n
                       value={current.notes}
                       onChange={(e) => handleNotesChange(staff.id, e.target.value)}
                       className="w-full px-3 py-1.5 text-xs bg-surface border border-border rounded-lg text-text placeholder:text-text-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"

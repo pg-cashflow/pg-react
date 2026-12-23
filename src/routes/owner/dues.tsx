@@ -608,6 +608,7 @@ export const DuesView: React.FC = () => {
                 type="number"
                 readOnly
                 value={payAmountRupees}
+                aria-label={t("owner.dues.cashAmountLabel")}
                 className="w-full min-h-[44px] pl-9 pr-3.5 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body"
               />
             </div>

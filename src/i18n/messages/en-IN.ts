@@ -44,6 +44,10 @@ export const enIN = {
   "topbar.enabling": "Enabling...",
   "topbar.openMenu": "Open menu",
   "topbar.newProperty": "New Property",
+  "topbar.collapseSidebar": "Collapse sidebar",
+  "topbar.collapseSidebarTitle": "Collapse sidebar (expand on hover)",
+  "topbar.pinSidebar": "Pin sidebar",
+  "topbar.pinSidebarTitle": "Pin sidebar open",
 
   // Dashboard
   "dashboard.rentReminders": "Rent reminders",
@@ -1151,6 +1155,16 @@ export const enIN = {
   "owner.finance.colDebit": "Debit",
   "owner.finance.colCredit": "Credit",
   "owner.finance.colNetBalance": "Net Balance",
+  "owner.finance.navLabel": "Finance sections",
+  "owner.finance.nav.overview": "Overview",
+  "owner.finance.nav.expenses": "Expenses",
+  "owner.finance.nav.budgets": "Budgets",
+  "owner.finance.nav.capital": "Capital",
+  "owner.finance.nav.unappliedReceipts": "Unapplied Receipts",
+  "owner.finance.nav.refunds": "Refunds",
+  "owner.finance.nav.statements": "Statements",
+  "owner.finance.nav.reports": "Integrity Reports",
+  "owner.finance.nav.close": "Month Close",
 
   // Payout cooling off & notice keys
   "owner.payouts.coolingOffTitle": "Cooling-Off Period Active:",

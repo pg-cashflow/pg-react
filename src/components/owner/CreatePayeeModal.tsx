@@ -157,6 +157,7 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                 <select
                   required
                   value={tenantId}
+                  aria-label="Select tenant" // lint-allow-i18n
                   onChange={(e) => {
                     const tid = e.target.value;
                     setTenantId(tid);
@@ -241,9 +242,10 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                     type="text"
                     required
                     placeholder={t("owner.payees.bankAccountNumber")}
+                    aria-label={t("owner.payees.bankAccountNumber")}
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -251,16 +253,18 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                     type="text"
                     required
                     placeholder={t("owner.payees.ifscCode")}
+                    aria-label={t("owner.payees.ifscCode")}
                     value={ifsc}
                     onChange={(e) => setIfsc(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-xl text-ink text-sm uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                   <input
                     type="text"
                     placeholder={t("owner.payees.bankNameOptional")}
+                    aria-label={t("owner.payees.bankNameOptional")}
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                    className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                   />
                 </div>
               </div>
@@ -270,9 +274,10 @@ export const CreatePayeeModal: React.FC<CreatePayeeModalProps> = ({
                   type="text"
                   required
                   placeholder="name@okaxis or 9876543210@upi"
+                  aria-label="UPI VPA address" // lint-allow-i18n
                   value={upiVpa}
                   onChange={(e) => setUpiVpa(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-bg border border-hairline rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
+                  className="w-full px-3.5 py-2.5 bg-bg border border-border-control rounded-xl text-ink text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus-ring"
                 />
               </div>
             )}

@@ -50,14 +50,14 @@ export const FinanceOverviewView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="finance-period" className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
+          <label htmlFor="finance-period" className="t-label font-semibold text-ink-muted uppercase tracking-wider">
             Period
           </label>
           <select
             id="finance-period"
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-hairline bg-surface text-ink text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
+            className="h-11 px-3 rounded-[10px] border border-border-control bg-surface text-ink t-body font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
           >
             {periodOptions.map((p) => (
               <option key={p} value={p}>
@@ -87,8 +87,8 @@ export const FinanceOverviewView: React.FC = () => {
                     Operating Cash Flow
                   </span>
                   <div
-                    className={`p-2 rounded-xl ${
-                      isOcfPositive ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
+                    className={`p-2 rounded-[10px] ${
+                      isOcfPositive ? "bg-success-tint text-success" : "bg-danger-tint text-danger"
                     }`}
                   >
                     {isOcfPositive ? <TrendingUp size={18} /> : <TrendingDown size={18} />}
@@ -113,7 +113,7 @@ export const FinanceOverviewView: React.FC = () => {
                   <span className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
                     Rent Collected
                   </span>
-                  <div className="p-2 rounded-xl bg-accent-tint text-accent">
+                  <div className="p-2 rounded-[10px] bg-accent-tint text-accent-text">
                     <Coins size={18} />
                   </div>
                 </div>

@@ -18,6 +18,7 @@ import {
   requestUnappliedReceiptRefundOTP,
 } from "@/api/payments";
 import { FinanceNav } from "@/components/owner/FinanceNav";
+import { QueryState } from "@/components/shared/QueryState";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { formatPaise } from "@/lib/utils";
 import { formatApiError, useLocale } from "@/i18n";
@@ -231,32 +232,23 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
         ))}
       </div>
 
-      {receiptsQuery.isLoading ? (
-        <div className="p-8 bg-surface border border-hairline rounded-2xl flex items-center justify-center gap-2 text-sm text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>{t("owner.unapplied.loading")}</span>
-        </div>
-      ) : receiptsQuery.isError ? (
-        <div className="p-6 bg-danger/10 border border-danger/20 rounded-2xl flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm text-danger">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{formatApiError(receiptsQuery.error, t)}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => receiptsQuery.refetch()}
-            className="px-3.5 py-1.5 bg-surface border border-hairline rounded-xl text-xs font-semibold text-ink"
-          >
-            {t("owner.unapplied.retry")}
-          </button>
-        </div>
-      ) : receipts.length === 0 ? (
-        <div className="p-8 bg-surface border border-hairline rounded-2xl text-center space-y-2">
-          <CheckCircle2 className="w-8 h-8 text-success mx-auto" />
-          <p className="text-sm font-semibold text-ink">{t("owner.unapplied.emptyTitle")}</p>
-          <p className="text-xs text-ink-muted">{t("owner.unapplied.emptyDesc")}</p>
-        </div>
-      ) : (
+      <QueryState
+        isLoading={receiptsQuery.isLoading}
+        isError={receiptsQuery.isError}
+        error={
+          receiptsQuery.error
+            ? new Error(formatApiError(receiptsQuery.error, t))
+            : null
+        }
+        isEmpty={receipts.length === 0}
+        loadingMessage={t("owner.unapplied.loading")}
+        emptyMessage={t("owner.unapplied.emptyTitle")}
+        emptyAction={
+          <p className="t-caption text-ink-muted">{t("owner.unapplied.emptyDesc")}</p>
+        }
+        onRetry={() => receiptsQuery.refetch()}
+        isFetching={receiptsQuery.isFetching}
+      >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Receipt Queue */}
           <div className="lg:col-span-7 space-y-3">
@@ -278,12 +270,12 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="t-amount font-semibold text-ink">{formatPaise(item.amount_paise)}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`px-2 py-0.5 rounded-full t-label font-semibold ${
                             item.status === "held"
-                              ? "bg-warning/15 text-warning"
+                              ? "bg-warning-tint text-warning"
                               : item.status === "resolving"
-                                ? "bg-accent-tint text-accent"
-                                : "bg-success/15 text-success"
+                                ? "bg-accent-tint text-accent-text"
+                                : "bg-success-tint text-success"
                           }`}
                         >
                           {item.status}
@@ -346,8 +338,8 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
               )}
 
               {actionError && (
-                <div className="p-3 bg-danger/10 border border-danger/20 rounded-xl text-xs text-danger flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div role="alert" className="p-3 bg-danger-tint border border-danger/20 rounded-xl t-label text-danger flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden />
                   <span>{actionError}</span>
                 </div>
               )}
@@ -398,7 +390,7 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
 
                   {mode === "refund" && (
                     <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-ink">
+                      <label className="block t-label font-semibold text-ink">
                         {t("owner.unapplied.reasonLabel")}
                       </label>
                       <input
@@ -407,13 +399,13 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
                         onChange={(e) => setReason(e.target.value)}
                         placeholder={t("owner.unapplied.reasonPlaceholder")}
                         maxLength={100}
-                        className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-xs text-ink"
+                        className="w-full px-3 py-2 bg-bg border border-border-control rounded-[10px] t-body-sm text-ink"
                       />
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-ink">
+                    <label className="block t-label font-semibold text-ink">
                       {t("owner.unapplied.notesLabel")}
                     </label>
                     <input
@@ -422,7 +414,7 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder={t("owner.unapplied.notesPlaceholder")}
                       maxLength={255}
-                      className="w-full px-3 py-2 bg-bg border border-hairline rounded-xl text-xs text-ink"
+                      className="w-full px-3 py-2 bg-bg border border-border-control rounded-[10px] t-body-sm text-ink"
                     />
                   </div>
 
@@ -500,7 +492,7 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
             </div>
           )}
         </div>
-      )}
+      </QueryState>
     </div>
   );
 };

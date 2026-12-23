@@ -46,6 +46,10 @@ export const knIN: Record<MessageKey, string> = {
   "topbar.enabling": "ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
   "topbar.openMenu": "ಮೆನು ತೆರೆಯಿರಿ",
   "topbar.newProperty": "ಹೊಸ ಆಸ್ತಿ",
+  "topbar.collapseSidebar": "ಸೈಡ್‌ಬಾರ್ ಕುಗ್ಗಿಸಿ",
+  "topbar.collapseSidebarTitle": "ಸೈಡ್‌ಬಾರ್ ಕುಗ್ಗಿಸಿ (ಹೋವರ್‌ನಲ್ಲಿ ವಿಸ್ತರಿಸುತ್ತದೆ)",
+  "topbar.pinSidebar": "ಸೈಡ್‌ಬಾರ್ ಪಿನ್ ಮಾಡಿ",
+  "topbar.pinSidebarTitle": "ಸೈಡ್‌ಬಾರ್ ತೆರೆದು ಪಿನ್ ಮಾಡಿ",
 
   // Dashboard
   "dashboard.rentReminders": "ಬಾಡಿಗೆ ಜ್ಞಾಪನೆಗಳು",
@@ -1155,6 +1159,16 @@ export const knIN: Record<MessageKey, string> = {
   "owner.finance.colDebit": "ಡೆಬಿಟ್",
   "owner.finance.colCredit": "ಕ್ರೆಡಿಟ್",
   "owner.finance.colNetBalance": "ನಿವ್ವಳ ಬಾಕಿ",
+  "owner.finance.navLabel": "ಹಣಕಾಸು ವಿಭಾಗಗಳು",
+  "owner.finance.nav.overview": "ಅವಲೋಕನ",
+  "owner.finance.nav.expenses": "ವೆಚ್ಚಗಳು",
+  "owner.finance.nav.budgets": "ಬಜೆಟ್‌ಗಳು",
+  "owner.finance.nav.capital": "ಬಂಡವಾಳ",
+  "owner.finance.nav.unappliedReceipts": "ಅನ್ವಯಿಸದ ರಸೀದಿಗಳು",
+  "owner.finance.nav.refunds": "ಮರುಪಾವತಿಗಳು",
+  "owner.finance.nav.statements": "ಹೇಳಿಕೆಗಳು",
+  "owner.finance.nav.reports": "ಸಮಗ್ರತೆ ವರದಿಗಳು",
+  "owner.finance.nav.close": "ತಿಂಗಳ ಮುಕ್ತಾಯ",
 
   // Payout cooling off & notice keys
   "owner.payouts.coolingOffTitle": "ಕೂಲಿಂಗ್-ಆಫ್ ಅವಧಿ ಸಕ್ರಿಯವಾಗಿದೆ:",

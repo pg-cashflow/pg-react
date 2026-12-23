@@ -15,7 +15,8 @@ Single source of truth for tokens, type, spacing, and QA. New screens **compose*
 
 - Use `--accent-text` (`text-accent-text`) for foreground accent text/icons so light-mode Tenant marigold (`#E8A324`, 2.17:1) automatically resolves to `#8F5D06` (5.37:1). Reserve `bg-accent text-accent-contrast` for filled primary buttons — never hardcode `text-white`.
 - Use `--border-control` (`border-border-control`) on interactive form controls (`<input>`, `<select>`, `<textarea>`, outline buttons) for WCAG 1.4.11 ≥ 3:1 non-text contrast. Reserve `--hairline` for decorative dividers and card surfaces.
-- Use `.t-*` typography classes for Indic script parity (`te-IN`, `ta-IN`, `kn-IN` scaling rules in `src/index.css` target `.t-body`, `.t-body-sm`, `.t-caption`, `.t-micro`).
+- Use `.t-*` typography classes for Indic script parity (`te-IN`, `ta-IN`, `kn-IN` scaling rules in `src/index.css` target `.t-body`, `.t-body-sm`, `.t-table`, `.t-caption`, `.t-label`, `.t-micro`).
+- Surface semantics: `--bg` (page canvas / recessed input wells), `--surface` (primary cards / modals), `--surface-muted` (subdued surfaces / table headers / hover states over `--surface`), `--surface-elevated` (reserved only for genuinely raised layers — **do not** use legacy `bg-surface-elevated` alias; see `docs/audits/SURFACE_ELEVATED_MATRIX.md`).
 
 Status colors (paid / pending / partial / overdue / waived) are **money only**, never decoration.
 
@@ -24,12 +25,13 @@ Status colors (paid / pending / partial / overdue / waived) are **money only**, 
 | Class            | Size / leading | Weight | Family            |
 | ---------------- | -------------- | ------ | ----------------- |
 | `.t-display`     | 28 / 34        | 700    | Plex Sans         |
+| `.t-page-title`  | 18 / 24        | 700    | Plex Sans (shell `<h1>` decoupled from marketing size) |
 | `.t-h1`          | 22 / 28        | 700    | Plex Sans         |
 | `.t-h2`          | 18 / 24        | 700    | Plex Sans         |
 | `.t-h3`          | 16 / 22        | 600    | Plex Sans         |
 | `.t-body`        | 14 / 20        | 400    | Plex Sans         |
-| `.t-body-sm`     | 13 / 18        | 400    | Plex Sans         |
-| `.t-caption`     | 12 / 16        | 500    | Plex Sans         |
+| `.t-body-sm`, `.t-table` | 13 / 18 | 400   | Plex Sans (dense non-amount table cells) |
+| `.t-caption`, `.t-label` | 12 / 16 | 500   | Plex Sans (form labels & field descriptors) |
 | `.t-amount`      | 15 / 20        | 500    | Plex Mono tabular |
 | `.t-amount-lg`   | 26 / 30        | 500    | Plex Mono         |
 | `.t-code`        | 14 / 20        | 400    | Plex Mono         |
