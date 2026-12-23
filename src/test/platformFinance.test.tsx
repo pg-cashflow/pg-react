@@ -34,6 +34,15 @@ async function renderWithQuery(ui: React.ReactElement) {
   });
 }
 
+async function waitForAct(assertion: () => void) {
+  await vi.waitFor(async () => {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    assertion();
+  });
+}
+
 function setInputValue(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const proto =
     el instanceof HTMLTextAreaElement
@@ -134,7 +143,7 @@ describe("Phase 3 Platform Finance UI", () => {
       nextBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(listSpy).toHaveBeenCalledWith({
         status: "dead_letter",
         limit: 50,
@@ -169,7 +178,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       inspectBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("refund:rf-101");
     });
 
@@ -186,7 +195,7 @@ describe("Phase 3 Platform Finance UI", () => {
       reconcileBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(reconcileSpy).toHaveBeenCalledWith(101, {
         reason: "Checking Cashfree status",
         expected_fence_token: 3,
@@ -217,7 +226,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       inspectBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Confirm Requeue");
     });
 
@@ -242,7 +251,7 @@ describe("Phase 3 Platform Finance UI", () => {
       requeueBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(requeueSpy).toHaveBeenCalledWith(101, {
         reason: "Attempt requeue after 404",
         confirm: true,
@@ -293,7 +302,7 @@ describe("Phase 3 Platform Finance UI", () => {
       excTab.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("item-exc-1");
     });
 
@@ -306,7 +315,7 @@ describe("Phase 3 Platform Finance UI", () => {
       createProposalBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Submit Proposal");
     });
 
@@ -328,7 +337,7 @@ describe("Phase 3 Platform Finance UI", () => {
       submitBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(createCaseSpy).toHaveBeenCalledWith("item-exc-1", {
         proposed_status: "settled",
         utr: "UTR998877",
@@ -396,7 +405,7 @@ describe("Phase 3 Platform Finance UI", () => {
       reconTab.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("case-1");
     });
 
@@ -407,7 +416,7 @@ describe("Phase 3 Platform Finance UI", () => {
       inspectBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Approve Case");
       expect(container.textContent).toContain("Case Lifecycle History");
       expect(container.textContent).toContain("proposal_created");
@@ -420,7 +429,7 @@ describe("Phase 3 Platform Finance UI", () => {
       approveBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(approveSpy).toHaveBeenCalledWith("case-1", undefined);
       expect(container.textContent).toContain("Reconciliation case approved.");
     });
@@ -470,7 +479,7 @@ describe("Phase 3 Platform Finance UI", () => {
       tabBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("bcase-1");
       expect(container.textContent).toContain("batch-100");
     });
@@ -482,7 +491,7 @@ describe("Phase 3 Platform Finance UI", () => {
       inspectBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("abc123snapshothash");
       expect(container.textContent).toContain("ticket:FIN-42");
       expect(container.textContent).toContain("Approve Batch Release");
@@ -495,7 +504,7 @@ describe("Phase 3 Platform Finance UI", () => {
       approveBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(approveSpy).toHaveBeenCalledWith("bcase-1", undefined);
       expect(container.textContent).toContain("Payout batch approved and signed for release.");
     });
@@ -534,7 +543,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       tabBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("bcase-2");
     });
 
@@ -544,7 +553,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       inspectBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Reject Case");
     });
 
@@ -563,7 +572,7 @@ describe("Phase 3 Platform Finance UI", () => {
       rejectBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(rejectSpy).toHaveBeenCalledWith("bcase-2", "Mismatch in total");
       expect(container.textContent).toContain("Batch approval case rejected.");
     });
@@ -616,7 +625,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       tabBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Propose Batch Approval");
     });
 
@@ -626,7 +635,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       proposeBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("PB-2026-003");
     });
 
@@ -652,7 +661,7 @@ describe("Phase 3 Platform Finance UI", () => {
       submitBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(createSpy).toHaveBeenCalledWith("batch-300", {
         notes: "Checked bank details",
         evidence_ref: "ticket:FIN-300",
@@ -695,7 +704,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       tabBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("bcase-self");
     });
 
@@ -705,7 +714,7 @@ describe("Phase 3 Platform Finance UI", () => {
     await act(async () => {
       inspectBtn.click();
     });
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("Approve Batch Release");
     });
 
@@ -716,7 +725,7 @@ describe("Phase 3 Platform Finance UI", () => {
       approveBtn.click();
     });
 
-    await vi.waitFor(() => {
+    await waitForAct(() => {
       expect(container.textContent).toContain("maker cannot approve own batch approval case");
       expect(container.textContent).not.toContain(
         "Payout batch approved and signed for release."

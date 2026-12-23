@@ -12,11 +12,7 @@ export default defineConfig({
     ...(nodeMajor >= 25
       ? {
           pool: "forks" as const,
-          poolOptions: {
-            forks: {
-              execArgv: ["--no-experimental-webstorage"],
-            },
-          },
+          execArgv: ["--no-experimental-webstorage"],
         }
       : {}),
     env: {
