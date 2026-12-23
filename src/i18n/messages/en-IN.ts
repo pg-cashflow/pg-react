@@ -471,7 +471,6 @@ export const enIN = {
   "error.join.notAwaitingAssignment": "Join request is not awaiting room assignment.",
   "error.slot.room_full": "Selected room is at full capacity.",
   "error.slot.roomFull": "Selected room is at full capacity.",
-  "error.onboarding.room_master_missing": "Property room configuration is incomplete.",
   "error.onboarding.roomMasterMissing": "Property room configuration is incomplete.",
   "error.onboarding.settingsInvalid": "Onboarding settings are invalid.",
   "error.slot.inviteNotOpen": "Invite link is closed or revoked.",
@@ -767,7 +766,6 @@ export const enIN = {
   "query.refetching": "Refetching…",
 
   // KYC Error & Reason Codes
-  "error.kyc.aadhaar_verify_failed": "Aadhaar verification failed. Please try again.",
   "error.kyc.no_consent": "DPDP consent is required before identity verification.",
   "error.kyc.already_verified": "Your identity is already verified.",
   "error.kyc.in_flight": "Verification is already in progress. Please wait.",

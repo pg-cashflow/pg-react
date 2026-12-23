@@ -474,7 +474,6 @@ export const taIN: Record<MessageKey, string> = {
   "error.join.notAwaitingAssignment": "சேர்க்கை கோரிக்கை அறை ஒதுக்கீட்டிற்காக காத்திருக்கவில்லை.",
   "error.slot.room_full": "தேர்ந்தெடுக்கப்பட்ட அறையில் இடமில்லை.",
   "error.slot.roomFull": "தேர்ந்தெடுக்கப்பட்ட அறையில் இடமில்லை.",
-  "error.onboarding.room_master_missing": "சொத்து அறை கட்டமைப்பு முழுமையடையவில்லை.",
   "error.onboarding.roomMasterMissing": "சொத்து அறை கட்டமைப்பு முழுமையடையவில்லை.",
   "error.onboarding.settingsInvalid": "சேர்க்கை அமைப்புகள் தவறானவை.",
   "error.slot.inviteNotOpen": "அழைப்பு இணைப்பு மூடப்பட்டது அல்லது ரத்து செய்யப்பட்டது.",
@@ -770,7 +769,6 @@ export const taIN: Record<MessageKey, string> = {
   "query.refetching": "மீண்டும் ஏற்றுகிறது…",
 
   // KYC Error & Reason Codes
-  "error.kyc.aadhaar_verify_failed": "ஆதார் சரிபார்ப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
   "error.kyc.no_consent": "அடையாள சரிபார்ப்புக்கு முன் DPDP ஒப்புதல் தேவை.",
   "error.kyc.already_verified": "உங்கள் அடையாளம் ஏற்கனவே சரிபார்க்கப்பட்டது.",
   "error.kyc.in_flight": "சரிபார்ப்பு ஏற்கனவே செயல்பாட்டில் உள்ளது. காத்திருக்கவும்.",

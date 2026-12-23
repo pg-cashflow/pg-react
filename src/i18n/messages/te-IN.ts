@@ -474,7 +474,6 @@ export const teIN: Record<MessageKey, string> = {
   "error.join.notAwaitingAssignment": "చేరిక అభ్యర్థన గది కేటాయింపు కోసం వేచి లేదు.",
   "error.slot.room_full": "ఎంచుకున్న గది పూర్తిగా నిండిపోయింది.",
   "error.slot.roomFull": "ఎంచుకున్న గది పూర్తిగా నిండిపోయింది.",
-  "error.onboarding.room_master_missing": "ప్రాపర్టీ గదుల కాన్ఫిగరేషన్ అసంపూర్తిగా ఉంది.",
   "error.onboarding.roomMasterMissing": "ప్రాపర్టీ గదుల కాన్ఫిగరేషన్ అసంపూర్తిగా ఉంది.",
   "error.onboarding.settingsInvalid": "చేరిక సెట్టింగ్‌లు చెల్లవు.",
   "error.slot.inviteNotOpen": "ఆహ్వాన లింక్ మూసివేయబడింది లేదా రద్దు చేయబడింది.",
@@ -770,7 +769,6 @@ export const teIN: Record<MessageKey, string> = {
   "query.refetching": "మళ్లీ లోడ్ చేస్తోంది…",
 
   // KYC Error & Reason Codes
-  "error.kyc.aadhaar_verify_failed": "ఆధార్ ధృవీకరణ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "error.kyc.no_consent": "గుర్తింపు ధృవీకరణకు ముందు DPDP సమ్మతి అవసరం.",
   "error.kyc.already_verified": "మీ గుర్తింపు ఇప్పటికే ధృవీకరించబడింది.",
   "error.kyc.in_flight": "ధృవీకరణ ఇప్పటికే ప్రాసెస్‌లో ఉంది. దయచేసి వేచి ఉండండి.",

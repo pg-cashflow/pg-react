@@ -475,7 +475,6 @@ export const knIN: Record<MessageKey, string> = {
   "error.join.notAwaitingAssignment": "ಸೇರ್ಪಡೆ ವಿನಂತಿಯು ಕೊಠಡಿ ಹಂಚಿಕೆಗೆ ಕಾಯುತ್ತಿಲ್ಲ.",
   "error.slot.room_full": "ಆಯ್ಕೆಮಾಡಿದ ಕೊಠಡಿಯು ಪೂರ್ಣ ಸಾಮರ್ಥ್ಯದಲ್ಲಿದೆ.",
   "error.slot.roomFull": "ಆಯ್ಕೆಮಾಡಿದ ಕೊಠಡಿಯು ಪೂರ್ಣ ಸಾಮರ್ಥ್ಯದಲ್ಲಿದೆ.",
-  "error.onboarding.room_master_missing": "ಆಸ್ತಿ ಕೊಠಡಿ ಸಂರಚನೆಯು ಅಪೂರ್ಣವಾಗಿದೆ.",
   "error.onboarding.roomMasterMissing": "ಆಸ್ತಿ ಕೊಠಡಿ ಸಂರಚನೆಯು ಅಪೂರ್ಣವಾಗಿದೆ.",
   "error.onboarding.settingsInvalid": "ನೋಂದಣಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಅಮಾನ್ಯವಾಗಿವೆ.",
   "error.slot.inviteNotOpen": "ಆಹ್ವಾನ ಲಿಂಕ್ ಮುಚ್ಚಲಾಗಿದೆ ಅಥವಾ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.",
@@ -771,7 +770,6 @@ export const knIN: Record<MessageKey, string> = {
   "query.refetching": "ಮತ್ತೆ ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
 
   // KYC Error & Reason Codes
-  "error.kyc.aadhaar_verify_failed": "ಆಧಾರ್ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "error.kyc.no_consent": "ಗುರುತು ಪರಿಶೀಲನೆಗೆ ಮುಂಚಿತವಾಗಿ DPDP ಸಮ್ಮತಿ ಅಗತ್ಯವಿದೆ.",
   "error.kyc.already_verified": "ನಿಮ್ಮ ಗುರುತನ್ನು ಈಗಾಗಲೇ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.",
   "error.kyc.in_flight": "ಪರಿಶೀಲನೆ ಈಗಾಗಲೇ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ. ದಯವಿಟ್ಟು ಕಾಯಿರಿ.",
