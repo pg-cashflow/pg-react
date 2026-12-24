@@ -128,13 +128,74 @@ export const createTenantReferral = (body: { phone: string; name: string }): Pro
 // --- Manager / Warden API Endpoints ---
 // ==========================================
 
+export interface ManagerCapabilitiesResponse {
+  capabilities: string[];
+  is_owner?: boolean;
+}
+
+export interface ManagerRoomOption {
+  id: string;
+  label: string;
+  floor_id: string;
+  room_number: string;
+}
+
+export interface ManagerFloorOption {
+  id: string;
+  label: string;
+}
+
+export interface ManagerViolationTenantOption {
+  id: string;
+  full_name: string;
+  room_label: string;
+}
+
+export const getManagerCapabilities = (propertyId: string): Promise<ManagerCapabilitiesResponse> =>
+  apiFetch<ManagerCapabilitiesResponse>(
+    `/manager/me/capabilities?property_id=${encodeURIComponent(propertyId)}`,
+    { headers: { "X-Property-ID": propertyId } }
+  );
+
+export const listManagerRooms = async (propertyId: string): Promise<ManagerRoomOption[]> => {
+  const data = await apiFetch<{ rooms: ManagerRoomOption[] }>(
+    `/manager/rooms?property_id=${encodeURIComponent(propertyId)}`,
+    { headers: { "X-Property-ID": propertyId } }
+  );
+  return data.rooms || [];
+};
+
+export const listManagerFloors = async (propertyId: string): Promise<ManagerFloorOption[]> => {
+  const data = await apiFetch<{ floors: ManagerFloorOption[] }>(
+    `/manager/floors?property_id=${encodeURIComponent(propertyId)}`,
+    { headers: { "X-Property-ID": propertyId } }
+  );
+  return data.floors || [];
+};
+
+export const searchManagerViolationTenants = async (
+  propertyId: string,
+  q: string
+): Promise<ManagerViolationTenantOption[]> => {
+  const trimmed = q.trim();
+  if (Array.from(trimmed).length < 2) return [];
+  const params = new URLSearchParams({ property_id: propertyId, q: trimmed });
+  const data = await apiFetch<{ tenants: ManagerViolationTenantOption[] }>(
+    `/manager/violation-tenants?${params.toString()}`,
+    { headers: { "X-Property-ID": propertyId } }
+  );
+  return data.tenants || [];
+};
+
 export const getManagerKitchenHeadcount = (
   propertyId: string,
   date?: string
 ): Promise<{ headcount: HeadcountReport }> => {
   const q = new URLSearchParams({ property_id: propertyId });
   if (date) q.append("date", date);
-  return apiFetch<{ headcount: HeadcountReport }>(`/manager/kitchen/headcount?${q.toString()}`);
+  return apiFetch<{ headcount: HeadcountReport }>(`/manager/kitchen/headcount?${q.toString()}`, {
+    headers: { "X-Property-ID": propertyId },
+  });
 };
 
 export interface SubmitInspectionPayload {
@@ -175,10 +236,12 @@ export const listManagerInspections = async (propertyId: string): Promise<Inspec
 
 export const resolveInspectionItem = (
   itemId: string,
-  status: "upheld" | "overturned"
+  status: "upheld" | "overturned",
+  propertyId?: string
 ): Promise<{ status: string; resolution: string }> =>
   apiFetch<{ status: string; resolution: string }>(`/manager/inspections/items/${itemId}/resolve`, {
     method: "POST",
+    headers: propertyId ? { "X-Property-ID": propertyId } : undefined,
     body: JSON.stringify({ status }),
   });
 
@@ -215,22 +278,31 @@ export const listManagerHazards = async (
 
 export const resolveManagerHazard = (
   hazardId: string,
-  status: "resolved" | "rejected" = "resolved"
-): Promise<{ status: string }> =>
-  apiFetch<{ status: string }>(`/manager/hazards/${hazardId}/resolve`, {
-    method: "POST",
-    body: JSON.stringify({ status }),
-  });
+  status: "resolved" | "rejected" = "resolved",
+  propertyId?: string
+): Promise<{ status: string; already_resolved?: boolean; already_terminal?: boolean }> =>
+  apiFetch<{ status: string; already_resolved?: boolean; already_terminal?: boolean }>(
+    `/manager/hazards/${hazardId}/resolve`,
+    {
+      method: "POST",
+      headers: propertyId ? { "X-Property-ID": propertyId } : undefined,
+      body: JSON.stringify({ status }),
+    }
+  );
 
-export const logManagerViolation = (body: {
-  tenant_id: string;
-  rule_code: string;
-  severity: "safety" | "lifestyle";
-  description: string;
-  evidence_base64?: string;
-}): Promise<{ violation: Violation }> =>
+export const logManagerViolation = (
+  body: {
+    tenant_id: string;
+    rule_code: string;
+    severity: "safety" | "lifestyle";
+    description: string;
+    evidence_base64?: string;
+  },
+  propertyId?: string
+): Promise<{ violation: Violation }> =>
   apiFetch<{ violation: Violation }>("/manager/violations", {
     method: "POST",
+    headers: propertyId ? { "X-Property-ID": propertyId } : undefined,
     body: JSON.stringify(body),
   });
 

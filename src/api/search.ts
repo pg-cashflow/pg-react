@@ -17,7 +17,7 @@ export interface SearchResult {
   id: string;
   title: string;
   subtitle: string;
-  path: string;
+  path?: string;
 }
 
 export interface SearchResponse {

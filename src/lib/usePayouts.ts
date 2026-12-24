@@ -10,12 +10,9 @@ import {
   listPayoutBatches,
   getPayoutBatch,
   createPayoutBatch,
-  requestPayoutBatchOTP,
-  approvePayoutBatch,
   dispatchPayoutBatch,
   type CreatePayeeInput,
 } from "@/api/payouts";
-import type { ApprovePayoutBatchInput } from "@pg/types";
 
 export function usePayees() {
   return useQuery({
@@ -109,24 +106,6 @@ export function useCreatePayoutBatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.unbatchedPayoutItems });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payoutBatches });
-    },
-  });
-}
-
-export function useRequestPayoutBatchOTP() {
-  return useMutation({
-    mutationFn: (batchId: string) => requestPayoutBatchOTP(batchId),
-  });
-}
-
-export function useApprovePayoutBatch() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ batchId, input }: { batchId: string; input: ApprovePayoutBatchInput }) =>
-      approvePayoutBatch(batchId, input),
-    onSuccess: (_, { batchId }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payoutBatches });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payoutBatch(batchId) });
     },
   });
 }

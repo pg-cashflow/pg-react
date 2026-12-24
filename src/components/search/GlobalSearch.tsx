@@ -7,6 +7,87 @@ import { searchGlobal, type SearchResult } from "@/api/search";
 import { filterNavItems, navItemsForRole, type NavIndexItem } from "@/lib/navIndex";
 import { useLocale } from "@/i18n";
 
+function isSafeRelativePath(path: string): boolean {
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return false;
+  if (path.includes("\\")) return false;
+  // Reject ASCII control characters.
+  for (let i = 0; i < path.length; i++) {
+    const code = path.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return false;
+  }
+  return true;
+}
+
+/**
+ * Deterministic role-aware route resolver for API search results.
+ * Backend /api/search omits `path`; deriving the route here guarantees no `/undefined` 404s,
+ * rejects backslashes/control chars/external URLs, and never silently falls back to an
+ * unrelated screen for unsupported entity types.
+ */
+export function resolveSearchResultPath(role: UserRole, item: SearchResult): string | null {
+  const candidate = item.path?.trim();
+  if (candidate && isSafeRelativePath(candidate)) {
+    return candidate;
+  }
+  switch (role) {
+    case "owner":
+      switch (item.type) {
+        case "tenant":
+          return "/owner/tenants";
+        case "due":
+          return "/owner/dues";
+        case "payment":
+          return "/owner/payments";
+        case "payment_report":
+          return "/owner/reports";
+        case "join_request":
+          return "/owner/joins";
+        case "event":
+          return "/owner/events";
+        case "document":
+          return "/owner/kyc";
+        case "inspection":
+        case "hazard":
+        case "violation":
+          return "/owner/facility";
+        default:
+          return null;
+      }
+    case "manager":
+      switch (item.type) {
+        case "inspection":
+          return item.id ? `/manager/inspections/${encodeURIComponent(item.id)}` : "/manager/inspections";
+        case "hazard":
+          return "/manager/hazards";
+        case "violation":
+          return "/manager/violations";
+        default:
+          // Do not silently dump unsupported manager search hits (e.g. `tenant`) onto /manager/kitchen.
+          return null;
+      }
+    case "tenant":
+      switch (item.type) {
+        case "due":
+          return "/tenant/dues";
+        case "payment":
+        case "payment_report":
+          return "/tenant/payments";
+        case "document":
+          return "/tenant/profile";
+        case "inspection":
+        case "hazard":
+        case "violation":
+          return "/tenant/community";
+        default:
+          return null;
+      }
+    case "platform_ops":
+      return "/platform/finance";
+    default:
+      return null;
+  }
+}
+
 const DEBOUNCE_MS = 200;
 
 interface GlobalSearchProps {
@@ -81,9 +162,11 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ role }) => {
   }, [open, openPalette, closePalette]);
 
   const go = (row: PaletteRow) => {
-    const path = row.kind === "nav" ? row.item.path : row.item.path;
+    const rawPath = row.kind === "nav" ? row.item.path : resolveSearchResultPath(role, row.item);
     closePalette();
-    const u = new URL(path, window.location.origin);
+    if (!rawPath || !rawPath.startsWith("/") || rawPath.startsWith("//")) return;
+    const u = new URL(rawPath, window.location.origin);
+    if (u.origin !== window.location.origin) return;
     const search: Record<string, string> = {};
     u.searchParams.forEach((v, k) => {
       search[k] = v;

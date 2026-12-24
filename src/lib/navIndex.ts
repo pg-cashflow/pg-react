@@ -16,6 +16,8 @@ const OWNER_NAV: NavIndexItem[] = [
   { id: "nav-tenants", title: "Tenants", path: "/owner/tenants", keywords: "roster rooms" },
   { id: "nav-dues", title: "Dues", path: "/owner/dues", keywords: "rent billing" },
   { id: "nav-payments", title: "Payments", path: "/owner/payments", keywords: "collections upi" },
+  { id: "nav-payouts", title: "Payouts", path: "/owner/payouts", keywords: "bank batch payee transfer" },
+  { id: "nav-attendance", title: "Attendance", path: "/owner/attendance", keywords: "staff payroll leave" },
   { id: "nav-recon", title: "Reconciliation", path: "/owner/reconciliation", keywords: "ledger period" },
   { id: "nav-finance", title: "Finance & Ledger", path: "/owner/finance", keywords: "accounting expenses budgets statements capital p&l balance sheet close tie-out" },
   { id: "nav-unapplied", title: "Unapplied Receipts", path: "/owner/finance/unapplied-receipts", keywords: "cashfree suspense quarantine credit refund" },
@@ -44,6 +46,10 @@ const TENANT_NAV: NavIndexItem[] = [
   { id: "nav-tenant-profile", title: "Profile", path: "/tenant/profile", keywords: "kyc aadhaar" },
 ];
 
+const PLATFORM_NAV: NavIndexItem[] = [
+  { id: "nav-platform-finance", title: "Platform Finance", path: "/platform/finance", keywords: "payouts refunds reconciliation approval cases" },
+];
+
 export function navItemsForRole(role: UserRole): NavIndexItem[] {
   switch (role) {
     case "owner":
@@ -52,6 +58,8 @@ export function navItemsForRole(role: UserRole): NavIndexItem[] {
       return MANAGER_NAV;
     case "tenant":
       return TENANT_NAV;
+    case "platform_ops":
+      return PLATFORM_NAV;
     default:
       return [];
   }

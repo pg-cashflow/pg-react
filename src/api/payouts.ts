@@ -5,8 +5,6 @@ import type {
   PayoutItem,
   PayoutExceptionItem,
   ReconcilePlatformPayoutItemInput,
-  ApprovePayoutBatchInput,
-  RequestPayoutBatchOTPResponse,
   PayeeType,
   TenantDeparture,
 } from "@pg/types";
@@ -105,31 +103,6 @@ export const createPayoutBatch = async (notes?: string): Promise<{ batch: Payout
     method: "POST",
     body: JSON.stringify({ notes }),
   });
-};
-
-export const requestPayoutBatchOTP = async (
-  batchId: string
-): Promise<RequestPayoutBatchOTPResponse> => {
-  return apiFetch<RequestPayoutBatchOTPResponse>(
-    `/owner/payouts/batches/${batchId}/approve/request-otp`,
-    {
-      method: "POST",
-      body: "{}",
-    }
-  );
-};
-
-export const approvePayoutBatch = async (
-  batchId: string,
-  input: ApprovePayoutBatchInput
-): Promise<{ batch: PayoutBatch; approval_mode: string }> => {
-  return apiFetch<{ batch: PayoutBatch; approval_mode: string }>(
-    `/owner/payouts/batches/${batchId}/approve`,
-    {
-      method: "POST",
-      body: JSON.stringify(input),
-    }
-  );
 };
 
 export const dispatchPayoutBatch = async (

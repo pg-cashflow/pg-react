@@ -90,6 +90,7 @@ const LazyAppShell = React.lazy(() =>
 const LazyTenantShell = React.lazy(() =>
   safeImport(() => import("@/components/layout/TenantShell").then((m) => ({ default: m.TenantShell })))
 );
+import { RequireManagerCapability } from "@/components/layout/ManagerCapabilityContext";
 const LazyManagerShell = React.lazy(() =>
   safeImport(() => import("@/components/layout/ManagerShell").then((m) => ({ default: m.ManagerShell })))
 );
@@ -269,7 +270,19 @@ export function RequireJoin() {
   const navigate = useNavigate();
   useEffect(() => {
     if (isLoading) return;
-    if (!isAuthenticated) navigate({ to: "/landing", replace: true });
+    if (!isAuthenticated) {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const incoming = (params.get("code") || params.get("invite") || "").trim().toUpperCase();
+        if (incoming) {
+          // Forward unvalidated code to InvitePage (`/`) for backend verification
+          // instead of persisting an unverified token into localStorage.
+          navigate({ to: "/", search: { code: incoming } as Record<string, string>, replace: true });
+          return;
+        }
+      }
+      navigate({ to: "/landing", replace: true });
+    }
     else if (role === "owner") navigate({ to: "/owner/dashboard", replace: true });
     else if (role === "manager") navigate({ to: "/manager/kitchen", replace: true });
     else if (!isPendingJoin) navigate({ to: "/tenant", replace: true });
@@ -695,37 +708,65 @@ const managerIndex = createRoute({
 const managerKitchen = createRoute({
   getParentRoute: () => managerRoute,
   path: "/kitchen",
-  component: KitchenHeadcountView,
+  component: () => (
+    <RequireManagerCapability anyOf={["kitchen.headcount"]}>
+      <KitchenHeadcountView />
+    </RequireManagerCapability>
+  ),
 });
 const managerInspections = createRoute({
   getParentRoute: () => managerRoute,
   path: "/inspections",
-  component: InspectionsListView,
+  component: () => (
+    <RequireManagerCapability anyOf={["inspections.write"]}>
+      <InspectionsListView />
+    </RequireManagerCapability>
+  ),
 });
 const managerInspectionNew = createRoute({
   getParentRoute: () => managerRoute,
   path: "/inspections/new",
-  component: InspectionNewView,
+  component: () => (
+    <RequireManagerCapability anyOf={["inspections.write"]}>
+      <InspectionNewView />
+    </RequireManagerCapability>
+  ),
 });
 const managerInspectionDetail = createRoute({
   getParentRoute: () => managerRoute,
   path: "/inspections/$id",
-  component: InspectionDetailView,
+  component: () => (
+    <RequireManagerCapability anyOf={["inspections.write"]}>
+      <InspectionDetailView />
+    </RequireManagerCapability>
+  ),
 });
 const managerMeters = createRoute({
   getParentRoute: () => managerRoute,
   path: "/meters",
-  component: MetersView,
+  component: () => (
+    <RequireManagerCapability anyOf={["meters.write"]}>
+      <MetersView />
+    </RequireManagerCapability>
+  ),
 });
 const managerHazards = createRoute({
   getParentRoute: () => managerRoute,
   path: "/hazards",
-  component: HazardsView,
+  component: () => (
+    <RequireManagerCapability anyOf={["complaints.respond", "inspections.write"]}>
+      <HazardsView />
+    </RequireManagerCapability>
+  ),
 });
 const managerHazardDetail = createRoute({
   getParentRoute: () => managerRoute,
   path: "/hazards/$id",
-  component: HazardsView,
+  component: () => (
+    <RequireManagerCapability anyOf={["complaints.respond", "inspections.write"]}>
+      <HazardsView />
+    </RequireManagerCapability>
+  ),
 });
 const managerProfile = createRoute({
   getParentRoute: () => managerRoute,
@@ -735,7 +776,11 @@ const managerProfile = createRoute({
 const managerViolations = createRoute({
   getParentRoute: () => managerRoute,
   path: "/violations",
-  component: ViolationsView,
+  component: () => (
+    <RequireManagerCapability anyOf={["inspections.write"]}>
+      <ViolationsView />
+    </RequireManagerCapability>
+  ),
 });
 
 const platformRoute = createRoute({

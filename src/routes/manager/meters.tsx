@@ -3,8 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { QueryErrorBanner } from "@/components/shared/QueryState";
 import { useAuth } from "@/auth/context";
 import {
-  listOwnerFloors,
-  listOwnerRooms,
+  listManagerFloors,
+  listManagerRooms,
   recordManagerMeterReading,
   submitManagerVendorInspection,
 } from "@/api/gamification";
@@ -30,18 +30,17 @@ export const MetersView: React.FC = () => {
   const [vendorPenalty, setVendorPenalty] = useState("");
 
   const roomsQuery = useQuery({
-    queryKey: QUERY_KEYS.ownerRooms(propertyId),
-    queryFn: () => listOwnerRooms(propertyId),
+    queryKey: QUERY_KEYS.managerRooms(propertyId),
+    queryFn: () => listManagerRooms(propertyId),
     enabled: !!propertyId,
   });
   const floorsQuery = useQuery({
-    queryKey: QUERY_KEYS.ownerFloors(propertyId),
-    queryFn: () => listOwnerFloors(propertyId),
+    queryKey: QUERY_KEYS.managerFloors(propertyId),
+    queryFn: () => listManagerFloors(propertyId),
     enabled: !!propertyId,
   });
 
-  const room = (roomsQuery.data ?? []).find((r) => r.id === roomId);
-  const quota = room?.included_units;
+  const quota: number | null = null; // minimal ManagerRoomOption omits owner-only included_units
 
   const meterMut = useMutation({
     mutationFn: async () => {
@@ -138,7 +137,7 @@ export const MetersView: React.FC = () => {
           <option value="">{t("manager.meters.floor")}</option>
           {(floorsQuery.data ?? []).map((f) => (
             <option key={f.id} value={f.id}>
-              {f.name || `Floor ${f.floor_number}`}
+              {f.label}
             </option>
           ))}
         </select>

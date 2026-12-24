@@ -20,6 +20,7 @@ export const ERROR_CODES = [
   "auth.accessRevoked",
   "auth.profileIncomplete",
   "auth.forbidden",
+  "auth.capabilityDenied",
   "auth.alreadyActivated",
   "auth.invalidOtp",
   "auth.otpExpired",

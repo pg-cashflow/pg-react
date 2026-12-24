@@ -174,24 +174,29 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
       );
     }
     if (
+      pay.availability_status === "MINOR_NOT_SUPPORTED" ||
       pay.availability_status === "GUARDIAN_CONSENT_REQUIRED" ||
       pay.availability_status === "AGE_VERIFICATION_REQUIRED" ||
       pay.availability_status === "TEMPORARILY_UNAVAILABLE"
     ) {
       const titleKey =
-        pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
-          ? "paypanel.guardianConsentTitle"
-          : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
-            ? "paypanel.ageVerificationTitle"
-            : "paypanel.temporarilyUnavailableTitle";
+        pay.availability_status === "MINOR_NOT_SUPPORTED"
+          ? "paypanel.minorNotSupportedTitle"
+          : pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
+            ? "paypanel.guardianConsentTitle"
+            : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
+              ? "paypanel.ageVerificationTitle"
+              : "paypanel.temporarilyUnavailableTitle";
       const descKey =
-        pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
-          ? "paypanel.guardianConsentDesc"
-          : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
-            ? "paypanel.ageVerificationDesc"
-            : "paypanel.temporarilyUnavailableDesc";
+        pay.availability_status === "MINOR_NOT_SUPPORTED"
+          ? "paypanel.minorNotSupportedDesc"
+          : pay.availability_status === "GUARDIAN_CONSENT_REQUIRED"
+            ? "paypanel.guardianConsentDesc"
+            : pay.availability_status === "AGE_VERIFICATION_REQUIRED"
+              ? "paypanel.ageVerificationDesc"
+              : "paypanel.temporarilyUnavailableDesc";
       return (
-        <div className="p-4 rounded-[14px] bg-warning-tint/30 border border-warning/20 space-y-2">
+        <div role="status" className="p-4 rounded-[14px] bg-warning-tint/30 border border-warning/20 space-y-2">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -218,7 +223,7 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
       </div>
     );
   }
-  if (!pay.payable || gatewayState === "PAID") {
+  if (gatewayState === "PAID" || pay.availability_status === "PAID") {
     return (
       <div className="p-4 rounded-[14px] bg-success-tint border border-success/20 text-success space-y-3">
         <div className="flex items-center gap-2">
@@ -228,6 +233,20 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
         <p className="t-body-sm text-ink-muted">
           {t("paypanel.alreadyPaidDesc")}
         </p>
+      </div>
+    );
+  }
+  // Fail closed: never infer payment settlement from payable === false alone.
+  if (!pay.payable) {
+    return (
+      <div role="status" className="p-4 rounded-[14px] bg-warning-tint/30 border border-warning/20 space-y-2">
+        <div className="flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="t-body font-semibold text-ink">{t("paypanel.temporarilyUnavailableTitle")}</p>
+            <p className="t-body-sm text-ink-muted">{t("paypanel.temporarilyUnavailableDesc")}</p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -439,34 +458,6 @@ export const PayPanel: React.FC<{ dueId: string; onDone?: () => void }> = ({ due
             <div className="p-3 rounded-[10px] bg-danger-tint text-danger t-body-sm flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{gatewayError}</span>
-            </div>
-          )}
-
-          {/* Optional manual fallback form */}
-          {showFallbackForm && (
-            <div className="mt-4 p-4 rounded-[14px] border border-hairline bg-bg space-y-3">
-              <div className="flex justify-between items-center">
-                <p className="t-caption font-semibold text-ink">{t("paypanel.fallbackReceiptTitle")}</p>
-                <button
-                  type="button"
-                  onClick={() => setShowFallbackForm(false)}
-                  className="t-caption text-ink-muted hover:text-ink min-h-[44px] min-w-[44px] flex items-center justify-end"
-                >
-                  {t("common.cancel")}
-                </button>
-              </div>
-              <p className="t-caption text-ink-muted">
-                {t("paypanel.fallbackReceiptDesc")}
-              </p>
-              <ProofUploadForm
-                dueId={dueId}
-                dueCode={pay.due_code}
-                amountPaise={pay.amount_paise}
-                onSuccess={() => {
-                  setSubmittedManual(true);
-                  setShowFallbackForm(false);
-                }}
-              />
             </div>
           )}
         </div>

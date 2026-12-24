@@ -415,10 +415,11 @@ export const PayoutsView: React.FC = () => {
                         <div className="inline-flex items-center gap-2">
                           {b.status === "draft" && (
                             <button
+                              type="button"
                               onClick={() => setSelectedBatchForApproval(b)}
-                              className="px-3 py-1.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:opacity-90 transition shadow-sm"
+                              className="min-h-[44px] h-11 px-3 py-1.5 rounded-xl border border-hairline bg-bg text-ink-muted hover:text-ink font-medium text-xs transition"
                             >
-                              {t("owner.payouts.reviewApprove")}
+                              {/* lint-allow-i18n */}View (Platform Ops Required)
                             </button>
                           )}
 
@@ -764,7 +765,6 @@ export const PayoutsView: React.FC = () => {
           batch={selectedBatchForApproval}
           isOpen={Boolean(selectedBatchForApproval)}
           onClose={() => setSelectedBatchForApproval(null)}
-          onApproved={() => refetchBatches()}
         />
       )}
 

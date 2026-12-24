@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Building2, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { lookupInvite } from "@/api/join";
@@ -18,6 +18,16 @@ export const InvitePage: React.FC = () => {
     null
   );
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const incoming = (params.get("code") || params.get("invite") || "").trim().toUpperCase();
+    if (incoming) {
+      // Prefill only; persist to localStorage ONLY after backend lookupInvite succeeds.
+      setCode(incoming);
+    }
+  }, []);
+
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (property) {
@@ -25,7 +35,10 @@ export const InvitePage: React.FC = () => {
       return;
     }
     const trimmed = code.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setError(/* lint-allow-i18n */ "Please enter an invite code.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -35,6 +48,8 @@ export const InvitePage: React.FC = () => {
       navigate({ to: "/login" });
     } catch (err) {
       setProperty(null);
+      // Clear any stale saved invite code when validation fails.
+      setInviteCode("");
       setError(err instanceof ApiError ? err.message : "Invalid invite code");
     } finally {
       setLoading(false);

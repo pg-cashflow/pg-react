@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QueryErrorBanner } from "@/components/shared/QueryState";
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/auth/context";
-import { listOwnerFloors, listOwnerRooms, submitManagerInspection } from "@/api/gamification";
+import { listManagerFloors, listManagerRooms, submitManagerInspection } from "@/api/gamification";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { useManagerAction } from "@/components/layout/ManagerShell";
 import { Check, Camera, AlertCircle, Trash2, Loader2 } from "lucide-react";
@@ -64,13 +64,13 @@ export const InspectionNewView: React.FC = () => {
   }, [items]);
 
   const roomsQuery = useQuery({
-    queryKey: QUERY_KEYS.ownerRooms(propertyId),
-    queryFn: () => listOwnerRooms(propertyId),
+    queryKey: QUERY_KEYS.managerRooms(propertyId),
+    queryFn: () => listManagerRooms(propertyId),
     enabled: !!propertyId,
   });
   const floorsQuery = useQuery({
-    queryKey: QUERY_KEYS.ownerFloors(propertyId),
-    queryFn: () => listOwnerFloors(propertyId),
+    queryKey: QUERY_KEYS.managerFloors(propertyId),
+    queryFn: () => listManagerFloors(propertyId),
     enabled: !!propertyId,
   });
 
@@ -245,7 +245,7 @@ export const InspectionNewView: React.FC = () => {
               <option value="">{t("manager.inspection.selectFloor")}</option>
               {floors.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {f.name || `Floor ${f.floor_number}`}
+                  {f.label}
                 </option>
               ))}
             </select>

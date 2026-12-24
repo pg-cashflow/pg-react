@@ -6,6 +6,7 @@ import { useAuth } from "@/auth/context";
 import { getManagerKitchenHeadcount, listManagerInspections } from "@/api/gamification";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { useManagerAction } from "@/components/layout/ManagerShell";
+import { useManagerCapabilities } from "@/components/layout/ManagerCapabilityContext";
 import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/i18n";
 import { getBusinessCalendarDate } from "@/lib/utils";
@@ -15,6 +16,7 @@ const DEFAULT_PROPERTY_TIMEZONE = "Asia/Kolkata";
 export const KitchenHeadcountView: React.FC = () => {
   const { t } = useLocale();
   const { user } = useAuth();
+  const { hasCapability, handleCapabilityError } = useManagerCapabilities();
   const setAction = useManagerAction();
   const propertyId = user?.property_id || "";
   const [dayOffset, setDayOffset] = useState(0);
@@ -35,16 +37,22 @@ export const KitchenHeadcountView: React.FC = () => {
     month: "short",
   });
 
+  const canViewInspections = hasCapability("inspections.write");
   const headcountQuery = useQuery({
     queryKey: QUERY_KEYS.managerHeadcount(propertyId, iso),
     queryFn: () => getManagerKitchenHeadcount(propertyId, iso),
-    enabled: !!propertyId,
+    enabled: !!propertyId && hasCapability("kitchen.headcount"),
   });
   const inspectionsQuery = useQuery({
     queryKey: QUERY_KEYS.managerInspections(propertyId),
     queryFn: () => listManagerInspections(propertyId),
-    enabled: !!propertyId,
+    enabled: !!propertyId && canViewInspections,
   });
+
+  useEffect(() => {
+    if (headcountQuery.isError) handleCapabilityError(headcountQuery.error);
+    if (inspectionsQuery.isError) handleCapabilityError(inspectionsQuery.error);
+  }, [headcountQuery.isError, headcountQuery.error, inspectionsQuery.isError, inspectionsQuery.error, handleCapabilityError]);
 
   const hc = headcountQuery.data?.headcount;
   const flagged = (inspectionsQuery.data ?? [])
@@ -89,21 +97,23 @@ export const KitchenHeadcountView: React.FC = () => {
         </button>
       </div>
 
-      <Link
-        to="/manager/inspections"
-        className="flex items-center gap-4 rounded-[14px] border border-hairline bg-surface px-4 py-4"
-      >
-        <div className={`grid h-11 w-11 place-items-center rounded-[10px] ${flagged ? "bg-danger-tint text-danger" : "bg-accent-tint text-accent"}`}>
-          <AlertTriangle className="h-5 w-5" />
-        </div>
-        <div className="flex-1">
-          <div className="t-h3">{t("manager.kitchen.flaggedToday")}</div>
-          <div className="t-body-sm text-ink-muted">
-            {flagged === 0 ? "Nothing flagged in today's rounds" : `${flagged} failed items from today's rounds`}
+      {canViewInspections ? (
+        <Link
+          to="/manager/inspections"
+          className="flex items-center gap-4 rounded-[14px] border border-hairline bg-surface px-4 py-4"
+        >
+          <div className={`grid h-11 w-11 place-items-center rounded-[10px] ${flagged ? "bg-danger-tint text-danger" : "bg-accent-tint text-accent"}`}>
+            <AlertTriangle className="h-5 w-5" />
           </div>
-        </div>
-        <div className="t-display-num">{flagged}</div>
-      </Link>
+          <div className="flex-1">
+            <div className="t-h3">{t("manager.kitchen.flaggedToday")}</div>
+            <div className="t-body-sm text-ink-muted">
+              {flagged === 0 ? "Nothing flagged in today's rounds" : `${flagged} failed items from today's rounds`}
+            </div>
+          </div>
+          <div className="t-display-num">{flagged}</div>
+        </Link>
+      ) : null}
 
       {meals.map((m) => (
         <div key={m.name} className="flex items-center gap-4 rounded-[14px] border border-hairline bg-surface px-4 py-4">

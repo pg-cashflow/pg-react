@@ -10,6 +10,7 @@ import { useLocale } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import { LanguageSegmentedControl } from "@/components/common/LanguageSelector";
 import { Dialog } from "@/components/shared/Dialog";
+import { ManagerCapabilitiesProvider, useManagerCapabilities } from "./ManagerCapabilityContext";
 import {
   UtensilsCrossed,
   ClipboardCheck,
@@ -52,8 +53,15 @@ const ROUTES_WITH_OWN_H1: ReadonlySet<string> = new Set([
   "/manager/violations",
 ]);
 
-export const ManagerShell: React.FC = () => {
+export const ManagerShell: React.FC = () => (
+  <ManagerCapabilitiesProvider>
+    <ManagerShellInner />
+  </ManagerCapabilitiesProvider>
+);
+
+const ManagerShellInner: React.FC = () => {
   const { user, logout } = useAuth();
+  const { hasAnyCapability } = useManagerCapabilities();
   const { t, locale, setLocale } = useLocale();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [action, setAction] = useState<ManagerAction>(null);
@@ -96,14 +104,15 @@ export const ManagerShell: React.FC = () => {
     setShowLanguagePrompt(false);
   };
 
-  const navItems = [
-    { id: "kitchen", label: t("manager.navKitchen"), icon: UtensilsCrossed, to: "/manager/kitchen" },
-    { id: "inspections", label: t("manager.navInspections"), icon: ClipboardCheck, to: "/manager/inspections" },
-    { id: "meters", label: t("manager.navMeters"), icon: Gauge, to: "/manager/meters" },
-    { id: "hazards", label: t("manager.navHazards"), icon: AlertTriangle, to: "/manager/hazards" },
-    { id: "violations", label: t("manager.navViolations"), icon: ShieldAlert, to: "/manager/violations" },
-    { id: "profile", label: t("tenant.profile"), icon: User, to: "/manager/profile" },
+  const allNavItems = [
+    { id: "kitchen", label: t("manager.navKitchen"), icon: UtensilsCrossed, to: "/manager/kitchen", caps: ["kitchen.headcount"] },
+    { id: "inspections", label: t("manager.navInspections"), icon: ClipboardCheck, to: "/manager/inspections", caps: ["inspections.write"] },
+    { id: "meters", label: t("manager.navMeters"), icon: Gauge, to: "/manager/meters", caps: ["meters.write"] },
+    { id: "hazards", label: t("manager.navHazards"), icon: AlertTriangle, to: "/manager/hazards", caps: ["complaints.respond", "inspections.write"] },
+    { id: "violations", label: t("manager.navViolations"), icon: ShieldAlert, to: "/manager/violations", caps: ["inspections.write"] },
+    { id: "profile", label: t("tenant.profile"), icon: User, to: "/manager/profile", caps: [] as string[] },
   ];
+  const navItems = allNavItems.filter((item) => item.caps.length === 0 || hasAnyCapability(...item.caps));
 
   const pageTitle = TITLE_KEYS[path]
     ? t(TITLE_KEYS[path])

@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { logManagerViolation } from "@/api/gamification";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/auth/context";
+import { logManagerViolation, searchManagerViolationTenants } from "@/api/gamification";
+import { QUERY_KEYS } from "@/lib/queryKeys";
 import { useManagerAction } from "@/components/layout/ManagerShell";
+import { useManagerCapabilities } from "@/components/layout/ManagerCapabilityContext";
 import { validateAndProcessImage } from "@/lib/imageValidation";
-import { Camera, X, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Camera, X, AlertCircle, CheckCircle2, Loader2, Search } from "lucide-react";
 import { useLocale } from "@/i18n";
 
 function fileToB64(file: File): Promise<string> {
@@ -17,8 +20,14 @@ function fileToB64(file: File): Promise<string> {
 
 export const ViolationsView: React.FC = () => {
   const { t } = useLocale();
+  const { user } = useAuth();
+  const { handleCapabilityError } = useManagerCapabilities();
   const setAction = useManagerAction();
+  const propertyId = user?.property_id || "";
   const [tenantId, setTenantId] = useState("");
+  const [selectedTenantLabel, setSelectedTenantLabel] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [ruleCode, setRuleCode] = useState("");
   const [severity, setSeverity] = useState<"safety" | "lifestyle">("lifestyle");
   const [description, setDescription] = useState("");
@@ -27,6 +36,31 @@ export const ViolationsView: React.FC = () => {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [isValidatingPhoto, setIsValidatingPhoto] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(searchText.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
+  // Clear selected tenant when property context changes so stale IDs can never be submitted.
+  useEffect(() => {
+    setTenantId("");
+    setSelectedTenantLabel("");
+    setSearchText("");
+    setDebouncedQuery("");
+  }, [propertyId]);
+
+  const pickerQuery = useQuery({
+    queryKey: QUERY_KEYS.managerViolationTenants(propertyId, debouncedQuery),
+    queryFn: () => searchManagerViolationTenants(propertyId, debouncedQuery),
+    enabled: !!propertyId && !tenantId && Array.from(debouncedQuery).length >= 2,
+    staleTime: 0,
+    gcTime: 0, // do not retain picker directory results in cache longer than needed
+  });
+
+  useEffect(() => {
+    if (pickerQuery.isError) handleCapabilityError(pickerQuery.error);
+  }, [pickerQuery.isError, pickerQuery.error, handleCapabilityError]);
 
   useEffect(() => {
     return () => {
@@ -66,20 +100,29 @@ export const ViolationsView: React.FC = () => {
 
   const mut = useMutation({
     mutationFn: async () =>
-      logManagerViolation({
-        tenant_id: tenantId.trim(),
-        rule_code: ruleCode.trim(),
-        severity,
-        description: description.trim(),
-        evidence_base64: photo ? await fileToB64(photo) : undefined,
-      }),
+      logManagerViolation(
+        {
+          tenant_id: tenantId.trim(),
+          rule_code: ruleCode.trim(),
+          severity,
+          description: description.trim(),
+          evidence_base64: photo ? await fileToB64(photo) : undefined,
+        },
+        propertyId
+      ),
     onSuccess: () => {
       setMsg("Violation logged.");
       setDescription("");
       setRuleCode("");
+      setTenantId("");
+      setSelectedTenantLabel("");
+      setSearchText("");
       clearPhoto();
     },
-    onError: (e: Error) => setMsg(e.message),
+    onError: (e: Error) => {
+      handleCapabilityError(e);
+      setMsg(e.message);
+    },
   });
 
   const { mutate: logMutate, isPending: logBusy } = mut;
@@ -96,13 +139,66 @@ export const ViolationsView: React.FC = () => {
   return (
     <div className="space-y-3">
       <h1 className="t-h1">{t("manager.violations.logTitle")}</h1>
-      <input
-        value={tenantId}
-        onChange={(e) => setTenantId(e.target.value)}
-        placeholder="Tenant ID"
-        aria-label="Tenant ID" // lint-allow-i18n
-        className="w-full h-12 rounded-[10px] border border-border-control bg-surface px-3"
-      />
+      {tenantId ? (
+        <div className="flex items-center justify-between gap-2 rounded-[10px] border border-accent bg-accent-tint px-3 py-2.5 min-h-[48px]">
+          <span className="t-body-sm font-medium text-ink">{selectedTenantLabel}</span>
+          <button
+            type="button"
+            aria-label="Clear selected tenant" // lint-allow-i18n
+            onClick={() => {
+              setTenantId("");
+              setSelectedTenantLabel("");
+              setSearchText("");
+            }}
+            className="grid h-11 w-11 place-items-center rounded-[10px] text-ink-muted hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+            <input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search tenant by name or room (min 2 chars)" // lint-allow-i18n
+              aria-label="Search tenant" // lint-allow-i18n
+              className="w-full h-12 rounded-[10px] border border-border-control bg-surface pl-9 pr-3 text-base"
+            />
+          </div>
+          {pickerQuery.isFetching ? (
+            <div role="status" className="t-caption text-ink-muted px-1">{/* lint-allow-i18n */}Searching active tenants…</div>
+          ) : pickerQuery.isError ? (
+            <div role="alert" className="t-caption text-danger px-1">
+              {(pickerQuery.error as Error)?.message || /* lint-allow-i18n */ "Could not search tenants"}
+            </div>
+          ) : Array.from(debouncedQuery).length >= 2 && (pickerQuery.data?.length ?? 0) === 0 ? (
+            <div className="t-caption text-ink-muted px-1">{/* lint-allow-i18n */}No matching active tenants.</div>
+          ) : (pickerQuery.data?.length ?? 0) > 0 ? (
+            <ul role="listbox" aria-label="Matching active tenants" className="rounded-[10px] border border-hairline bg-surface divide-y divide-hairline overflow-hidden">{/* lint-allow-i18n */}
+              {(pickerQuery.data ?? []).map((item) => {
+                const label = item.room_label ? `${item.full_name} · ${item.room_label}` : item.full_name;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTenantId(item.id);
+                        setSelectedTenantLabel(label);
+                      }}
+                      className="w-full min-h-[44px] px-3 py-2 text-left t-body-sm hover:bg-accent-tint flex items-center justify-between gap-2"
+                    >
+                      <span className="font-medium text-ink">{item.full_name}</span>
+                      {item.room_label ? <span className="t-caption text-ink-muted">{item.room_label}</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
+      )}
       <input
         value={ruleCode}
         onChange={(e) => setRuleCode(e.target.value)}

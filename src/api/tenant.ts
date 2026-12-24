@@ -19,6 +19,34 @@ export const getMyPayments = async (): Promise<Payment[]> => {
   return unwrapList(data, "payments");
 };
 
+export type ReceiptStatus = "paid" | "partially_refunded" | "refunded";
+
+export interface PaymentReceipt {
+  payment_id: string;
+  due_id: string;
+  tenant_id: string;
+  property_id: string;
+  amount_paise: number;
+  refunded_amount_paise?: number;
+  pending_refund_amount_paise?: number;
+  net_amount_paise?: number;
+  receipt_status?: ReceiptStatus;
+  matched_at: string;
+  matched_by: string;
+  upi_txn_id?: string | null;
+  provider?: string;
+  cf_payment_id?: string;
+  provider_payment_id?: string;
+  bank_reference?: string;
+}
+
+export const getPaymentReceipt = async (paymentId: string): Promise<PaymentReceipt> => {
+  const data = await apiFetch<{ receipt: PaymentReceipt }>(
+    `/tenant/payments/${encodeURIComponent(paymentId)}/receipt`
+  );
+  return data.receipt;
+};
+
 export const getMyDueQR = (dueId: string): Promise<Blob> =>
   apiFetchBlob(`/tenant/dues/${dueId}/qr`);
 

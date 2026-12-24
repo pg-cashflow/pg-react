@@ -28,7 +28,7 @@ export const InspectionDetailView: React.FC = () => {
 
   const resolveMut = useMutation({
     mutationFn: ({ itemId, status }: { itemId: string; status: "upheld" | "overturned" }) =>
-      resolveInspectionItem(itemId, status),
+      resolveInspectionItem(itemId, status, propertyId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.managerInspections(propertyId) }),
   });
 

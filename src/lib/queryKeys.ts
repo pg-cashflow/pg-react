@@ -35,6 +35,11 @@ export const QUERY_KEYS = {
   tenantReferrals: ["tenant", "referrals"] as const,
 
   // Manager Keys
+  managerCapabilities: (propertyId: string) => ["manager", "capabilities", propertyId] as const,
+  managerRooms: (propertyId: string) => ["manager", "rooms", propertyId] as const,
+  managerFloors: (propertyId: string) => ["manager", "floors", propertyId] as const,
+  managerViolationTenants: (propertyId: string, q: string) =>
+    ["manager", "violation-tenants", propertyId, q] as const,
   managerHeadcount: (propertyId: string, date?: string) =>
     ["manager", "headcount", propertyId, date || "today"] as const,
   managerInspections: (propertyId: string) => ["manager", "inspections", propertyId] as const,
