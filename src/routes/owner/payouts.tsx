@@ -419,7 +419,7 @@ export const PayoutsView: React.FC = () => {
                               onClick={() => setSelectedBatchForApproval(b)}
                               className="min-h-[44px] h-11 px-3 py-1.5 rounded-xl border border-hairline bg-bg text-ink-muted hover:text-ink font-medium text-xs transition"
                             >
-                              {/* lint-allow-i18n */}View (Platform Ops Required)
+                              {t("owner.payouts.viewPlatformOpsRequired")}
                             </button>
                           )}
 

@@ -206,18 +206,36 @@ export interface Due {
   updated_at: string;
 }
 
+export type ReceiptStatus =
+  | "paid"
+  | "partially_refunded"
+  | "refunded"
+  | "reversed"
+  | "reversal_entry";
+
+export type ReconciliationStatus = "clear" | "pending";
+
 export interface Payment {
   id: string;
   due_id: string;
   tenant_id: string;
   amount: Paise;
   matched_by: MatchedBy;
+  provider?: string;
   upi_txn_id?: string;
   cf_payment_id?: string;
   provider_payment_id?: string;
   recorded_by?: string;
   matched_at: string;
   raw_note?: string;
+  is_unapplied?: boolean;
+  ui_status?: string;
+  status_message?: string;
+  receipt_status?: ReceiptStatus;
+  reconciliation_status?: ReconciliationStatus;
+  refunded_amount_paise?: Paise;
+  pending_refund_amount_paise?: Paise;
+  net_amount_paise?: Paise;
   created_at: string;
 }
 

@@ -1,5 +1,13 @@
 import { apiFetch, apiFetchBlob, unwrapList } from "./client";
-import type { AadhaarPreview, Due, Payment, PaymentOption, TenantMeResponse } from "@pg/types";
+import type {
+  AadhaarPreview,
+  Due,
+  Payment,
+  PaymentOption,
+  ReceiptStatus,
+  ReconciliationStatus,
+  TenantMeResponse,
+} from "@pg/types";
 
 export const getMyProfile = (): Promise<TenantMeResponse> =>
   apiFetch<TenantMeResponse>("/tenant/me");
@@ -19,7 +27,7 @@ export const getMyPayments = async (): Promise<Payment[]> => {
   return unwrapList(data, "payments");
 };
 
-export type ReceiptStatus = "paid" | "partially_refunded" | "refunded";
+export type { ReceiptStatus, ReconciliationStatus };
 
 export interface PaymentReceipt {
   payment_id: string;
@@ -31,6 +39,7 @@ export interface PaymentReceipt {
   pending_refund_amount_paise?: number;
   net_amount_paise?: number;
   receipt_status?: ReceiptStatus;
+  reconciliation_status?: ReconciliationStatus;
   matched_at: string;
   matched_by: string;
   upi_txn_id?: string | null;

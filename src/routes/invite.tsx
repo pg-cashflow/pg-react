@@ -36,7 +36,7 @@ export const InvitePage: React.FC = () => {
     }
     const trimmed = code.trim();
     if (!trimmed) {
-      setError(/* lint-allow-i18n */ "Please enter an invite code.");
+      setError(t("invite.emptyError"));
       return;
     }
     setLoading(true);
@@ -50,7 +50,7 @@ export const InvitePage: React.FC = () => {
       setProperty(null);
       // Clear any stale saved invite code when validation fails.
       setInviteCode("");
-      setError(err instanceof ApiError ? err.message : "Invalid invite code");
+      setError(err instanceof ApiError ? err.message : t("invite.invalidError"));
     } finally {
       setLoading(false);
     }
@@ -63,8 +63,8 @@ export const InvitePage: React.FC = () => {
       </div>
       <AuthLayout
         icon={Building2}
-        title="Join a property"
-        subtitle="Enter your invite code, or sign in if you already have an account."
+        title={t("invite.title")}
+        subtitle={t("invite.subtitle")}
         footer={
           <button
             type="button"
@@ -74,7 +74,7 @@ export const InvitePage: React.FC = () => {
             }}
             className="text-ink-muted hover:text-ink text-sm underline"
           >
-            Already have an account? Sign in
+            {t("invite.haveAccount")}
           </button>
         }
       >
@@ -98,8 +98,8 @@ export const InvitePage: React.FC = () => {
               setCode(e.target.value.toUpperCase());
               if (property) setProperty(null);
             }}
-            placeholder="Invite code"
-            aria-label="Invite code" // lint-allow-i18n
+            placeholder={t("invite.placeholder")}
+            aria-label={t("invite.placeholder")}
             className="w-full h-12 px-4 bg-bg border border-border-control rounded-[10px] text-ink font-mono tracking-widest text-center text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             autoCapitalize="characters"
           />

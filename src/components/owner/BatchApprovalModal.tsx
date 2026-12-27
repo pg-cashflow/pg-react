@@ -34,7 +34,7 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
       open={isOpen}
       onClose={onClose}
       title={batch.batch_number}
-      description={/* lint-allow-i18n */ "Platform Ops maker-checker release required (ADR-009)"}
+      description={t("owner.payouts.platformOpsDesc")}
       size="lg"
       closeLabel={t("common.close")}
       dismissLabel={t("common.close")}
@@ -46,20 +46,18 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
         >
           <ShieldAlert className="w-4 h-4 text-accent shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-accent">{/* lint-allow-i18n */}Platform Ops approval required</p>
-            <p className="text-xs text-ink-muted">
-              {/* lint-allow-i18n */}Owners cannot self-approve payout batches. An independent Platform Operations maker and checker must verify and approve this batch before dispatch or CSV export is enabled.
-            </p>
+            <p className="font-semibold text-accent">{t("owner.payouts.platformOpsTitle")}</p>
+            <p className="text-xs text-ink-muted">{t("owner.payouts.platformOpsBody")}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 rounded-xl border border-hairline bg-bg p-4">
           <div>
-            <p className="t-caption text-ink-muted">{/* lint-allow-i18n */}Total amount</p>
+            <p className="t-caption text-ink-muted">{t("owner.payouts.batchTotalAmount")}</p>
             <p className="t-h3 mt-0.5">{formatPaise(batch.total_amount_paise)}</p>
           </div>
           <div>
-            <p className="t-caption text-ink-muted">{/* lint-allow-i18n */}Item count</p>
+            <p className="t-caption text-ink-muted">{t("owner.payouts.batchItemCount")}</p>
             <p className="t-h3 mt-0.5">{batch.item_count}</p>
           </div>
         </div>
@@ -67,12 +65,12 @@ export const BatchApprovalModal: React.FC<BatchApprovalModalProps> = ({
         {isLoading ? (
           <div className="flex items-center justify-center py-4 text-ink-muted text-sm gap-2">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>{/* lint-allow-i18n */}Loading batch items…</span>
+            <span>{t("owner.payouts.batchLoadingItems")}</span>
           </div>
         ) : isError ? (
           <div role="alert" className="p-3 rounded-xl bg-danger/10 border border-danger/25 text-danger text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{/* lint-allow-i18n */}Could not load batch items.</span>
+            <span>{t("owner.payouts.batchItemsLoadError")}</span>
           </div>
         ) : items.length > 0 ? (
           <div className="max-h-56 overflow-y-auto rounded-xl border border-hairline divide-y divide-hairline">
