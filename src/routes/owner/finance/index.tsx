@@ -150,7 +150,7 @@ export const FinanceOverviewView: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Balances & Advances */}
               <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-                <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
+                <h2 className="text-sm font-semibold text-ink uppercase tracking-wider">
                   Ledger Working Capital
                 </h2>
                 <div className="divide-y divide-hairline">
@@ -183,7 +183,7 @@ export const FinanceOverviewView: React.FC = () => {
 
               {/* Collections by Channel */}
               <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-                <h2 className="text-sm font-bold text-ink uppercase tracking-wider">
+                <h2 className="text-sm font-semibold text-ink uppercase tracking-wider">
                   Collections by Channel
                 </h2>
                 {Object.keys(col.by_channel).length === 0 ? (
@@ -209,56 +209,56 @@ export const FinanceOverviewView: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <Link
                 to="/owner/finance/statements"
-                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-all"
+                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-transform"
               >
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-accent-tint text-accent">
                     <FileSpreadsheet size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                    <h3 className="text-sm font-semibold text-ink group-hover:text-accent transition-colors">
                       Statements
                     </h3>
                     <p className="text-xs text-ink-muted">{t("owner.finance.statementsCardDesc")}</p>
                   </div>
                 </div>
-                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 to="/owner/finance/reports"
-                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-all"
+                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-transform"
               >
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-accent-tint text-accent">
                     <ShieldAlert size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                    <h3 className="text-sm font-semibold text-ink group-hover:text-accent transition-colors">
                       Integrity Reports
                     </h3>
                     <p className="text-xs text-ink-muted">{t("owner.finance.reportsCardDesc")}</p>
                   </div>
                 </div>
-                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-transform" />
               </Link>
 
               <Link
                 to="/owner/finance/close"
-                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-all"
+                className="group bg-surface border border-hairline hover:border-accent rounded-2xl p-4 flex items-center justify-between transition-transform"
               >
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-accent-tint text-accent">
                     <Lock size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                    <h3 className="text-sm font-semibold text-ink group-hover:text-accent transition-colors">
                       Month Close
                     </h3>
                     <p className="text-xs text-ink-muted">{t("owner.finance.closeCardDesc")}</p>
                   </div>
                 </div>
-                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight size={16} className="text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           </div>

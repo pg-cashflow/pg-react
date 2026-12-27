@@ -157,7 +157,7 @@ export const TenantKYCReturnView: React.FC = () => {
   return (
     <div className="max-w-md mx-auto p-4 space-y-6 pt-12">
       <div className="text-center space-y-2">
-        <h1 className="t-h2 font-bold text-ink">{t("kyc.digilocker.returnTitle")}</h1>
+        <h1 className="t-h2 font-semibold text-ink">{t("kyc.digilocker.returnTitle")}</h1>
         <p className="t-caption text-ink-muted">
           {t("kyc.digilocker.returnSubtitle")}
         </p>

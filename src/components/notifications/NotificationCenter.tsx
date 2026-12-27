@@ -207,7 +207,7 @@ export const NotificationCenter: React.FC = () => {
       >
         <Bell className="w-4 h-4 text-ink transition-transform duration-200 hover:rotate-6" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-contrast t-micro font-bold flex items-center justify-center shadow-md animate-in zoom-in-50 duration-200">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-contrast t-micro font-semibold flex items-center justify-center shadow-md animate-in zoom-in-50 duration-200">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -215,13 +215,13 @@ export const NotificationCenter: React.FC = () => {
 
       {/* Notifications Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-[min(340px,calc(100vw-2rem))] sm:w-[400px] max-h-[80vh] flex flex-col bg-surface/95 backdrop-blur-xl border border-hairline rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute right-0 top-full mt-2 w-[min(340px,calc(100vw-2rem))] sm:w-[400px] max-h-[80vh] flex flex-col bg-surface border border-hairline rounded-2xl shadow-lg z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           {/* Panel Header */}
           <div className="px-4 py-3 border-b border-hairline flex items-center justify-between bg-surface/80">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-ink">{t("notifications.title")}</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full t-micro font-bold bg-accent-tint text-accent-text">
+                <span className="px-2 py-0.5 rounded-full t-micro font-semibold bg-accent-tint text-accent-text">
                   {unreadCount} new
                 </span>
               )}
@@ -301,7 +301,7 @@ export const NotificationCenter: React.FC = () => {
                           {notif.title}
                         </p>
                         {notif.is_action_required && (
-                          <span className="inline-flex items-center px-1.5 py-0.2 rounded t-micro font-bold tracking-wide uppercase bg-danger-tint text-danger border border-danger/20">
+                          <span className="inline-flex items-center px-1.5 py-0.2 rounded t-micro font-semibold tracking-wide uppercase bg-danger-tint text-danger border border-danger/20">
                             Action
                           </span>
                         )}

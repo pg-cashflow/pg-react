@@ -137,7 +137,7 @@ export const FinanceCapitalView: React.FC = () => {
                   <AmountBadge
                     amount={tx.amount_paise}
                     variant={isWithdrawal ? "warning" : "success"}
-                    className="text-lg font-bold"
+                    className="text-lg font-semibold"
                   />
                 </div>
               </div>

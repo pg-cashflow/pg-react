@@ -97,14 +97,14 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-bg text-ink selection:bg-accent-tint selection:text-accent">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-surface">
         <nav aria-label="Primary" className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {/* <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent" />
             </span> */}
-            <Link to="/" className="inline-flex items-center min-h-[24px] t-h3 font-bold tracking-tight text-ink hover:text-accent-text transition-colors">
+            <Link to="/" className="inline-flex items-center min-h-[24px] t-h3 font-semibold tracking-tight text-ink hover:text-accent-text transition-colors">
               PG Cashflow
             </Link>
             {/* <span className="hidden sm:inline-flex items-center rounded-full bg-accent-tint px-2 py-0.5 t-caption font-semibold text-accent border border-hairline">
@@ -145,7 +145,7 @@ export const LandingPage: React.FC = () => {
             <span>Now verifying with Smart OCR in under 30 seconds · DPDP Act 2023 compliant</span>
           </div> */}
 
-          <h1 className="t-display sm:leading-tight font-bold tracking-tight text-ink max-w-[22ch] mx-auto">
+          <h1 className="t-display sm:leading-tight font-semibold tracking-tight text-ink max-w-[22ch] mx-auto">
             {t("landing.heroHeadline")}
           </h1>
 
@@ -357,7 +357,7 @@ export const LandingPage: React.FC = () => {
               <div className="space-y-4">
                 {VERIFICATION_STEPS.map((v) => (
                   <div key={v.step} className="flex gap-4 p-4 rounded-[12px] border border-hairline bg-surface">
-                    <span className="t-code text-accent font-bold text-sm shrink-0 mt-0.5">{v.step}</span>
+                    <span className="t-code text-accent font-semibold text-sm shrink-0 mt-0.5">{v.step}</span>
                     <div>
                       <h4 className="t-h3 text-ink font-semibold">{v.title}</h4>
                       <p className="t-body-sm text-ink-muted mt-1 leading-relaxed">{v.description}</p>
@@ -446,7 +446,7 @@ export const LandingPage: React.FC = () => {
         <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-accent" />
-            <span className="t-h3 font-bold text-ink">PG Cashflow</span>
+            <span className="t-h3 font-semibold text-ink">PG Cashflow</span>
             <span className="t-body-sm text-ink-muted">· Built for Indian PGs and hostels.</span>
           </div>
 

@@ -70,7 +70,7 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
             <Building2 className="w-6 h-6" />
           </div>
           <div>
-            <span className="block font-bold text-ink text-sm leading-tight">{t("tenant.portal")}</span>
+            <span className="block font-semibold text-ink text-sm leading-tight">{t("tenant.portal")}</span>
             <p className="t-micro text-ink-muted">{t("tenant.portalSubtitle")}</p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export const TenantSidebar: React.FC<TenantSidebarProps> = ({
                   onSelectTab(item.id);
                   onCloseMobile();
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-[transform,opacity] ${
                   active
                     ? "bg-accent text-accent-contrast shadow-sm font-semibold"
                     : "text-ink-muted hover:text-ink hover:bg-accent-tint"

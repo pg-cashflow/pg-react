@@ -316,7 +316,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="font-bold text-sm text-ink">{floorsCount}</span>
+                      <span className="font-semibold text-sm text-ink">{floorsCount}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -346,7 +346,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="font-bold text-sm text-ink">{roomsCount}</span>
+                      <span className="font-semibold text-sm text-ink">{roomsCount}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -373,7 +373,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="font-bold text-sm text-ink">{capacityPerRoom}</span>
+                      <span className="font-semibold text-sm text-ink">{capacityPerRoom}</span>
                       <button
                         type="button"
                         onClick={() => setCapacityPerRoom((prev) => Math.min(6, prev + 1))}
@@ -394,7 +394,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                         setStartFloor(parseInt(e.target.value, 10));
                         setCustomEditing(false);
                       }}
-                      className="w-full bg-transparent text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded"
+                      className="w-full bg-transparent text-xs font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded"
                     >
                       <option value={1} className="bg-surface text-ink">
                         1st Floor (101..)
@@ -409,9 +409,9 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                 {/* Summary Pill */}
                 <div className="flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-surface border border-hairline text-ink">
                   <div className="flex items-center gap-3">
-                    <span className="font-bold text-accent">{floorsCount} Floors</span>
+                    <span className="font-semibold text-accent">{floorsCount} Floors</span>
                     <span>·</span>
-                    <span className="font-bold text-accent">{roomsCount} Rooms</span>
+                    <span className="font-semibold text-accent">{roomsCount} Rooms</span>
                     <span>·</span>
                     <span className="text-ink-muted">{totalBedCapacity} Total Beds</span>
                   </div>
@@ -433,7 +433,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                       className="p-2.5 bg-surface rounded-xl border border-hairline space-y-1.5"
                     >
                       <div className="flex items-center justify-between t-micro">
-                        <span className="font-bold text-ink">{fl.name}</span>
+                        <span className="font-semibold text-ink">{fl.name}</span>
                         <span className="text-ink-muted">
                           {fl.rooms.length} rooms · {fl.rooms.length * (fl.capacity || capacityPerRoom)} beds
                         </span>
@@ -495,7 +495,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5 text-accent" />
                       Cashfree Checkout
                     </span>
-                    <span className="t-micro font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent text-accent-contrast">
+                    <span className="t-micro font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent text-accent-contrast">
                       Primary
                     </span>
                   </div>
@@ -558,7 +558,7 @@ export const AddPropertyModal: React.FC<AddPropertyModalProps> = ({
             type="button"
             onClick={() => createMutation.mutate()}
             disabled={createMutation.isPending || !name.trim()}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50 transition shadow-sm"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 disabled:opacity-50 transition shadow-sm"
           >
             {createMutation.isPending ? (
               <>

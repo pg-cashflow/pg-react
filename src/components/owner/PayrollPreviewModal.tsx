@@ -103,19 +103,19 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
               <div className="grid grid-cols-3 gap-3 p-3 bg-surface-elevated/40 border border-border rounded-xl">
                 <div>
                   <div className="text-xs text-text-muted">{t("owner.payroll.totalNetPayout")}</div>
-                  <div className="text-lg font-bold text-text mt-0.5">
+                  <div className="text-lg font-semibold text-text mt-0.5">
                     {formatPaise(totalNetWagePaise)}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-text-muted">{t("owner.payroll.totalDeductions")}</div>
-                  <div className="text-lg font-bold text-warning mt-0.5">
+                  <div className="text-lg font-semibold text-warning mt-0.5">
                     {formatPaise(totalDeductionsPaise)}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-text-muted">{t("owner.payroll.staffHeadcount")}</div>
-                  <div className="text-lg font-bold text-text mt-0.5">
+                  <div className="text-lg font-semibold text-text mt-0.5">
                     {calculations.length}
                   </div>
                 </div>
@@ -171,7 +171,7 @@ export const PayrollPreviewModal: React.FC<PayrollPreviewModalProps> = ({
                               <span className="text-text-muted">₹0</span>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-bold text-text text-right">
+                          <td className="px-3 py-2.5 font-semibold text-text text-right">
                             {formatPaise(calc.net_wage_paise)}
                           </td>
                         </tr>

@@ -29,7 +29,7 @@ function ErrorFallbackView({
         <AlertTriangle className="w-6 h-6" />
       </div>
       <div>
-        <h3 className="text-base font-bold text-ink">
+        <h3 className="text-base font-semibold text-ink">
           {fallbackTitle || t("common.somethingWentWrong")}
         </h3>
         <p className="text-xs text-ink-muted mt-1 max-w-xs mx-auto">

@@ -6,7 +6,7 @@ export function AppLoadingScreen({ label }: { label?: string }) {
 
   return (
     <div className="min-h-screen grid place-items-center bg-bg">
-      <div className="t-h1 font-extrabold text-accent">{displayLabel}</div>
+      <div className="t-h1 font-semibold text-accent">{displayLabel}</div>
     </div>
   );
 }

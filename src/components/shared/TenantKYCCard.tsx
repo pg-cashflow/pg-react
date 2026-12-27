@@ -651,7 +651,7 @@ export const TenantKYCCard: React.FC<TenantKYCCardProps> = ({
                   </div>
                   <div className="w-full h-2 rounded-full bg-surface border border-hairline overflow-hidden">
                     <div
-                      className="h-full bg-accent transition-all duration-150 ease-out"
+                      className="h-full bg-accent transition-opacity duration-150 ease-out"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>

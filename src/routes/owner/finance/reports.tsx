@@ -81,7 +81,7 @@ export const FinanceReportsView: React.FC = () => {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-ink">{t("owner.finance.gatewayDriftTitle")}</h2>
+              <h2 className="text-base font-semibold text-ink">{t("owner.finance.gatewayDriftTitle")}</h2>
               {drift && (
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -119,21 +119,21 @@ export const FinanceReportsView: React.FC = () => {
               <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                 <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.grossCollected")}</span>
                 <div>
-                  <AmountBadge amount={drift.total_gross_collected_paise} className="font-bold text-base" />
+                  <AmountBadge amount={drift.total_gross_collected_paise} className="font-semibold text-base" />
                 </div>
               </div>
 
               <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                 <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.grossSettled")}</span>
                 <div>
-                  <AmountBadge amount={drift.total_gross_settled_paise} className="font-bold text-base" />
+                  <AmountBadge amount={drift.total_gross_settled_paise} className="font-semibold text-base" />
                 </div>
               </div>
 
               <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                 <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.netUncleared")}</span>
                 <div>
-                  <AmountBadge amount={drift.net_uncleared_paise} className="font-bold text-base" />
+                  <AmountBadge amount={drift.net_uncleared_paise} className="font-semibold text-base" />
                 </div>
               </div>
 
@@ -143,7 +143,7 @@ export const FinanceReportsView: React.FC = () => {
                   <AmountBadge
                     amount={drift.aging_past_3_days_paise}
                     variant={drift.aging_past_3_days_paise > 0 ? "danger" : "default"}
-                    className="font-bold text-base"
+                    className="font-semibold text-base"
                   />
                 </div>
               </div>
@@ -157,7 +157,7 @@ export const FinanceReportsView: React.FC = () => {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-ink">{t("owner.finance.depositReserveTitle")}</h2>
+              <h2 className="text-base font-semibold text-ink">{t("owner.finance.depositReserveTitle")}</h2>
               {reserve && (
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -198,7 +198,7 @@ export const FinanceReportsView: React.FC = () => {
                     Deposit Liability
                   </span>
                   <div>
-                    <AmountBadge amount={reserve.total_deposit_liability_paise} className="font-bold text-base" />
+                    <AmountBadge amount={reserve.total_deposit_liability_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
@@ -207,7 +207,7 @@ export const FinanceReportsView: React.FC = () => {
                     Bank Cash Balance
                   </span>
                   <div>
-                    <AmountBadge amount={reserve.bank_cash_balance_paise} className="font-bold text-base" />
+                    <AmountBadge amount={reserve.bank_cash_balance_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
@@ -219,7 +219,7 @@ export const FinanceReportsView: React.FC = () => {
                     <AmountBadge
                       amount={Math.abs(reserve.reserve_surplus_deficit_paise)}
                       variant={reserve.is_deficit ? "danger" : "success"}
-                      className="font-bold text-base"
+                      className="font-semibold text-base"
                     />
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export const FinanceReportsView: React.FC = () => {
                 </div>
                 <div className="h-2 rounded-full bg-surface-muted overflow-hidden">
                   <div
-                    className={`h-full transition-all duration-300 ${
+                    className={`h-full transition-opacity duration-300 ${
                       reserve.is_deficit ? "bg-danger" : "bg-success"
                     }`}
                     style={{
@@ -252,7 +252,7 @@ export const FinanceReportsView: React.FC = () => {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-ink">{t("owner.finance.capitalPaybackTitle")}</h2>
+              <h2 className="text-base font-semibold text-ink">{t("owner.finance.capitalPaybackTitle")}</h2>
               {payback && (
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -283,21 +283,21 @@ export const FinanceReportsView: React.FC = () => {
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.invested")}</span>
                   <div>
-                    <AmountBadge amount={payback.total_invested_paise} className="font-bold text-base" />
+                    <AmountBadge amount={payback.total_invested_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.withdrawn")}</span>
                   <div>
-                    <AmountBadge amount={payback.total_withdrawn_paise} className="font-bold text-base" />
+                    <AmountBadge amount={payback.total_withdrawn_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.cumulativeOcf")}</span>
                   <div>
-                    <AmountBadge amount={payback.cumulative_ocf_paise} className="font-bold text-base" />
+                    <AmountBadge amount={payback.cumulative_ocf_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
@@ -307,7 +307,7 @@ export const FinanceReportsView: React.FC = () => {
                     <AmountBadge
                       amount={payback.unrecovered_capital_paise}
                       variant={payback.unrecovered_capital_paise > 0 ? "warning" : "success"}
-                      className="font-bold text-base"
+                      className="font-semibold text-base"
                     />
                   </div>
                 </div>
@@ -321,7 +321,7 @@ export const FinanceReportsView: React.FC = () => {
                 </div>
                 <div className="h-2 rounded-full bg-surface-muted overflow-hidden">
                   <div
-                    className="h-full bg-accent transition-all duration-300"
+                    className="h-full bg-accent transition-opacity duration-300"
                     style={{
                       width: `${Math.min(100, payback.payback_percentage_bps / 100)}%`,
                     }}
@@ -336,7 +336,7 @@ export const FinanceReportsView: React.FC = () => {
       {/* 4. Plan vs Actual Variance Bridge */}
       <div className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-ink">Plan vs Actual Variance Bridge ({period})</h2>
+          <h2 className="text-base font-semibold text-ink">Plan vs Actual Variance Bridge ({period})</h2>
           <p className="text-xs text-ink-muted">
             Deconstructs the variance drivers between budgeted and actual Operating Cash Flow.
           </p>
@@ -356,21 +356,21 @@ export const FinanceReportsView: React.FC = () => {
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.budgetedOcf")}</span>
                   <div>
-                    <AmountBadge amount={variance.budgeted_ocf_paise} className="font-bold text-base" />
+                    <AmountBadge amount={variance.budgeted_ocf_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.actualOcf")}</span>
                   <div>
-                    <AmountBadge amount={variance.actual_ocf_paise} className="font-bold text-base" />
+                    <AmountBadge amount={variance.actual_ocf_paise} className="font-semibold text-base" />
                   </div>
                 </div>
 
                 <div className="bg-surface-muted/30 border border-hairline rounded-xl p-3.5 space-y-1">
                   <span className="t-micro font-semibold text-ink-muted uppercase">{t("owner.finance.residualUnexplained")}</span>
                   <div>
-                    <AmountBadge amount={variance.residual_paise} className="font-bold text-base" />
+                    <AmountBadge amount={variance.residual_paise} className="font-semibold text-base" />
                   </div>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export const FinanceReportsView: React.FC = () => {
       {/* 5. Reconciling Items Review */}
       <div className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-ink">{t("owner.finance.agedLedgerItems")}</h2>
+          <h2 className="text-base font-semibold text-ink">{t("owner.finance.agedLedgerItems")}</h2>
           <p className="text-xs text-ink-muted">
             Unresolved money integrity items requiring manual review or classification.
           </p>
@@ -426,7 +426,7 @@ export const FinanceReportsView: React.FC = () => {
                 </div>
 
                 {item.amount_paise !== undefined && (
-                  <AmountBadge amount={item.amount_paise} className="font-bold text-base" />
+                  <AmountBadge amount={item.amount_paise} className="font-semibold text-base" />
                 )}
               </div>
             ))}

@@ -18,12 +18,12 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
 }) => {
   return (
     <div className="min-h-screen bg-bg text-ink flex flex-col selection:bg-accent-tint selection:text-accent">
-      <header className="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-surface">
         <nav aria-label="Policy navigation" className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               to="/landing"
-              className="t-h3 font-bold tracking-tight text-ink hover:text-accent-text transition-colors inline-flex items-center min-h-[24px] gap-2"
+              className="t-h3 font-semibold tracking-tight text-ink hover:text-accent-text transition-colors inline-flex items-center min-h-[24px] gap-2"
             >
               <span className="w-2.5 h-2.5 rounded-full bg-accent" />
               <span>PG Cashflow</span>
@@ -62,7 +62,7 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
               <Shield className="w-3.5 h-3.5" />
               <span>Compliance &amp; Governance</span>
             </div>
-            <h1 className="t-display text-ink font-bold tracking-tight">{title}</h1>
+            <h1 className="t-display text-ink font-semibold tracking-tight">{title}</h1>
             {subtitle && <p className="t-body text-ink-muted mt-2 leading-relaxed">{subtitle}</p>}
             <p className="t-caption text-ink-muted mt-3">Last Updated: {lastUpdated}</p>
           </div>
@@ -77,7 +77,7 @@ export const PublicPolicyLayout: React.FC<PublicPolicyLayoutProps> = ({
         <div className="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-accent" />
-            <span className="t-h3 font-bold text-ink">PG Cashflow</span>
+            <span className="t-h3 font-semibold text-ink">PG Cashflow</span>
             <span className="t-body-sm text-ink-muted">Built for Indian PGs and hostels.</span>
           </div>
 

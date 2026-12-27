@@ -126,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-label={isOpen ? "Navigation menu" : undefined} // lint-allow-i18n
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`fixed top-0 bottom-0 left-0 bg-surface/95 backdrop-blur-xl border-r border-hairline flex flex-col transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed top-0 bottom-0 left-0 bg-surface border-r border-hairline flex flex-col transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isOpen ? "translate-x-0 w-64 shadow-2xl z-50" : "-translate-x-full lg:translate-x-0 z-40"
         } ${
           isExpanded
@@ -141,11 +141,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <Building2 className="w-5 h-5" />
             </div>
             <div
-              className={`transition-all duration-200 overflow-hidden ${
+              className={`transition-opacity duration-200 overflow-hidden ${
                 isExpanded ? "opacity-100 max-w-[140px]" : "opacity-0 max-w-0 pointer-events-none hidden"
               }`}
             >
-              <span className="block font-bold text-ink text-sm leading-tight truncate">
+              <span className="block font-semibold text-ink text-sm leading-tight truncate">
                 {t("common.appName")}
               </span>
               <p className="t-micro text-ink-muted truncate">{t("common.ownerLedger")}</p>
@@ -156,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {onTogglePin && (
             <button
               onClick={onTogglePin}
-              className={`p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-accent-tint transition-all active:scale-95 shrink-0 ${
+              className={`p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-accent-tint transition-transform active:scale-95 shrink-0 ${
                 isExpanded ? "opacity-100 inline-flex" : "opacity-0 pointer-events-none hidden"
               }`}
               title={isPinned ? "Collapse sidebar (expand on hover)" : "Pin sidebar open"}
@@ -182,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onCloseMobile();
                 }}
                 title={t(item.key)}
-                className={`w-full group relative flex items-center rounded-xl text-sm font-medium transition-all min-h-[42px] ${
+                className={`w-full group relative flex items-center rounded-xl text-sm font-medium transition-[transform,opacity] min-h-[42px] ${
                   isExpanded ? "px-3 gap-3 justify-start" : "px-0 justify-center"
                 } ${
                   active

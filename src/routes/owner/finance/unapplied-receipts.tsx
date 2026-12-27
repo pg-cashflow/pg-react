@@ -299,7 +299,7 @@ export const FinanceUnappliedReceiptsView: React.FC = () => {
           {selectedReceipt && (
             <div className="lg:col-span-5 bg-surface border border-hairline rounded-2xl p-5 space-y-4 h-fit">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
-                <h2 className="text-sm font-bold text-ink">{t("owner.unapplied.detailTitle")}</h2>
+                <h2 className="text-sm font-semibold text-ink">{t("owner.unapplied.detailTitle")}</h2>
                 <span className="t-amount font-semibold text-ink">{formatPaise(selectedReceipt.amount_paise)}</span>
               </div>
 

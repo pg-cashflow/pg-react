@@ -236,7 +236,7 @@ export const OwnerFacilityView: React.FC = () => {
       {/* Property Selector & Subnav */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-hairline rounded-2xl p-5">
         <div>
-          <h2 className="text-base font-bold text-ink flex items-center gap-2">
+          <h2 className="text-base font-semibold text-ink flex items-center gap-2">
             <Building2 className="w-5 h-5 text-accent" />
             Facility & Operations Management
           </h2>
@@ -337,7 +337,7 @@ export const OwnerFacilityView: React.FC = () => {
       {tab === "floors" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <Plus className="w-4 h-4 text-accent" /> Add Floor
             </h3>
             <div className="space-y-3">
@@ -365,7 +365,7 @@ export const OwnerFacilityView: React.FC = () => {
               <button
                 onClick={() => addFloorMutation.mutate()}
                 disabled={addFloorMutation.isPending || !floorNumber || !floorName}
-                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 disabled:opacity-50"
               >
                 {addFloorMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Create Floor"}
               </button>
@@ -374,7 +374,7 @@ export const OwnerFacilityView: React.FC = () => {
 
           <div className="md:col-span-2 bg-surface border border-hairline rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-ink">{t("owner.facility.floorsInProperty")}</h3>
+              <h3 className="text-sm font-semibold text-ink">{t("owner.facility.floorsInProperty")}</h3>
               <button
                 type="button"
                 onClick={() => setIsQuickLayoutOpen(true)}
@@ -391,7 +391,7 @@ export const OwnerFacilityView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsQuickLayoutOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-xl text-xs font-bold hover:bg-accent/90 transition shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition shadow-sm"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>{t("owner.facility.quickGenerateLayout")}</span>
@@ -400,7 +400,7 @@ export const OwnerFacilityView: React.FC = () => {
               ) : (
                 floors.map((f) => (
                   <div key={f.id} className="p-3 flex items-center justify-between text-xs">
-                    <span className="font-bold text-ink">Floor {f.floor_number}</span>
+                    <span className="font-semibold text-ink">Floor {f.floor_number}</span>
                     <span className="text-ink-muted">{f.name}</span>
                   </div>
                 ))
@@ -414,7 +414,7 @@ export const OwnerFacilityView: React.FC = () => {
       {tab === "rooms" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <Plus className="w-4 h-4 text-accent" /> Add Room
             </h3>
             <div className="space-y-3">
@@ -469,7 +469,7 @@ export const OwnerFacilityView: React.FC = () => {
               <button
                 onClick={() => addRoomMutation.mutate()}
                 disabled={addRoomMutation.isPending || !roomNumber || !roomFloorId}
-                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 disabled:opacity-50"
               >
                 {addRoomMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Create Room"}
               </button>
@@ -478,7 +478,7 @@ export const OwnerFacilityView: React.FC = () => {
 
           <div className="md:col-span-2 bg-surface border border-hairline rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-ink">{t("owner.facility.roomsInProperty")}</h3>
+              <h3 className="text-sm font-semibold text-ink">{t("owner.facility.roomsInProperty")}</h3>
               <button
                 type="button"
                 onClick={() => setIsQuickLayoutOpen(true)}
@@ -495,7 +495,7 @@ export const OwnerFacilityView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsQuickLayoutOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-xl text-xs font-bold hover:bg-accent/90 transition shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-xl text-xs font-semibold hover:bg-accent/90 transition shadow-sm"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>{t("owner.facility.quickGenerateLayout")}</span>
@@ -505,7 +505,7 @@ export const OwnerFacilityView: React.FC = () => {
                 rooms.map((r) => (
                   <div key={r.id} className="p-3 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-bold text-ink">Room {r.room_number}</span>
+                      <span className="font-semibold text-ink">Room {r.room_number}</span>
                       <span className="text-ink-muted t-micro block">Capacity: {r.capacity} beds</span>
                     </div>
                     <span className="font-mono text-ink-muted">{r.included_units} kWh included</span>
@@ -521,7 +521,7 @@ export const OwnerFacilityView: React.FC = () => {
       {tab === "wardens" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-surface border border-hairline rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-accent" /> Provision Warden Account
             </h3>
             <p className="text-xs text-ink-muted">
@@ -544,7 +544,7 @@ export const OwnerFacilityView: React.FC = () => {
               <button
                 onClick={() => addManagerMutation.mutate()}
                 disabled={addManagerMutation.isPending || !managerPhone.trim()}
-                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 disabled:opacity-50"
               >
                 {addManagerMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Assign Warden"}
               </button>
@@ -553,7 +553,7 @@ export const OwnerFacilityView: React.FC = () => {
 
           <div className="bg-surface border border-hairline rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-accent" /> Active Property Wardens ({managers.length})
               </h3>
               {managersQuery.isLoading && <Loader2 className="w-4 h-4 animate-spin text-ink-muted" />}
@@ -571,7 +571,7 @@ export const OwnerFacilityView: React.FC = () => {
                     <div key={m.id} className="p-4 rounded-xl border border-hairline bg-bg space-y-2.5">
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className="text-xs font-bold text-ink font-mono">{m.phone}</div>
+                          <div className="text-xs font-semibold text-ink font-mono">{m.phone}</div>
                           <div className="t-micro text-ink-muted">
                             Active Warden · Added {new Date(m.created_at).toLocaleDateString()}
                           </div>
@@ -635,7 +635,7 @@ export const OwnerFacilityView: React.FC = () => {
       {tab === "gamification" && settings && (
         <div className="max-w-2xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-3">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <Award className="w-4 h-4 text-accent" /> Gamification & Operational Budget Settings
             </h3>
             <p className="text-xs text-ink-muted mt-1">
@@ -716,7 +716,7 @@ export const OwnerFacilityView: React.FC = () => {
           <button
             onClick={() => updateSettingsMutation.mutate()}
             disabled={updateSettingsMutation.isPending}
-            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 disabled:opacity-50"
           >
             {updateSettingsMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Save Gamification Rules"}
           </button>

@@ -179,7 +179,7 @@ export const ReconciliationView: React.FC = () => {
           {/* Recent Audit History */}
           <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
             <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                 <Clock className="w-4 h-4 text-ink-muted" />
                 Recent Settlement Audit Trail (Last 7 Days)
               </h3>
@@ -281,7 +281,7 @@ export const ReconciliationView: React.FC = () => {
 
                 <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
                   <div className="px-6 py-4 border-b border-hairline">
-                    <h3 className="text-sm font-bold text-ink">{t("owner.reconciliation.collectedByChannel")}</h3>
+                    <h3 className="text-sm font-semibold text-ink">{t("owner.reconciliation.collectedByChannel")}</h3>
                   </div>
                   {channels.length === 0 ? (
                     <p className="p-6 text-xs text-ink-muted">{t("owner.reconciliation.noPaymentsRecorded")}</p>
@@ -326,7 +326,7 @@ function EODBalanceDetails({ balance }: { balance: DailySettlementBalance }) {
             <AlertTriangle className="w-8 h-8 text-danger flex-shrink-0" />
           )}
           <div>
-            <h2 className="text-base font-bold text-ink">
+            <h2 className="text-base font-semibold text-ink">
               {balance.is_balanced
                 ? "Tri-Party Balancer in Strict Equilibrium"
                 : "Tri-Party Discrepancy Detected"}
@@ -448,7 +448,7 @@ function EODBalanceDetails({ balance }: { balance: DailySettlementBalance }) {
       {/* Discrepancy Items / Explanations */}
       <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
-          <h3 className="text-sm font-bold text-ink">{t("owner.reconciliation.auditVariances")}</h3>
+          <h3 className="text-sm font-semibold text-ink">{t("owner.reconciliation.auditVariances")}</h3>
           <span className="text-xs text-ink-muted">
             {balance.discrepancies.length} item(s) detected
           </span>
@@ -491,7 +491,7 @@ function EODBalanceDetails({ balance }: { balance: DailySettlementBalance }) {
 function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info" }) {
   if (severity === "critical") {
     return (
-      <span className="t-micro font-bold text-danger bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+      <span className="t-micro font-semibold text-danger bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
         <AlertTriangle className="w-3 h-3 text-danger" />
         Critical
       </span>
@@ -499,14 +499,14 @@ function SeverityBadge({ severity }: { severity: "critical" | "warning" | "info"
   }
   if (severity === "warning") {
     return (
-      <span className="t-micro font-bold text-accent bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+      <span className="t-micro font-semibold text-accent bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
         <AlertTriangle className="w-3 h-3 text-accent" />
         Warning
       </span>
     );
   }
   return (
-    <span className="t-micro font-bold text-ink-muted bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+    <span className="t-micro font-semibold text-ink-muted bg-surface border border-hairline px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
       <Info className="w-3 h-3 text-ink-muted" />
       Info
     </span>

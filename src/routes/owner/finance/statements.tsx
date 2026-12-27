@@ -132,7 +132,7 @@ export const FinanceStatementsView: React.FC = () => {
           <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 sm:p-5 border-b border-hairline bg-surface-muted/30 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-ink">{t("owner.finance.incomeStatement")}</h2>
+                <h2 className="text-base font-semibold text-ink">{t("owner.finance.incomeStatement")}</h2>
                 <p className="text-xs text-ink-muted">
                   Operating period {incomeQuery.data?.from ? formatDate(incomeQuery.data.from) : ""} to{" "}
                   {incomeQuery.data?.to ? formatDate(incomeQuery.data.to) : ""}
@@ -175,7 +175,7 @@ export const FinanceStatementsView: React.FC = () => {
           <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 sm:p-5 border-b border-hairline bg-surface-muted/30 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-ink">{t("owner.finance.balanceSheet")}</h2>
+                <h2 className="text-base font-semibold text-ink">{t("owner.finance.balanceSheet")}</h2>
                 <p className="text-xs text-ink-muted">
                   As of {balanceSheetQuery.data?.as_of ? formatDate(balanceSheetQuery.data.as_of) : period}
                 </p>
@@ -217,7 +217,7 @@ export const FinanceStatementsView: React.FC = () => {
           <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 sm:p-5 border-b border-hairline bg-surface-muted/30 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-ink">{t("owner.finance.directCashFlow")}</h2>
+                <h2 className="text-base font-semibold text-ink">{t("owner.finance.directCashFlow")}</h2>
                 <p className="text-xs text-ink-muted">{t("owner.finance.directCashFlowDesc")}</p>
               </div>
             </div>
@@ -256,7 +256,7 @@ export const FinanceStatementsView: React.FC = () => {
         >
           <div className="bg-surface border border-hairline rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 sm:p-5 border-b border-hairline bg-surface-muted/30">
-              <h2 className="text-base font-bold text-ink">{t("owner.finance.trialBalance")}</h2>
+              <h2 className="text-base font-semibold text-ink">{t("owner.finance.trialBalance")}</h2>
               <p className="text-xs text-ink-muted">{t("owner.finance.trialBalanceDesc")}</p>
             </div>
 
@@ -286,7 +286,7 @@ export const FinanceStatementsView: React.FC = () => {
                       <td className="py-3.5 px-4 text-right">
                         <AmountBadge amount={row.credit_paise} />
                       </td>
-                      <td className="py-3.5 px-4 text-right font-bold">
+                      <td className="py-3.5 px-4 text-right font-semibold">
                         <AmountBadge amount={row.balance_paise} />
                       </td>
                     </tr>

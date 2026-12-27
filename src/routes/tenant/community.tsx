@@ -226,7 +226,7 @@ export const TenantCommunityView: React.FC = () => {
       {tab === "meals" && (
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
-            <h2 className="text-base font-bold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
               <Utensils className="w-5 h-5 text-accent-text" />
               Tomorrow's Meal RSVP
             </h2>
@@ -286,7 +286,7 @@ export const TenantCommunityView: React.FC = () => {
           <button
             onClick={() => saveRsvpMutation.mutate()}
             disabled={saveRsvpMutation.isPending}
-            className="w-full py-3 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent/90 transition shadow-lg shadow-accent/20 flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent/90 transition flex items-center justify-center gap-2"
           >
             {saveRsvpMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             <span>{t("tenant.community.saveTomorrowAttendance")}</span>
@@ -298,7 +298,7 @@ export const TenantCommunityView: React.FC = () => {
       {tab === "poll" && (
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
-            <h2 className="text-base font-bold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
               <Vote className="w-5 h-5 text-accent-text" />
               Monthly Menu Choice Poll
             </h2>
@@ -311,7 +311,7 @@ export const TenantCommunityView: React.FC = () => {
             <p className="text-xs text-ink-muted">{t("tenant.community.noActiveMenuPoll")}</p>
           ) : (
             <div className="space-y-3">
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-ink uppercase tracking-wider">
                 {pollQuery.data.poll.title}
               </h3>
               {pollQuery.data.poll.options?.map((opt) => (
@@ -320,7 +320,7 @@ export const TenantCommunityView: React.FC = () => {
                   className="p-4 rounded-xl bg-bg border border-hairline/60 flex items-center justify-between hover:border-hairline transition"
                 >
                   <div>
-                    <h4 className="text-xs font-bold text-ink">{opt.title}</h4>
+                    <h4 className="text-xs font-semibold text-ink">{opt.title}</h4>
                     {opt.description && <p className="t-micro text-ink-muted mt-0.5">{opt.description}</p>}
                   </div>
                   <button
@@ -341,7 +341,7 @@ export const TenantCommunityView: React.FC = () => {
       {tab === "inspections" && (
         <div className="space-y-4">
           <div className="bg-surface border border-hairline rounded-2xl p-5">
-            <h2 className="text-base font-bold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-success" />
               Room & Floor Cleanliness Reviews
             </h2>
@@ -360,7 +360,7 @@ export const TenantCommunityView: React.FC = () => {
                 <div key={ins.id} className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-hairline pb-3">
                     <div>
-                      <span className="text-xs font-bold text-ink capitalize block">
+                      <span className="text-xs font-semibold text-ink capitalize block">
                         {ins.inspection_type} Inspection
                       </span>
                       <span className="t-micro text-ink-muted font-mono">
@@ -368,7 +368,7 @@ export const TenantCommunityView: React.FC = () => {
                       </span>
                     </div>
                     <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                         ins.passed ? "bg-success-tint text-success" : "bg-danger-tint text-danger"
                       }`}
                     >
@@ -419,7 +419,7 @@ export const TenantCommunityView: React.FC = () => {
       {tab === "hazards" && (
         <div className="max-w-xl bg-surface border border-hairline rounded-2xl p-6 space-y-5">
           <div className="border-b border-hairline pb-4">
-            <h2 className="text-base font-bold text-ink flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ink flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-accent-text" />
               Anonymous Safety & Hazard Report
             </h2>
@@ -478,7 +478,7 @@ export const TenantCommunityView: React.FC = () => {
             <button
               onClick={() => reportHazardMutation.mutate()}
               disabled={reportHazardMutation.isPending || !hzDesc.trim()}
-              className="w-full py-3 rounded-xl bg-accent text-accent-contrast font-bold text-xs hover:bg-accent transition shadow-lg shadow-accent/20 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:bg-accent transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {reportHazardMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4" />}
               <span>{t("tenant.community.submitReportEarnPts")}</span>
@@ -491,7 +491,7 @@ export const TenantCommunityView: React.FC = () => {
       {tab === "leaderboard" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <Flame className="w-4 h-4 text-accent-text fill-accent" />
               Top Resident Streaks
             </h3>
@@ -499,7 +499,7 @@ export const TenantCommunityView: React.FC = () => {
               {leaderboardQuery.data?.streaks?.map((s, idx) => (
                 <div key={s.tenant_id} className="p-3 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-5 font-bold text-ink-muted">#{idx + 1}</span>
+                    <span className="w-5 font-semibold text-ink-muted">#{idx + 1}</span>
                     <span className="font-mono text-ink">Resident ...{s.tenant_id.slice(-4)}</span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -512,7 +512,7 @@ export const TenantCommunityView: React.FC = () => {
           </div>
 
           <div className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
-            <h3 className="text-sm font-bold text-ink flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
               <Trophy className="w-4 h-4 text-success" />
               Floor Cleanliness Scores
             </h3>
@@ -524,7 +524,7 @@ export const TenantCommunityView: React.FC = () => {
                   <div key={fl.floor_number} className="p-3 flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink">Floor {fl.floor_number} — {fl.name}</span>
                     <span
-                      className={`font-bold ${
+                      className={`font-semibold ${
                         fl.score_percent >= 85 ? "text-success" : "text-accent-text"
                       }`}
                     >

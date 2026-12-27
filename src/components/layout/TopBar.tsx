@@ -58,7 +58,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   };
 
   return (
-    <header className="h-16 px-4 lg:px-8 bg-surface/90 backdrop-blur-md border-b border-hairline flex items-center justify-between sticky top-0 z-30 pt-safe transition-colors">
+    <header className="h-16 px-4 lg:px-8 bg-surface border-b border-hairline flex items-center justify-between sticky top-0 z-30 pt-safe transition-colors">
       <div className="flex items-center gap-3">
         {/* Mobile menu button */}
         <button

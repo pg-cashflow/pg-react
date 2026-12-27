@@ -15,7 +15,7 @@ import type { Payment, ReceiptStatus, ReconciliationStatus } from "@pg/types";
 function receiptStatusLabel(
   status: ReceiptStatus | undefined,
   uiStatus: string | undefined,
-  t: (key: string) => string
+  t: ReturnType<typeof useLocale>["t"]
 ): string {
   if (uiStatus === "HELD_UNAPPLIED") return t("tenant.receipt.statusHeld");
   switch (status) {

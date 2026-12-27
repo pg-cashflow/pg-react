@@ -132,7 +132,7 @@ export const FinanceBudgetsView: React.FC = () => {
 
               <div className="pt-2 border-t border-hairline flex items-baseline justify-between">
                 <span className="text-xs text-ink-muted">{t("owner.finance.allocatedTarget")}</span>
-                <AmountBadge amount={b.amount_paise} className="text-lg font-bold" />
+                <AmountBadge amount={b.amount_paise} className="text-lg font-semibold" />
               </div>
             </div>
           ))}

@@ -259,7 +259,7 @@ export const FinanceRefundsView: React.FC = () => {
           {selectedRefund && (
             <div className="lg:col-span-5 bg-surface border border-hairline rounded-2xl p-5 space-y-4 h-fit">
               <div className="flex items-center justify-between border-b border-hairline pb-3">
-                <h2 className="text-sm font-bold text-ink">{t("owner.financeRefunds.detailTitle")}</h2>
+                <h2 className="text-sm font-semibold text-ink">{t("owner.financeRefunds.detailTitle")}</h2>
                 <span className="t-amount font-semibold text-ink">{formatPaise(selectedRefund.amount_paise)}</span>
               </div>
 
@@ -331,7 +331,7 @@ export const FinanceRefundsView: React.FC = () => {
                     <div className="p-3 bg-bg border border-hairline rounded-xl space-y-1.5 text-xs">
                       <div className="flex justify-between">
                         <span className="text-ink-muted">{t("owner.financeRefunds.providerStatusLabel")}</span>
-                        <span className="font-bold text-ink">{providerStatus.provider_status}</span>
+                        <span className="font-semibold text-ink">{providerStatus.provider_status}</span>
                       </div>
                       {providerStatus.provider_refund_id && (
                         <div className="flex justify-between">

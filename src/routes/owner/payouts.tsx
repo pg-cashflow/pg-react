@@ -280,7 +280,7 @@ export const PayoutsView: React.FC = () => {
           <Clock className="w-4 h-4" />
           {t("owner.payouts.tabUnbatched")}
           {unbatchedItems.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-xs bg-warning-tint text-warning font-bold">
+            <span className="px-1.5 py-0.2 rounded-full text-xs bg-warning-tint text-warning font-semibold">
               {unbatchedItems.length}
             </span>
           )}

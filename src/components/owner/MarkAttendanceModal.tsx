@@ -196,7 +196,7 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
                             key={opt.value}
                             type="button"
                             onClick={() => handleStatusChange(staff.id, opt.value)}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-all ${
+                            className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-opacity ${
                               current.status === opt.value
                                 ? `${opt.badgeClass} ring-2 ring-accent font-semibold shadow-xs`
                                 : "bg-surface border-border text-text-muted hover:text-text hover:bg-surface-elevated"

@@ -48,7 +48,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
         key={idx}
         data-testid={`otp-box-${idx}`}
         className={clsx(
-          "w-11 h-12 rounded-[10px] border flex items-center justify-center font-mono text-lg font-semibold transition-all select-none relative",
+          "w-11 h-12 rounded-[10px] border flex items-center justify-center font-mono text-lg font-semibold transition-[transform,opacity] select-none relative",
           disabled && "opacity-50 cursor-not-allowed",
           hasError
             ? "border-danger ring-1 ring-danger/30 bg-surface text-ink"

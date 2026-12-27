@@ -146,7 +146,7 @@ export const ManagerMfaBootstrapModal: React.FC<ManagerMfaBootstrapModalProps> =
           <div className="flex items-center gap-2">
             <KeyRound className="w-5 h-5 text-accent" />
             <div>
-              <h3 id="mfa-bootstrap-modal-title" className="text-sm font-bold text-ink">
+              <h3 id="mfa-bootstrap-modal-title" className="text-sm font-semibold text-ink">
                 Manager MFA Enrollment Token
               </h3>
               <p className="t-micro text-ink-muted font-mono">{manager.phone}</p>
@@ -224,7 +224,7 @@ export const ManagerMfaBootstrapModal: React.FC<ManagerMfaBootstrapModalProps> =
               </div>
               <div
                 data-testid="mfa-bootstrap-token-value"
-                className="font-mono text-sm font-bold text-ink break-all select-all"
+                className="font-mono text-sm font-semibold text-ink break-all select-all"
               >
                 {revealed ? issued.bootstrap_token : "••••••••••••••••••••••••"}
               </div>

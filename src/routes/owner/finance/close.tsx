@@ -95,7 +95,7 @@ export const FinanceCloseView: React.FC = () => {
                     >
                       {isClosed ? <Lock size={20} /> : <Unlock size={20} />}
                     </div>
-                    <h2 className="text-lg font-bold text-ink">
+                    <h2 className="text-lg font-semibold text-ink">
                       Period Status: {isClosed ? "Closed & Locked" : "Open for Entries"}
                     </h2>
                   </div>
@@ -171,7 +171,7 @@ export const FinanceCloseView: React.FC = () => {
             <div className="bg-surface border border-hairline rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-ink">{t("owner.finance.tieOutReconItems")}</h3>
+                  <h3 className="text-base font-semibold text-ink">{t("owner.finance.tieOutReconItems")}</h3>
                   <p className="text-xs text-ink-muted">
                     Itemized timing differences, adjustments, and investigated variances.
                   </p>

@@ -56,7 +56,7 @@ export const TenantRewardsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Points & Streak Header Card */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-accent-tint via-surface to-surface border border-accent/20 rounded-3xl p-6 shadow-xl">
+      <div className="relative overflow-hidden bg-surface border border-hairline rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-tint border border-accent/30 text-accent-text text-xs font-medium">
@@ -72,7 +72,7 @@ export const TenantRewardsView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             {/* Balance pill */}
             <div className="bg-surface/80 border border-hairline/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
-              <span className="t-micro uppercase font-bold text-ink-muted tracking-wider block">{t("tenant.rewards.balance")}</span>
+              <span className="t-micro uppercase font-semibold text-ink-muted tracking-wider block">{t("tenant.rewards.balance")}</span>
               <div className="flex items-baseline justify-center gap-1 mt-0.5">
                 <span className="t-display-num text-success">{balance}</span>
                 <span className="text-xs font-semibold text-success">{t("tenant.rewards.pts")}</span>
@@ -81,7 +81,7 @@ export const TenantRewardsView: React.FC = () => {
 
             {/* Streak flame */}
             <div className="bg-surface/80 border border-hairline/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
-              <span className="t-micro uppercase font-bold text-ink-muted tracking-wider block">{t("tenant.rewards.onTimeStreak")}</span>
+              <span className="t-micro uppercase font-semibold text-ink-muted tracking-wider block">{t("tenant.rewards.onTimeStreak")}</span>
               <div className="flex items-center justify-center gap-1 mt-0.5">
                 <Flame className="w-5 h-5 text-accent-text fill-accent animate-pulse" />
                 <span className="t-display-num text-ink">{streak}</span>
@@ -91,7 +91,7 @@ export const TenantRewardsView: React.FC = () => {
 
             {/* Freeze Tokens */}
             <div className="bg-surface/80 border border-hairline/80 rounded-2xl px-4 py-3 text-center min-w-[110px]">
-              <span className="t-micro uppercase font-bold text-ink-muted tracking-wider block">{t("tenant.rewards.freezeTokens")}</span>
+              <span className="t-micro uppercase font-semibold text-ink-muted tracking-wider block">{t("tenant.rewards.freezeTokens")}</span>
               <div className="flex items-baseline justify-center gap-1 mt-0.5">
                 <span className="t-display-num text-accent-text">{freezes}</span>
                 <span className="t-caption font-semibold text-accent-text">{t("tenant.rewards.left")}</span>
@@ -141,13 +141,13 @@ export const TenantRewardsView: React.FC = () => {
                         <Gift className="w-5 h-5 text-accent-text" />
                       )}
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-surface border border-hairline text-xs font-bold font-mono text-success">
+                    <span className="px-3 py-1 rounded-full bg-surface border border-hairline text-xs font-semibold font-mono text-success">
                       {item.points_cost} Pts
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-bold text-ink group-hover:text-accent-text transition">
+                    <h3 className="text-sm font-semibold text-ink group-hover:text-accent-text transition">
                       {item.title}
                     </h3>
                     <p className="text-xs text-ink-muted mt-1 leading-relaxed">{item.description}</p>
@@ -165,7 +165,7 @@ export const TenantRewardsView: React.FC = () => {
                   <button
                     onClick={() => redeemMutation.mutate(item)}
                     disabled={redeemMutation.isPending || !canAfford || !isEligible}
-                    className={`w-full py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
                       canAfford && isEligible
                         ? "bg-accent text-accent-contrast hover:bg-accent/90 shadow-md shadow-accent/20"
                         : "bg-surface text-ink-muted cursor-not-allowed border border-hairline/40"

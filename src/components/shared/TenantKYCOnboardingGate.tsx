@@ -83,7 +83,7 @@ export const TenantKYCOnboardingGate: React.FC<{ children: React.ReactNode }> = 
 
       <main className="flex-1 px-4 pb-10 sm:px-6 max-w-2xl w-full mx-auto">
         <div className="pb-5">
-          <h1 className="t-h2 font-bold">{t("kyc.onboarding.title")}</h1>
+          <h1 className="t-h2 font-semibold">{t("kyc.onboarding.title")}</h1>
           <p className="t-body-sm text-ink-muted mt-1">
             {t("kyc.onboarding.desc")}
           </p>

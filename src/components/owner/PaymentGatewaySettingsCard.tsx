@@ -165,7 +165,7 @@ export const PaymentGatewaySettingsCard: React.FC<{ className?: string; property
                 <ShieldCheck className="w-4 h-4 text-accent" />
                 Cashfree Checkout
               </span>
-              <span className="t-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent text-accent-contrast">
+              <span className="t-micro font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent text-accent-contrast">
                 Primary
               </span>
             </div>

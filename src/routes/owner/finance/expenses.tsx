@@ -149,7 +149,7 @@ export const FinanceExpensesView: React.FC = () => {
               </div>
 
               <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-0 border-hairline">
-                <AmountBadge amount={e.amount_paise} className="text-lg font-bold" />
+                <AmountBadge amount={e.amount_paise} className="text-lg font-semibold" />
 
                 {e.status !== "paid" && e.status !== "cancelled" && (
                   <div className="flex items-center gap-2">

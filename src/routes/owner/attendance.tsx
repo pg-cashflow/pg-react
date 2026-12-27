@@ -140,7 +140,7 @@ export const AttendanceView: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="t-h2 font-bold text-text tracking-tight flex items-center gap-2">
+          <h1 className="t-h2 font-semibold text-text tracking-tight flex items-center gap-2">
             <Users className="w-6 h-6 text-accent" />
             Staff Attendance & Wages
           </h1>
@@ -207,7 +207,7 @@ export const AttendanceView: React.FC = () => {
               <Users className="w-4 h-4" />
             </span>
           </div>
-          <div className="t-display-num font-bold text-text mt-2">
+          <div className="t-display-num font-semibold text-text mt-2">
             {activeStaffList.length}
           </div>
           <div className="text-xs text-text-muted mt-1">
@@ -222,7 +222,7 @@ export const AttendanceView: React.FC = () => {
               <Calculator className="w-4 h-4" />
             </span>
           </div>
-          <div className="t-display-num font-bold text-text mt-2">
+          <div className="t-display-num font-semibold text-text mt-2">
             {formatPaise(totalNetWagePaise)}
           </div>
           <div className="text-xs text-text-muted mt-1">
@@ -443,7 +443,7 @@ export const AttendanceView: React.FC = () => {
                         <th
                           key={d.dateStr}
                           className={`px-1.5 py-2 font-mono ${
-                            d.isSunday ? "text-danger font-bold bg-danger-tint" : ""
+                            d.isSunday ? "text-danger font-semibold bg-danger-tint" : ""
                           }`}
                         >
                           {d.dayNum}
@@ -467,19 +467,19 @@ export const AttendanceView: React.FC = () => {
 
                             if (status === "present") {
                               content = "P";
-                              cellClass = "text-success font-bold bg-success-tint rounded";
+                              cellClass = "text-success font-semibold bg-success-tint rounded";
                             } else if (status === "absent") {
                               content = "A";
-                              cellClass = "text-danger font-bold bg-danger-tint rounded";
+                              cellClass = "text-danger font-semibold bg-danger-tint rounded";
                             } else if (status === "half_day") {
                               content = "½";
-                              cellClass = "text-warning font-bold bg-warning-tint rounded";
+                              cellClass = "text-warning font-semibold bg-warning-tint rounded";
                             } else if (status === "paid_leave") {
                               content = "L";
-                              cellClass = "text-accent font-bold bg-accent-tint rounded";
+                              cellClass = "text-accent font-semibold bg-accent-tint rounded";
                             } else if (status === "holiday") {
                               content = "H";
-                              cellClass = "text-ink font-bold bg-surface-elevated border border-hairline rounded";
+                              cellClass = "text-ink font-semibold bg-surface-elevated border border-hairline rounded";
                             }
 
                             return (
@@ -582,7 +582,7 @@ export const AttendanceView: React.FC = () => {
                               <span className="text-text-muted">₹0</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 font-bold text-text text-right">
+                          <td className="px-4 py-3 font-semibold text-text text-right">
                             {formatPaise(calc.net_wage_paise)}
                           </td>
                         </tr>

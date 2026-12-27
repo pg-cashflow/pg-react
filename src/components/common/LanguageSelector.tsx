@@ -86,7 +86,7 @@ export function LanguageSegmentedControl() {
             key={opt.code}
             type="button"
             onClick={() => setLocale(opt.code as SupportedLocale)}
-            className={`flex flex-col items-center justify-center py-2 px-3 rounded-lg text-xs font-medium transition-all ${
+            className={`flex flex-col items-center justify-center py-2 px-3 rounded-lg text-xs font-medium transition-opacity ${
               active
                 ? "bg-accent text-accent-contrast shadow-sm font-semibold"
                 : "text-ink-muted hover:text-ink hover:bg-accent-tint"

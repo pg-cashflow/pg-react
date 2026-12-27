@@ -406,7 +406,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
       {successInvite && (
         <div className="p-4 rounded-xl bg-accent-tint/40 border border-accent/40 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-accent uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-accent uppercase tracking-wider flex items-center gap-1.5">
               <Check className="w-4 h-4" /> {t("owner.slotInvites.createdTitle")}
             </span>
             <span className="t-micro text-ink-muted font-mono">
@@ -415,7 +415,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="px-4 py-2.5 rounded-xl bg-surface border border-hairline font-mono text-base font-bold tracking-widest text-ink flex-1 text-center sm:text-left select-all">
+            <div className="px-4 py-2.5 rounded-xl bg-surface border border-hairline font-mono text-base font-semibold tracking-widest text-ink flex-1 text-center sm:text-left select-all">
               {successInvite.code}
             </div>
 
@@ -476,7 +476,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold tracking-wider text-ink bg-surface px-2 py-0.5 rounded border border-hairline select-all">
+                          <span className="font-mono font-semibold tracking-wider text-ink bg-surface px-2 py-0.5 rounded border border-hairline select-all">
                             {inv.code}
                           </span>
                           <span className="text-ink-muted">·</span>
