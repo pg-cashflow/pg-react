@@ -250,7 +250,7 @@ export const ReportsView: React.FC = () => {
       </div>
       <ConfirmDialog
         open={confirmReport !== null}
-        title={t("common.confirm")}
+        title={t("owner.reports.confirmButton")}
         description={
           confirmReport
             ? t("owner.reports.confirmTitle", {
@@ -259,7 +259,7 @@ export const ReportsView: React.FC = () => {
               })
             : ""
         }
-        confirmLabel={t("common.confirm")}
+        confirmLabel={t("owner.reports.confirmButton")}
         cancelLabel={t("common.cancel")}
         busy={confirmMutation.isPending}
         onCancel={() => setConfirmReport(null)}

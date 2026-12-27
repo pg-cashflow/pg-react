@@ -222,41 +222,65 @@ export const JoinsView: React.FC = () => {
             {photoUrl && (
               <img src={photoUrl} alt="ID photo" className="w-full max-h-48 object-contain rounded-[10px] bg-surface" />
             )}
-            <input
-              value={room}
-              onChange={(e) => setRoom(e.target.value)}
-              placeholder={t("owner.joins.roomPlaceholder")}
-              aria-label={t("owner.joins.roomPlaceholder")}
-              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
-            />
-            <input
-              value={rent}
-              onChange={(e) => setRent(e.target.value)}
-              placeholder={t("owner.joins.rentPlaceholder")}
-              aria-label={t("owner.joins.rentPlaceholder")}
-              type="number"
-              min={1}
-              required
-              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
-            />
-            <input
-              value={dueDay}
-              onChange={(e) => setDueDay(Number(e.target.value))}
-              aria-label="Due day"
-              type="number"
-              min={1}
-              max={28}
-              required
-              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
-            />
-            <input
-              value={deposit}
-              onChange={(e) => setDeposit(e.target.value)}
-              placeholder={t("owner.joins.depositPlaceholder")}
-              aria-label={t("owner.joins.depositPlaceholder")}
-              type="number"
-              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
-            />
+            <div className="space-y-1">
+              <label htmlFor="join-room" className="block t-caption font-medium text-ink-muted">
+                {t("owner.joins.roomPlaceholder")}
+              </label>
+              <input
+                id="join-room"
+                value={room}
+                onChange={(e) => setRoom(e.target.value)}
+                placeholder={t("owner.joins.roomPlaceholder")}
+                aria-label={t("owner.joins.roomPlaceholder")}
+                className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="join-rent" className="block t-caption font-medium text-ink-muted">
+                {t("owner.joins.rentPlaceholder")}
+              </label>
+              <input
+                id="join-rent"
+                value={rent}
+                onChange={(e) => setRent(e.target.value)}
+                placeholder={t("owner.joins.rentPlaceholder")}
+                aria-label={t("owner.joins.rentPlaceholder")}
+                type="number"
+                min={1}
+                required
+                className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="join-due-day" className="block t-caption font-medium text-ink-muted">
+                Due day {/* lint-allow-i18n */}
+              </label>
+              <input
+                id="join-due-day"
+                value={dueDay}
+                onChange={(e) => setDueDay(Number(e.target.value))}
+                aria-label="Due day"
+                type="number"
+                min={1}
+                max={28}
+                required
+                className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="join-deposit" className="block t-caption font-medium text-ink-muted">
+                {t("owner.joins.depositPlaceholder")}
+              </label>
+              <input
+                id="join-deposit"
+                value={deposit}
+                onChange={(e) => setDeposit(e.target.value)}
+                placeholder={t("owner.joins.depositPlaceholder")}
+                aria-label={t("owner.joins.depositPlaceholder")}
+                type="number"
+                className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
+              />
+            </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"

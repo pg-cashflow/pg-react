@@ -553,7 +553,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
         open={revokeTarget !== null}
         title={t("owner.invites.revokeTitle")}
         description={revokeTarget ? t("owner.invites.revokeConfirm", { code: revokeTarget.code }) : ""}
-        confirmLabel={t("common.confirm")}
+        confirmLabel={t("owner.slotInvites.revoke")}
         cancelLabel={t("common.cancel")}
         danger
         busy={revokeMutation.isPending}

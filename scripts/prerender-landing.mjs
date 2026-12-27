@@ -37,10 +37,10 @@ const lockIcon = `<svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="non
 
 const landingHtml = `
 <div class="min-h-screen bg-bg text-ink selection:bg-accent-tint selection:text-accent">
-  <header class="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-hairline bg-surface">
     <nav class="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="/" class="t-h3 font-bold tracking-tight text-ink hover:text-accent transition-colors">PG Cashflow</a>
+        <a href="/" class="t-h3 font-semibold tracking-tight text-ink hover:text-accent transition-colors">PG Cashflow</a>
       </div>
       <div class="hidden md:flex items-center gap-6 t-body-sm font-medium text-ink-muted">
         <a href="#roles" class="hover:text-ink transition-colors">Portals</a>
@@ -50,14 +50,14 @@ const landingHtml = `
       </div>
       <div class="flex items-center gap-2.5">
         <a href="/" class="hidden sm:inline-flex items-center h-9 px-3.5 rounded-[10px] border border-hairline bg-surface t-caption font-semibold text-ink hover:bg-bg transition-colors">Join with Room Code</a>
-        <a href="/login" class="inline-flex items-center h-9 px-4 rounded-[10px] bg-accent text-white t-caption font-semibold hover:opacity-95 transition-opacity">Owner Sign In</a>
+        <a href="/login" class="inline-flex items-center h-9 px-4 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold hover:opacity-95 transition-opacity">Owner Sign In</a>
       </div>
     </nav>
   </header>
 
   <main>
     <section class="pt-12 sm:pt-20 pb-12 px-4 sm:px-6 mx-auto max-w-5xl text-center">
-      <h1 class="t-display sm:leading-tight font-bold tracking-tight text-ink max-w-[22ch] mx-auto">
+      <h1 class="t-display sm:leading-tight font-semibold tracking-tight text-ink max-w-[22ch] mx-auto">
         Live dignified. Settle transparently.
       </h1>
       <p class="t-body sm:t-h3 text-ink-muted mt-4 max-w-[56ch] mx-auto leading-relaxed">
@@ -65,7 +65,7 @@ const landingHtml = `
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-3 mt-8">
-        <a href="/login" class="h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-white px-6 t-body font-semibold hover:opacity-95 shadow-sm gap-2">
+        <a href="/login" class="h-11 inline-flex items-center justify-center rounded-[10px] bg-accent text-accent-contrast px-6 t-body font-semibold hover:opacity-95 shadow-sm gap-2">
           <span>Get your PG onboard</span>
           ${arrowRightIcon}
         </a>
@@ -214,10 +214,10 @@ const landingHtml = `
     <div class="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <span class="w-2 h-2 rounded-full bg-accent"></span>
-        <span class="t-h3 font-bold text-ink">PG Cashflow</span>
+        <span class="t-h3 font-semibold text-ink">PG Cashflow</span>
         <span class="t-body-sm text-ink-muted">· Built for Indian PGs and hostels.</span>
       </div>
-      <div class="flex items-center gap-6 t-caption font-medium text-ink-muted">
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2 t-caption font-medium text-ink-muted">
         <a href="/" class="hover:text-ink transition-colors">Join Property</a>
         <a href="/login" class="hover:text-ink transition-colors">Owner Sign In</a>
         <a href="#roles" class="hover:text-ink transition-colors">Portals</a>
@@ -302,17 +302,17 @@ function writeStaticPage(routeSlug, title, subtitle, sections, lastUpdated = "No
 
   const pageHtml = `
 <div class="min-h-screen bg-bg text-ink flex flex-col">
-  <header class="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-hairline bg-surface">
     <nav class="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="/landing" class="t-h3 font-bold tracking-tight text-ink flex items-center gap-2">
+        <a href="/landing" class="t-h3 font-semibold tracking-tight text-ink flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
           <span>PG Cashflow</span>
         </a>
       </div>
       <div class="flex items-center gap-3">
         <a href="/" class="hidden sm:inline-flex items-center h-9 px-3.5 rounded-[10px] border border-hairline bg-surface t-caption font-semibold text-ink">Join Property</a>
-        <a href="/login" class="inline-flex items-center h-9 px-4 rounded-[10px] bg-accent text-white t-caption font-semibold">Owner Sign In</a>
+        <a href="/login" class="inline-flex items-center h-9 px-4 rounded-[10px] bg-accent text-accent-contrast t-caption font-semibold">Owner Sign In</a>
       </div>
     </nav>
   </header>
@@ -321,7 +321,7 @@ function writeStaticPage(routeSlug, title, subtitle, sections, lastUpdated = "No
       <div class="mb-8">
         <a href="/landing" class="inline-flex items-center gap-1.5 t-caption font-medium text-ink-muted hover:text-accent mb-4">&larr; Back to Overview</a>
         <div class="t-caption uppercase font-semibold text-accent tracking-wider mb-2">Compliance &amp; Governance</div>
-        <h1 class="t-display text-ink font-bold tracking-tight">${title}</h1>
+        <h1 class="t-display text-ink font-semibold tracking-tight">${title}</h1>
         <p class="t-body text-ink-muted mt-2">${subtitle}</p>
         <p class="t-caption text-ink-muted mt-3">Last Updated: ${lastUpdated}</p>
       </div>
@@ -334,7 +334,7 @@ function writeStaticPage(routeSlug, title, subtitle, sections, lastUpdated = "No
     <div class="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <span class="w-2 h-2 rounded-full bg-accent"></span>
-        <span class="t-h3 font-bold text-ink">PG Cashflow</span>
+        <span class="t-h3 font-semibold text-ink">PG Cashflow</span>
         <span class="t-body-sm text-ink-muted">Built for Indian PGs and hostels.</span>
       </div>
       <div class="flex flex-wrap items-center gap-5 t-caption font-medium text-ink-muted">

@@ -41,6 +41,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [showTestHelper, setShowTestHelper] = useState(false);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [showLostPhoneHelp, setShowLostPhoneHelp] = useState(false);
   const onLocalhost = typeof window !== "undefined" && window.location.hostname === "localhost";
@@ -78,15 +79,42 @@ export const LoginPage: React.FC = () => {
 
   const phonePrompt = t("auth.loginSubtitle");
 
+  const isValidIndianPhone = (raw: string): boolean => {
+    const cleaned = raw.replace(/[\s()-]/g, "");
+    return /^(?:\+91)?[6-9]\d{9}$/.test(cleaned);
+  };
+
+  const handlePhoneBlur = () => {
+    const trimmed = phone.trim();
+    if (!trimmed) {
+      setPhoneError(null);
+      return;
+    }
+    if (!isValidIndianPhone(trimmed)) {
+      setPhoneError(t("auth.err.invalidPhone"));
+    } else {
+      setPhoneError(null);
+    }
+  };
+
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.trim()) return;
+    const trimmed = phone.trim();
+    if (!trimmed) {
+      setPhoneError(t("auth.err.missingPhone"));
+      return;
+    }
+    if (!isValidIndianPhone(trimmed)) {
+      setPhoneError(t("auth.err.invalidPhone"));
+      return;
+    }
 
     try {
       setLoading(true);
       setError(null);
+      setPhoneError(null);
       setSessionNotice(null);
-      await sendPhoneOtp(phone.trim());
+      await sendPhoneOtp(trimmed);
       setResendCooldown(30);
       setStep("otp");
     } catch (err: unknown) {
@@ -300,17 +328,30 @@ export const LoginPage: React.FC = () => {
                   type="tel"
                   autoComplete="tel"
                   required
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={error ? "login-error" : undefined}
+                  aria-invalid={Boolean(error || phoneError)}
+                  aria-describedby={phoneError ? "login-phone-error" : error ? "login-error" : undefined}
                   placeholder="98765 43210"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onFocus={() => {
+                    if (phoneError) setPhoneError(null);
+                  }}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError(null);
+                  }}
+                  onBlur={handlePhoneBlur}
                   className="flex-1 min-w-0 px-3 py-2.5 bg-transparent text-ink placeholder-ink-faint text-sm focus:outline-none"
                 />
               </div>
-              <p className="t-micro text-ink-faint mt-1.5">
-                {t("auth.phoneHelper")}
-              </p>
+              {phoneError ? (
+                <p id="login-phone-error" role="alert" className="t-micro text-danger mt-1.5">
+                  {phoneError}
+                </p>
+              ) : (
+                <p className="t-micro text-ink-faint mt-1.5">
+                  {t("auth.phoneHelper")}
+                </p>
+              )}
             </div>
 
             <button

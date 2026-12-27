@@ -429,6 +429,17 @@ describe("Phase 3 Platform Finance UI", () => {
       approveBtn.click();
     });
 
+    expect(approveSpy).not.toHaveBeenCalled();
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog).toBeTruthy();
+    expect(dialog.textContent).toContain("case-1");
+    const confirmBtn = Array.from(dialog.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Approve Case"
+    )!;
+    await act(async () => {
+      confirmBtn.click();
+    });
+
     await waitForAct(() => {
       expect(approveSpy).toHaveBeenCalledWith("case-1", undefined);
       expect(container.textContent).toContain("Reconciliation case approved.");
@@ -504,6 +515,17 @@ describe("Phase 3 Platform Finance UI", () => {
       approveBtn.click();
     });
 
+    expect(approveSpy).not.toHaveBeenCalled();
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog).toBeTruthy();
+    expect(dialog.textContent).toContain("batch-100");
+    const confirmBtn = Array.from(dialog.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Approve Batch Release"
+    )!;
+    await act(async () => {
+      confirmBtn.click();
+    });
+
     await waitForAct(() => {
       expect(approveSpy).toHaveBeenCalledWith("bcase-1", undefined);
       expect(container.textContent).toContain("Payout batch approved and signed for release.");
@@ -570,6 +592,17 @@ describe("Phase 3 Platform Finance UI", () => {
 
     await act(async () => {
       rejectBtn.click();
+    });
+
+    expect(rejectSpy).not.toHaveBeenCalled();
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog).toBeTruthy();
+    expect(dialog.textContent).toContain("batch-200");
+    const confirmBtn = Array.from(dialog.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Reject Case"
+    )!;
+    await act(async () => {
+      confirmBtn.click();
     });
 
     await waitForAct(() => {
@@ -723,6 +756,15 @@ describe("Phase 3 Platform Finance UI", () => {
     )!;
     await act(async () => {
       approveBtn.click();
+    });
+
+    const dialog = container.querySelector('[role="dialog"]')!;
+    expect(dialog).toBeTruthy();
+    const confirmBtn = Array.from(dialog.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Approve Batch Release"
+    )!;
+    await act(async () => {
+      confirmBtn.click();
     });
 
     await waitForAct(() => {

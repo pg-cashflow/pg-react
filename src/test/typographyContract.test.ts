@@ -10,7 +10,7 @@ describe("Batch A typography & TopBar contract", () => {
   );
 
   it("defines semantic .t-page-title, .t-label, and .t-table recipes reusing the existing scale", () => {
-    expect(css).toMatch(/\.t-page-title\s*\{\s*font-size:\s*18px;\s*line-height:\s*24px;\s*font-weight:\s*700;/);
+    expect(css).toMatch(/\.t-page-title\s*\{\s*font-size:\s*18px;\s*line-height:\s*24px;\s*font-weight:\s*600;/);
     expect(css).toMatch(/\.t-body-sm,\s*\.t-table\s*\{\s*font-size:\s*13px;\s*line-height:\s*18px;\s*font-weight:\s*400;/);
     expect(css).toMatch(/\.t-caption,\s*\.t-label\s*\{\s*font-size:\s*12px;\s*line-height:\s*16px;\s*font-weight:\s*500;/);
   });

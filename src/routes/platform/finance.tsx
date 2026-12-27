@@ -29,6 +29,7 @@ import { listPlatformPayoutExceptions } from "@/api/payouts";
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { formatPaise } from "@/lib/utils";
 import { formatApiError, useLocale } from "@/i18n";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 
@@ -599,8 +600,9 @@ function PayoutExceptionsTab() {
                         <h4 className="font-semibold text-sm text-ink">{t("platform.payout.createProposal")}</h4>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.proposedStatus")}</label>
+                          <label htmlFor="recon-proposal-status" className="text-xs font-medium text-ink-muted">{t("platform.payout.proposedStatus")}</label>
                           <select
+                            id="recon-proposal-status"
                             className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
                             value={proposalStatus}
                             onChange={(e) => setProposalStatus(e.target.value)}
@@ -613,8 +615,9 @@ function PayoutExceptionsTab() {
 
                         {proposalStatus === "settled" && (
                           <div className="space-y-1">
-                            <label className="text-xs font-medium text-ink-muted">{t("platform.payout.utr")}</label>
+                            <label htmlFor="recon-proposal-utr" className="text-xs font-medium text-ink-muted">{t("platform.payout.utr")}</label>
                             <input
+                              id="recon-proposal-utr"
                               type="text"
                               className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
                               value={proposalUtr}
@@ -626,8 +629,9 @@ function PayoutExceptionsTab() {
 
                         {(proposalStatus === "failed" || proposalStatus === "rejected") && (
                           <div className="space-y-1">
-                            <label className="text-xs font-medium text-ink-muted">{t("platform.payout.failureReason")}</label>
+                            <label htmlFor="recon-proposal-failure-reason" className="text-xs font-medium text-ink-muted">{t("platform.payout.failureReason")}</label>
                             <input
+                              id="recon-proposal-failure-reason"
                               type="text"
                               className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
                               value={proposalFailureReason}
@@ -638,8 +642,9 @@ function PayoutExceptionsTab() {
                         )}
 
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-ink-muted">{t("platform.recon.notes")} *</label>
+                          <label htmlFor="recon-proposal-notes" className="text-xs font-medium text-ink-muted">{t("platform.recon.notes")} *</label>
                           <textarea
+                            id="recon-proposal-notes"
                             className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm resize-none"
                             rows={2}
                             value={proposalNotes}
@@ -649,8 +654,9 @@ function PayoutExceptionsTab() {
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceRef")} *</label>
+                          <label htmlFor="recon-proposal-evidence-ref" className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceRef")} *</label>
                           <input
+                            id="recon-proposal-evidence-ref"
                             type="text"
                             className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
                             value={proposalEvidenceRef}
@@ -660,8 +666,9 @@ function PayoutExceptionsTab() {
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceHash")} *</label>
+                          <label htmlFor="recon-proposal-evidence-hash" className="text-xs font-medium text-ink-muted">{t("platform.payout.evidenceHash")} *</label>
                           <input
+                            id="recon-proposal-evidence-hash"
                             type="text"
                             className="w-full rounded-lg border border-hairline bg-surface text-ink p-2 text-sm"
                             value={proposalEvidenceHash}
@@ -721,6 +728,7 @@ function ReconciliationCasesTab() {
   const [rejectReason, setRejectReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [pendingDecision, setPendingDecision] = useState<{ kind: "approve" | "reject"; caseId: string } | null>(null);
 
   const casesQuery = useQuery({
     queryKey: QUERY_KEYS.platformPayoutReconciliationCases(statusFilter),
@@ -855,8 +863,9 @@ function ReconciliationCasesTab() {
           {selectedCase.status === "pending" && (
             <>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-ink">{t("platform.recon.approveNotes")}</label>
+                <label htmlFor="recon-approve-notes" className="text-sm font-medium text-ink">{t("platform.recon.approveNotes")}</label>
                 <textarea
+                  id="recon-approve-notes"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
                   rows={2}
                   value={approveNotes}
@@ -865,12 +874,12 @@ function ReconciliationCasesTab() {
                 />
                 <button
                   type="button"
-                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-success-contrast hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
                   disabled={approveMut.isPending || rejectMut.isPending}
                   onClick={() => {
                     setActionError(null);
                     setActionSuccess(null);
-                    approveMut.mutate(selectedCase.id);
+                    setPendingDecision({ kind: "approve", caseId: selectedCase.id });
                   }}
                 >
                   {approveMut.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -878,8 +887,9 @@ function ReconciliationCasesTab() {
                 </button>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-ink">{t("platform.recon.rejectReason")}</label>
+                <label htmlFor="recon-reject-reason" className="text-sm font-medium text-ink">{t("platform.recon.rejectReason")}</label>
                 <textarea
+                  id="recon-reject-reason"
                   className="w-full rounded-lg border border-danger/30 bg-bg text-ink p-2 text-sm resize-none"
                   rows={2}
                   value={rejectReason}
@@ -888,7 +898,7 @@ function ReconciliationCasesTab() {
                 />
                 <button
                   type="button"
-                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-danger-contrast hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
                   disabled={
                     approveMut.isPending ||
                     rejectMut.isPending ||
@@ -897,7 +907,7 @@ function ReconciliationCasesTab() {
                   onClick={() => {
                     setActionError(null);
                     setActionSuccess(null);
-                    rejectMut.mutate(selectedCase.id);
+                    setPendingDecision({ kind: "reject", caseId: selectedCase.id });
                   }}
                 >
                   {rejectMut.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -907,6 +917,38 @@ function ReconciliationCasesTab() {
             </>
           )}
           {actionError && <ErrorBanner message={actionError} />}
+          <ConfirmDialog
+            open={pendingDecision !== null}
+            title={
+              pendingDecision?.kind === "reject"
+                ? t("platform.recon.rejectBtn")
+                : t("platform.recon.approveBtn")
+            }
+            description={
+              pendingDecision
+                ? `${pendingDecision.kind === "reject" ? t("platform.recon.rejectBtn") : t("platform.recon.approveBtn")} · ${t("platform.recon.caseId")}: ${pendingDecision.caseId}`
+                : ""
+            }
+            confirmLabel={
+              pendingDecision?.kind === "reject"
+                ? t("platform.recon.rejectBtn")
+                : t("platform.recon.approveBtn")
+            }
+            cancelLabel={t("common.cancel")}
+            danger={pendingDecision?.kind === "reject"}
+            busy={approveMut.isPending || rejectMut.isPending}
+            onCancel={() => setPendingDecision(null)}
+            onConfirm={() => {
+              if (!pendingDecision) return;
+              const { kind, caseId } = pendingDecision;
+              setPendingDecision(null);
+              if (kind === "approve") {
+                approveMut.mutate(caseId);
+              } else {
+                rejectMut.mutate(caseId);
+              }
+            }}
+          />
         </div>
       )}
 
@@ -979,6 +1021,7 @@ function BatchApprovalsTab() {
   const [rejectReason, setRejectReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [pendingBatchDecision, setPendingBatchDecision] = useState<{ kind: "approve" | "reject"; caseId: string; batchId: string } | null>(null);
 
   const casesQuery = useQuery({
     queryKey: QUERY_KEYS.platformPayoutBatchApprovalCases(statusFilter),
@@ -1106,10 +1149,11 @@ function BatchApprovalsTab() {
           ) : (
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-ink mb-1">
+                <label htmlFor="batch-approval-select" className="block text-sm font-medium text-ink mb-1">
                   {t("platform.batchApproval.selectBatch")}
                 </label>
                 <select
+                  id="batch-approval-select"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm"
                   value={batchId}
                   onChange={(e) => setBatchId(e.target.value)}
@@ -1123,10 +1167,11 @@ function BatchApprovalsTab() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink mb-1">
+                <label htmlFor="batch-approval-evidence-ref" className="block text-sm font-medium text-ink mb-1">
                   {t("platform.batchApproval.evidenceRef")}
                 </label>
                 <input
+                  id="batch-approval-evidence-ref"
                   type="text"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm"
                   value={evidenceRef}
@@ -1135,10 +1180,11 @@ function BatchApprovalsTab() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink mb-1">
+                <label htmlFor="batch-approval-evidence-hash" className="block text-sm font-medium text-ink mb-1">
                   {t("platform.batchApproval.evidenceHash")}
                 </label>
                 <input
+                  id="batch-approval-evidence-hash"
                   type="text"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink px-3 py-2 text-sm font-mono"
                   value={evidenceHash}
@@ -1147,10 +1193,11 @@ function BatchApprovalsTab() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink mb-1">
+                <label htmlFor="batch-approval-notes" className="block text-sm font-medium text-ink mb-1">
                   {t("platform.batchApproval.notes")}
                 </label>
                 <textarea
+                  id="batch-approval-notes"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
                   rows={2}
                   value={proposeNotes}
@@ -1238,8 +1285,9 @@ function BatchApprovalsTab() {
           {selectedCase.status === "pending" && (
             <>
               <div className="space-y-2 border-t border-hairline pt-3">
-                <label className="text-sm font-medium text-ink">{t("platform.batchApproval.approveNotes")}</label>
+                <label htmlFor="batch-approve-notes" className="text-sm font-medium text-ink">{t("platform.batchApproval.approveNotes")}</label>
                 <textarea
+                  id="batch-approve-notes"
                   className="w-full rounded-lg border border-hairline bg-bg text-ink p-2 text-sm resize-none"
                   rows={2}
                   value={approveNotes}
@@ -1248,12 +1296,16 @@ function BatchApprovalsTab() {
                 />
                 <button
                   type="button"
-                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  className="rounded-lg bg-success px-4 py-1.5 text-sm text-success-contrast hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
                   disabled={approveMut.isPending || rejectMut.isPending}
                   onClick={() => {
                     setActionError(null);
                     setActionSuccess(null);
-                    approveMut.mutate(selectedCase.id);
+                    setPendingBatchDecision({
+                      kind: "approve",
+                      caseId: selectedCase.id,
+                      batchId: selectedCase.payout_batch_id,
+                    });
                   }}
                 >
                   {approveMut.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -1261,8 +1313,9 @@ function BatchApprovalsTab() {
                 </button>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-ink">{t("platform.batchApproval.rejectReason")}</label>
+                <label htmlFor="batch-reject-reason" className="text-sm font-medium text-ink">{t("platform.batchApproval.rejectReason")}</label>
                 <textarea
+                  id="batch-reject-reason"
                   className="w-full rounded-lg border border-danger/30 bg-bg text-ink p-2 text-sm resize-none"
                   rows={2}
                   value={rejectReason}
@@ -1271,7 +1324,7 @@ function BatchApprovalsTab() {
                 />
                 <button
                   type="button"
-                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-surface hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
+                  className="rounded-lg bg-danger px-4 py-1.5 text-sm text-danger-contrast hover:opacity-90 disabled:opacity-50 flex items-center gap-2"
                   disabled={
                     approveMut.isPending ||
                     rejectMut.isPending ||
@@ -1280,7 +1333,11 @@ function BatchApprovalsTab() {
                   onClick={() => {
                     setActionError(null);
                     setActionSuccess(null);
-                    rejectMut.mutate(selectedCase.id);
+                    setPendingBatchDecision({
+                      kind: "reject",
+                      caseId: selectedCase.id,
+                      batchId: selectedCase.payout_batch_id,
+                    });
                   }}
                 >
                   {rejectMut.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -1290,6 +1347,38 @@ function BatchApprovalsTab() {
             </>
           )}
           {actionError && <ErrorBanner message={actionError} />}
+          <ConfirmDialog
+            open={pendingBatchDecision !== null}
+            title={
+              pendingBatchDecision?.kind === "reject"
+                ? t("platform.batchApproval.rejectBtn")
+                : t("platform.batchApproval.approveBtn")
+            }
+            description={
+              pendingBatchDecision
+                ? `${pendingBatchDecision.kind === "reject" ? t("platform.batchApproval.rejectBtn") : t("platform.batchApproval.approveBtn")} · ${t("platform.batchApproval.batchId")}: ${pendingBatchDecision.batchId} (${t("platform.batchApproval.caseId")}: ${pendingBatchDecision.caseId})`
+                : ""
+            }
+            confirmLabel={
+              pendingBatchDecision?.kind === "reject"
+                ? t("platform.batchApproval.rejectBtn")
+                : t("platform.batchApproval.approveBtn")
+            }
+            cancelLabel={t("common.cancel")}
+            danger={pendingBatchDecision?.kind === "reject"}
+            busy={approveMut.isPending || rejectMut.isPending}
+            onCancel={() => setPendingBatchDecision(null)}
+            onConfirm={() => {
+              if (!pendingBatchDecision) return;
+              const { kind, caseId } = pendingBatchDecision;
+              setPendingBatchDecision(null);
+              if (kind === "approve") {
+                approveMut.mutate(caseId);
+              } else {
+                rejectMut.mutate(caseId);
+              }
+            }}
+          />
         </div>
       )}
 

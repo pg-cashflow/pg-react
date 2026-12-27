@@ -86,7 +86,7 @@ describe("Phase 3 & 4A semantic accessibility regressions", () => {
     expect(gs).toContain('aria-label="Search tenants, dues, and navigation"');
 
     const invite = readFileSync(join(ROOT, "routes", "invite.tsx"), "utf8");
-    expect(invite).toContain('aria-label="Invite code"');
+    expect(invite).toContain('aria-label={t("invite.placeholder")}');
 
     const meters = readFileSync(join(ROOT, "routes", "manager", "meters.tsx"), "utf8");
     expect((meters.match(/aria-label=/g) ?? []).length).toBeGreaterThanOrEqual(6);

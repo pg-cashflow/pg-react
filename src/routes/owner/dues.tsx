@@ -705,13 +705,19 @@ export const DuesView: React.FC = () => {
           >
             {modalError && <p role="alert" className="t-caption text-danger">{modalError}</p>}
             <p className="t-caption text-ink-muted">{t("owner.dues.thAmount")}: <span className="t-amount">₹{paiseToRupeeInput(matchDueRow.amount)}</span></p>
-            <input
-              value={matchUtr}
-              onChange={(e) => setMatchUtr(e.target.value)}
-              placeholder={t("owner.dues.upiTxnPlaceholder")}
-              aria-label={t("owner.dues.upiTxnPlaceholder")}
-              className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
-            />
+            <div className="space-y-1">
+              <label htmlFor="match-utr-input" className="block t-caption font-medium text-ink-muted">
+                {t("owner.dues.upiTxnPlaceholder")}
+              </label>
+              <input
+                id="match-utr-input"
+                value={matchUtr}
+                onChange={(e) => setMatchUtr(e.target.value)}
+                placeholder={t("owner.dues.upiTxnPlaceholder")}
+                aria-label={t("owner.dues.upiTxnPlaceholder")}
+                className="w-full min-h-[44px] px-3 py-2 bg-surface border border-border-control rounded-[10px] text-base sm:t-body text-ink"
+              />
+            </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setMatchDueRow(null)} disabled={matchMutation.isPending} className="min-h-[44px] px-3 py-2 text-ink-muted">
                 {t("common.cancel")}

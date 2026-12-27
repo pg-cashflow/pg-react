@@ -20,6 +20,7 @@ export default defineConfig({
       VITE_FIREBASE_AUTH_DOMAIN: process.env.VITE_FIREBASE_AUTH_DOMAIN || "mock-app.firebaseapp.com",
       VITE_FIREBASE_PROJECT_ID: process.env.VITE_FIREBASE_PROJECT_ID || "mock-project",
       VITE_FIREBASE_APP_ID: process.env.VITE_FIREBASE_APP_ID || "1:1234567890:web:abcdef123456",
+      VITE_FIREBASE_APPCHECK_KEY: "",
     },
   },
   resolve: {
