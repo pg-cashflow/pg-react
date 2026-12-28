@@ -188,7 +188,11 @@ export const DuesView: React.FC = () => {
   const [matchUtr, setMatchUtr] = useState("");
   const [payAmountRupees, setPayAmountRupees] = useState("");
   const [payNotes, setPayNotes] = useState("");
-  const [modalError, setModalError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [waiveError, setWaiveError] = useState<string | null>(null);
+  const [matchError, setMatchError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const { data: tenants = [], isError: tenantsError, refetch: refetchTenants } = useQuery({
     queryKey: QUERY_KEYS.tenants,
@@ -222,12 +226,15 @@ export const DuesView: React.FC = () => {
       markCashPaid(dueId, amount, note),
     onSuccess: () => {
       invalidateFinancialLedgers();
+      setNotice(t("owner.dues.cashRecorded"));
+      setPayError(null);
       setPayModalDue(null);
       setPayAmountRupees("");
       setPayNotes("");
     },
     onError: (err: Error) => {
-      setModalError(err.message || "Failed to record payment");
+      setNotice(null);
+      setPayError(err.message || t("owner.dues.errRecordCash"));
     },
   });
 
@@ -235,10 +242,13 @@ export const DuesView: React.FC = () => {
     mutationFn: (dueId: string) => waiveDue(dueId),
     onSuccess: () => {
       invalidateFinancialLedgers();
+      setNotice(t("owner.dues.dueWaived"));
+      setWaiveError(null);
       setWaiveModalDue(null);
     },
     onError: (err: Error) => {
-      setModalError(err.message || "Failed to waive due");
+      setNotice(null);
+      setWaiveError(err.message || t("owner.dues.errWaive"));
     },
   });
 
@@ -247,20 +257,25 @@ export const DuesView: React.FC = () => {
       matchDue(dueId, amount, utr),
     onSuccess: () => {
       invalidateFinancialLedgers();
+      setNotice(t("owner.dues.paymentMatched"));
+      setMatchError(null);
       setMatchDueRow(null);
       setMatchUtr("");
     },
-    onError: (err: Error) => setModalError(err.message || "Match failed"),
+    onError: (err: Error) => {
+      setNotice(null);
+      setMatchError(err.message || t("owner.dues.errMatch"));
+    },
   });
 
   const handleShowQR = useCallback(async (due: Due) => {
     setQrModal({ loading: true });
-    setModalError(null);
+    setPageError(null);
     try {
       const pay: PayIntent = await getOwnerDuePay(due.id);
       if (!pay.payable) {
         setQrModal(null);
-        setModalError("This due is already paid or waived.");
+        setPageError("This due is already paid or waived.");
         return;
       }
       if (pay.mode === "cashfree") {
@@ -280,7 +295,7 @@ export const DuesView: React.FC = () => {
         loading: false,
       });
     } catch (err) {
-      setModalError(err instanceof Error ? err.message : "Failed to load payment QR");
+      setPageError(err instanceof Error ? err.message : "Failed to load payment QR");
       setQrModal(null);
     }
   }, []);
@@ -296,27 +311,30 @@ export const DuesView: React.FC = () => {
     setPayModalDue(due);
     setPayAmountRupees(paiseToRupeeInput(due.amount));
     setPayNotes("");
-    setModalError(null);
+    setPayError(null);
+    setNotice(null);
   }, []);
 
   const handleOpenMatch = useCallback((due: Due) => {
     setMatchDueRow(due);
     setMatchUtr("");
-    setModalError(null);
+    setMatchError(null);
+    setNotice(null);
   }, []);
 
   const handleOpenWaive = useCallback((due: Due) => {
     setWaiveModalDue(due);
-    setModalError(null);
+    setWaiveError(null);
+    setNotice(null);
   }, []);
 
   const handlePaySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!payModalDue) return;
-    setModalError(null);
+    if (!payModalDue || payMutation.isPending) return;
+    setPayError(null);
     const amountNum = rupeesToPaise(payAmountRupees);
     if (amountNum !== payModalDue.amount) {
-      setModalError("Cash must equal the remaining due (no partial cash).");
+      setPayError("Cash must equal the remaining due (no partial cash).");
       return;
     }
     setPendingConfirm({
@@ -376,11 +394,15 @@ export const DuesView: React.FC = () => {
       const isInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
       
       const isModalOpen = payModalDue || waiveModalDue || matchDueRow || qrModal;
+      const isMutationBusy = payMutation.isPending || waiveMutation.isPending || matchMutation.isPending;
       if (isModalOpen || isInput) {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && !isMutationBusy) {
           setPayModalDue(null);
           setWaiveModalDue(null);
           setMatchDueRow(null);
+          setPayError(null);
+          setWaiveError(null);
+          setMatchError(null);
           if (qrModal?.qrImageUrl) URL.revokeObjectURL(qrModal.qrImageUrl);
           setQrModal(null);
         }
@@ -399,18 +421,13 @@ export const DuesView: React.FC = () => {
         e.preventDefault();
         const selectedDue = filteredDues[selectedRowIndex];
         if (selectedDue && selectedDue.status !== "paid" && selectedDue.status !== "waived") {
-          setPayModalDue(selectedDue);
-          setPayAmountRupees(paiseToRupeeInput(selectedDue.amount));
-          setPayNotes("");
-          setModalError(null);
+          handleOpenPay(selectedDue);
         }
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         const selectedDue = filteredDues[selectedRowIndex];
         if (selectedDue && selectedDue.status !== "paid" && selectedDue.status !== "waived") {
-          setMatchDueRow(selectedDue);
-          setMatchUtr("");
-          setModalError(null);
+          handleOpenMatch(selectedDue);
         }
       } else if (e.key === "q" || e.key === "Q") {
         e.preventDefault();
@@ -422,15 +439,14 @@ export const DuesView: React.FC = () => {
         e.preventDefault();
         const selectedDue = filteredDues[selectedRowIndex];
         if (selectedDue && selectedDue.status !== "paid" && selectedDue.status !== "waived") {
-          setWaiveModalDue(selectedDue);
-          setModalError(null);
+          handleOpenWaive(selectedDue);
         }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [filteredDues, selectedRowIndex, payModalDue, waiveModalDue, matchDueRow, qrModal, handleShowQR]);
+  }, [filteredDues, selectedRowIndex, payModalDue, waiveModalDue, matchDueRow, qrModal, payMutation.isPending, waiveMutation.isPending, matchMutation.isPending, handleShowQR, handleOpenPay, handleOpenMatch, handleOpenWaive]);
 
   return (
     <div className="space-y-6">
@@ -503,9 +519,18 @@ export const DuesView: React.FC = () => {
         </div>
       </div>
 
-      {modalError && !payModalDue && !waiveModalDue && (
-        <div className="p-3 rounded-xl bg-danger-tint border border-danger/20 text-danger text-xs">
-          {modalError}
+      {notice && (
+        <div role="status" className="flex items-center justify-between gap-3 p-3 rounded-[10px] bg-success-tint border border-success/20 text-success t-caption">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} className="min-h-[44px] px-3 font-semibold">
+            {t("common.close")}
+          </button>
+        </div>
+      )}
+
+      {pageError && (
+        <div role="alert" className="p-3 rounded-[10px] bg-danger-tint border border-danger/20 text-danger t-caption">
+          {pageError}
         </div>
       )}
 
@@ -585,30 +610,30 @@ export const DuesView: React.FC = () => {
 
       <Dialog
         open={Boolean(payModalDue)}
-        onClose={() => setPayModalDue(null)}
+        onClose={() => { setPayModalDue(null); setPayError(null); }}
         title={t("owner.dues.recordCashTitle")}
         size="md"
         busy={payMutation.isPending}
         closeLabel={t("common.close")}
         dismissLabel={t("common.close")}
       >
-        {modalError && (
+        {payError && (
           <div role="alert" className="mb-4 p-3 rounded-[10px] bg-danger-tint border border-danger/20 text-danger t-caption">
-            {modalError}
+            {payError}
           </div>
         )}
         <form onSubmit={handlePaySubmit} className="space-y-4">
           <div>
-            <label className="block t-caption font-medium text-ink mb-1">
+            <label htmlFor="dues-cash-amount" className="block t-caption font-medium text-ink mb-1">
               {t("owner.dues.cashAmountLabel")}
             </label>
             <div className="relative">
               <IndianRupee className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden />
               <input
+                id="dues-cash-amount"
                 type="number"
                 readOnly
                 value={payAmountRupees}
-                aria-label={t("owner.dues.cashAmountLabel")}
                 className="w-full min-h-[44px] pl-9 pr-3.5 py-2 bg-surface border border-border-control rounded-[10px] text-ink text-base sm:t-body"
               />
             </div>
@@ -624,16 +649,16 @@ export const DuesView: React.FC = () => {
             />
           </div>
           <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setPayModalDue(null)} disabled={payMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
+            <button type="button" onClick={() => { setPayModalDue(null); setPayError(null); }} disabled={payMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
               {t("common.cancel")}
             </button>
             <button
               type="submit"
-              disabled={payMutation.isPending}
-              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-success text-success-contrast font-semibold t-body disabled:opacity-50"
+              aria-busy={payMutation.isPending}
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-success text-success-contrast font-semibold t-body aria-busy:cursor-progress"
             >
               {payMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
-              {t("owner.dues.confirmPayment")}
+              {payMutation.isPending ? t("owner.dues.recordingCash") : t("owner.dues.confirmPayment")}
             </button>
           </div>
         </form>
@@ -641,7 +666,7 @@ export const DuesView: React.FC = () => {
 
       <Dialog
         open={Boolean(waiveModalDue)}
-        onClose={() => setWaiveModalDue(null)}
+        onClose={() => { setWaiveModalDue(null); setWaiveError(null); }}
         title={t("owner.dues.waiveTitle")}
         size="md"
         busy={waiveMutation.isPending}
@@ -655,23 +680,23 @@ export const DuesView: React.FC = () => {
               <AmountBadge amount={waiveModalDue.amount} />
               <span>{tenantMap.get(waiveModalDue.tenant_id)}?</span>
             </div>
-            {modalError && (
+            {waiveError && (
               <div role="alert" className="mb-4 p-3 rounded-[10px] bg-danger-tint border border-danger/20 text-danger t-caption">
-                {modalError}
+                {waiveError}
               </div>
             )}
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setWaiveModalDue(null)} disabled={waiveMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
+              <button type="button" onClick={() => { setWaiveModalDue(null); setWaiveError(null); }} disabled={waiveMutation.isPending} className="min-h-[44px] px-4 py-2 text-ink-muted">
                 {t("common.cancel")}
               </button>
               <button
                 type="button"
-                onClick={() => setPendingConfirm({ kind: "waive", due: waiveModalDue })}
-                disabled={waiveMutation.isPending}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-danger text-danger-contrast font-semibold t-body disabled:opacity-50"
+                onClick={() => { if (!waiveMutation.isPending) setPendingConfirm({ kind: "waive", due: waiveModalDue }); }}
+                aria-busy={waiveMutation.isPending}
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-[10px] bg-danger text-danger-contrast font-semibold t-body aria-busy:cursor-progress"
               >
                 {waiveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
-                {t("owner.dues.waiveTitle")}
+                {waiveMutation.isPending ? t("owner.dues.waiving") : t("owner.dues.waiveTitle")}
               </button>
             </div>
           </>
@@ -680,7 +705,7 @@ export const DuesView: React.FC = () => {
 
       <Dialog
         open={Boolean(matchDueRow)}
-        onClose={() => setMatchDueRow(null)}
+        onClose={() => { setMatchDueRow(null); setMatchError(null); }}
         title={t("owner.dues.matchTitle")}
         size="md"
         busy={matchMutation.isPending}
@@ -691,8 +716,9 @@ export const DuesView: React.FC = () => {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (matchMutation.isPending) return;
               if (!matchUtr.trim()) {
-                setModalError(t("owner.dues.utrRequired"));
+                setMatchError(t("owner.dues.utrRequired"));
                 return;
               }
               setPendingConfirm({
@@ -703,7 +729,7 @@ export const DuesView: React.FC = () => {
             }}
             className="space-y-3"
           >
-            {modalError && <p role="alert" className="t-caption text-danger">{modalError}</p>}
+            {matchError && <p role="alert" className="t-caption text-danger">{matchError}</p>}
             <p className="t-caption text-ink-muted">{t("owner.dues.thAmount")}: <span className="t-amount">₹{paiseToRupeeInput(matchDueRow.amount)}</span></p>
             <div className="space-y-1">
               <label htmlFor="match-utr-input" className="block t-caption font-medium text-ink-muted">
@@ -719,15 +745,16 @@ export const DuesView: React.FC = () => {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setMatchDueRow(null)} disabled={matchMutation.isPending} className="min-h-[44px] px-3 py-2 text-ink-muted">
+              <button type="button" onClick={() => { setMatchDueRow(null); setMatchError(null); }} disabled={matchMutation.isPending} className="min-h-[44px] px-3 py-2 text-ink-muted">
                 {t("common.cancel")}
               </button>
               <button
                 type="submit"
-                disabled={matchMutation.isPending}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-accent-contrast font-semibold t-body disabled:opacity-50"
+                aria-busy={matchMutation.isPending}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-accent-contrast font-semibold t-body aria-busy:cursor-progress"
               >
-                {t("owner.dues.keyMatch")}
+                {matchMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                {matchMutation.isPending ? t("owner.dues.matching") : t("owner.dues.keyMatch")}
               </button>
             </div>
           </form>
