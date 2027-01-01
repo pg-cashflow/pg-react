@@ -12,15 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # Cross-repo parity gate needs the pg-go backend beside this repo (../pg-go).
-      # Configure repo variable PG_GO_REPO (owner/name) and secret PG_GO_READ_TOKEN.
+
+      # pg-go is public. Keep the sibling checkout inside GITHUB_WORKSPACE;
+      # actions/checkout rejects paths such as ../pg-go.
       - name: Checkout pg-go for error-code parity
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.PG_GO_REPO }}
-          token: ${{ secrets.PG_GO_READ_TOKEN }}
-          path: ../pg-go
+          repository: pg-cashflow/pg-go
+          path: pg-go
           persist-credentials: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -31,6 +32,6 @@ jobs:
       - run: npm run check:error-codes
         env:
           CI: "true"
+          PG_GO_ERROR_CODES: ${{ github.workspace }}/pg-go/internal/apierr/error-codes.json
       - run: npm test
       - run: npm run build
-
