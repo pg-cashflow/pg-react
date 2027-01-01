@@ -20,9 +20,10 @@ describe("L10N-001 / L10N-003 LocaleProvider requested vs rendered locale", () =
 
   it("initial failed te-IN import renders English with lang=en-IN and never poisons cache", async () => {
     let attempts = 0;
+    let shouldFail = true;
     vi.doMock("../i18n/messages/te-IN", () => {
       attempts += 1;
-      if (attempts === 1) {
+      if (shouldFail) {
         throw new Error("ChunkLoadError: te-IN");
       }
       return {
@@ -60,12 +61,14 @@ describe("L10N-001 / L10N-003 LocaleProvider requested vs rendered locale", () =
     expect(ctx.lastLocaleError?.renderedLocale).toBe("en-IN");
 
     // Retry must actually re-invoke the import (not return poisoned enIN from cache).
+    const attemptsBeforeRetry = attempts;
+    shouldFail = false;
     let retryResult!: Awaited<ReturnType<typeof ctx.setLocaleWithResult>>;
     await React.act(async () => {
       retryResult = await ctx.setLocaleWithResult("te-IN", false);
     });
 
-    expect(attempts).toBeGreaterThanOrEqual(2);
+    expect(attempts).toBeGreaterThan(attemptsBeforeRetry);
     expect(retryResult).toEqual({ ok: true, locale: "te-IN" });
     expect(ctx.renderedLocale).toBe("te-IN");
     expect(ctx.loadStatus).toBe("ready");

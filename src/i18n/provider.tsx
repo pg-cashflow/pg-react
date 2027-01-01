@@ -304,25 +304,27 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
     [setLocaleWithResult]
   );
 
-  // Initial regional locale hydration. On error, NEVER poison loadedMessages[requestedLocale]
-  // with enIN — keep renderedLocale aligned with actual English messages so document.lang
-  // never misreports the displayed language (L10N-003).
+  // Initial regional locale hydration (mount-only). Subsequent locale switches are handled
+  // exclusively by setLocaleWithResult so a failed switch preserves the working renderedLocale.
+  // On error, NEVER poison loadedMessages[target] with enIN — keep renderedLocale aligned
+  // with actual English messages so document.lang never misreports the displayed language (L10N-003).
+  const initialRequestedLocaleRef = useRef<SupportedLocale>(requestedLocale);
   useEffect(() => {
-    if (requestedLocale === DEFAULT_LOCALE) {
+    const target = initialRequestedLocaleRef.current;
+    if (target === DEFAULT_LOCALE) {
       setMessages(enIN);
       setRenderedLocale(DEFAULT_LOCALE);
       setLoadStatus("ready");
       return;
     }
-    if (loadedMessages[requestedLocale]) {
-      setMessages(loadedMessages[requestedLocale]!);
-      setRenderedLocale(requestedLocale);
+    if (loadedMessages[target]) {
+      setMessages(loadedMessages[target]!);
+      setRenderedLocale(target);
       setLoadStatus("ready");
       return;
     }
     let isMounted = true;
     const seq = requestSeqRef.current;
-    const target = requestedLocale;
     setLoadStatus("loading");
     const loader = localeLoaders[target];
     loader()
@@ -353,7 +355,7 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
     return () => {
       isMounted = false;
     };
-  }, [requestedLocale]);
+  }, []);
 
   // Synchronize document language with the ACTUALLY RENDERED language (L10N-003).
   useEffect(() => {

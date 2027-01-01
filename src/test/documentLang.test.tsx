@@ -20,15 +20,21 @@ afterEach(() => {
 });
 
 describe("document language follows the active locale", () => {
-  it("sets <html lang> from a stored supported locale", () => {
+  it("sets <html lang> to renderedLocale once a stored supported locale loads", async () => {
     localStorage.setItem("pg_locale", "te-IN");
-    act(() => {
+    await act(async () => {
       root?.render(
         <LocaleProvider>
           <div />
         </LocaleProvider>
       );
     });
+    const deadline = Date.now() + 3000;
+    while (document.documentElement.lang !== "te-IN" && Date.now() < deadline) {
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+    }
     expect(document.documentElement.lang).toBe("te-IN");
   });
 
