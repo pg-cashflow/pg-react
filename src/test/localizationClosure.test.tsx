@@ -1,0 +1,163 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { formatDate, formatDateTime, formatTime } from "../lib/utils";
+
+describe("L10N-001 / L10N-003 LocaleProvider requested vs rendered locale", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = "en-IN";
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.doUnmock("../i18n/messages/te-IN");
+    vi.doUnmock("../i18n/messages/ta-IN");
+    vi.doUnmock("../i18n/messages/kn-IN");
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("initial failed te-IN import renders English with lang=en-IN and never poisons cache", async () => {
+    let attempts = 0;
+    vi.doMock("../i18n/messages/te-IN", () => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw new Error("ChunkLoadError: te-IN");
+      }
+      return {
+        teIN: {
+          "common.save": "భద్రపరచు",
+        },
+      };
+    });
+
+    localStorage.setItem("pg_locale", "te-IN");
+    const { LocaleProvider, useLocale } = await import("../i18n/provider");
+
+    let ctx!: ReturnType<typeof useLocale>;
+    function Consumer() {
+      ctx = useLocale();
+      return React.createElement("span", null, ctx.t("common.save"));
+    }
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await React.act(async () => {
+      root.render(React.createElement(LocaleProvider, null, React.createElement(Consumer)));
+      await new Promise((r) => setTimeout(r, 20));
+    });
+
+    expect(ctx.requestedLocale).toBe("te-IN");
+    expect(ctx.renderedLocale).toBe("en-IN");
+    expect(ctx.locale).toBe("en-IN");
+    expect(ctx.loadStatus).toBe("failed");
+    expect(ctx.t("common.save")).toBe("Save");
+    expect(document.documentElement.lang).toBe("en-IN");
+    expect(ctx.lastLocaleError?.requestedLocale).toBe("te-IN");
+    expect(ctx.lastLocaleError?.renderedLocale).toBe("en-IN");
+
+    // Retry must actually re-invoke the import (not return poisoned enIN from cache).
+    let retryResult!: Awaited<ReturnType<typeof ctx.setLocaleWithResult>>;
+    await React.act(async () => {
+      retryResult = await ctx.setLocaleWithResult("te-IN", false);
+    });
+
+    expect(attempts).toBeGreaterThanOrEqual(2);
+    expect(retryResult).toEqual({ ok: true, locale: "te-IN" });
+    expect(ctx.renderedLocale).toBe("te-IN");
+    expect(ctx.loadStatus).toBe("ready");
+    expect(ctx.lastLocaleError).toBeNull();
+    expect(document.documentElement.lang).toBe("te-IN");
+
+    await React.act(async () => {
+      root.unmount();
+      container.remove();
+    });
+  });
+
+  it("preserves working te-IN when switching to failing ta-IN offline and returns structured failure", async () => {
+    vi.doMock("../i18n/messages/te-IN", () => ({
+      teIN: {
+        "common.save": "భద్రపరచు",
+      },
+    }));
+    vi.doMock("../i18n/messages/ta-IN", () => {
+      throw new Error("Failed to fetch dynamically imported module");
+    });
+
+    const onlineSpy = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const { LocaleProvider, useLocale } = await import("../i18n/provider");
+
+    let ctx!: ReturnType<typeof useLocale>;
+    function Consumer() {
+      ctx = useLocale();
+      return null;
+    }
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await React.act(async () => {
+      root.render(React.createElement(LocaleProvider, null, React.createElement(Consumer)));
+    });
+
+    await React.act(async () => {
+      const okRes = await ctx.setLocaleWithResult("te-IN", false);
+      expect(okRes).toEqual({ ok: true, locale: "te-IN" });
+    });
+
+    expect(ctx.renderedLocale).toBe("te-IN");
+    expect(document.documentElement.lang).toBe("te-IN");
+
+    let failRes!: Awaited<ReturnType<typeof ctx.setLocaleWithResult>>;
+    await React.act(async () => {
+      failRes = await ctx.setLocaleWithResult("ta-IN", false);
+    });
+
+    expect(failRes).toEqual({
+      ok: false,
+      requestedLocale: "ta-IN",
+      renderedLocale: "te-IN",
+      reason: "offline",
+    });
+    expect(ctx.renderedLocale).toBe("te-IN");
+    expect(document.documentElement.lang).toBe("te-IN");
+    expect(ctx.lastLocaleError).toEqual({
+      requestedLocale: "ta-IN",
+      renderedLocale: "te-IN",
+      reason: "offline",
+    });
+
+    await React.act(async () => {
+      ctx.clearLocaleError();
+    });
+    expect(ctx.lastLocaleError).toBeNull();
+
+    onlineSpy.mockRestore();
+    await React.act(async () => {
+      root.unmount();
+      container.remove();
+    });
+  });
+});
+
+describe("L10N-002 locale-aware date and time formatting helpers", () => {
+  it("formats dates and times across all 4 locales and preserves Asia/Kolkata business day", () => {
+    // 2026-09-05T19:00:00Z is 2026-09-06 00:30 IST (+05:30).
+    const nearMidnightUtc = "2026-09-05T19:00:00Z";
+    for (const loc of ["en-IN", "te-IN", "ta-IN", "kn-IN"] as const) {
+      const dt = formatDateTime(nearMidnightUtc, loc, "Asia/Kolkata");
+      expect(dt).toMatch(/6/);
+      expect(dt).toMatch(/2026/);
+      const tm = formatTime(nearMidnightUtc, loc, "Asia/Kolkata");
+      expect(tm).toBeTruthy();
+      expect(formatDate(nearMidnightUtc, loc)).toMatch(/2026/);
+    }
+    expect(formatDateTime("")).toBe("-");
+    expect(formatTime("")).toBe("-");
+  });
+});

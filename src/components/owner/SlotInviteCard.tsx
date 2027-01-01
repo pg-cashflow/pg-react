@@ -20,13 +20,13 @@ import {
   revokeSlotInvite,
 } from "@/api/slotInvites";
 import { QUERY_KEYS } from "@/lib/queryKeys";
-import { formatPaise, formatVacantRoomsCount, rupeesToPaise } from "@/lib/utils";
+import { formatDate, formatPaise, formatTime, formatVacantRoomsCount, rupeesToPaise } from "@/lib/utils";
 import { useLocale } from "@/i18n";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import type { FloorOccupancy, RoomOccupancy, SlotInvite } from "@pg/types";
 
 export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const queryClient = useQueryClient();
   const [revokeTarget, setRevokeTarget] = useState<{ id: string; code: string } | null>(null);
 
@@ -410,7 +410,7 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
               <Check className="w-4 h-4" /> {t("owner.slotInvites.createdTitle")}
             </span>
             <span className="t-micro text-ink-muted font-mono">
-              {t("owner.slotInvites.validUntil", { date: new Date(successInvite.expires_at).toLocaleDateString() })}
+              {t("owner.slotInvites.validUntil", { date: formatDate(successInvite.expires_at, locale) })}
             </span>
           </div>
 
@@ -510,8 +510,8 @@ export const SlotInviteCard: React.FC<{ className?: string }> = ({ className }) 
                         )}
                         <div className="t-micro text-ink-muted">
                           {t("owner.slotInvites.expiresAt", {
-                            date: new Date(inv.expires_at).toLocaleDateString(),
-                            time: new Date(inv.expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                            date: formatDate(inv.expires_at, locale),
+                            time: formatTime(inv.expires_at, locale),
                           })}
                           {inv.allow_over_capacity && ` ${t("owner.slotInvites.overCapacityAllowed")}`}
                         </div>

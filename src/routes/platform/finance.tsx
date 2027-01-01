@@ -27,7 +27,7 @@ import {
 } from "@/api/platformFinance";
 import { listPlatformPayoutExceptions } from "@/api/payouts";
 import { QUERY_KEYS } from "@/lib/queryKeys";
-import { formatPaise } from "@/lib/utils";
+import { formatDate, formatDateTime, formatPaise } from "@/lib/utils";
 import { formatApiError, useLocale } from "@/i18n";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 
@@ -84,7 +84,7 @@ function SuccessBanner({ message }: { message: string }) {
 // ─── Audit history ───────────────────────────────────────────────────────────
 
 function AuditHistoryList({ entries }: { entries: PlatformRefundRecoveryAuditEntry[] }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   if (entries.length === 0)
     return <p className="text-sm text-ink-muted">{t("platform.refund.noAuditHistory")}</p>;
   return (
@@ -93,7 +93,7 @@ function AuditHistoryList({ entries }: { entries: PlatformRefundRecoveryAuditEnt
         <li key={e.id} className="rounded-xl border border-hairline bg-surface p-3 text-sm">
           <div className="flex justify-between gap-2 flex-wrap">
             <span className="font-mono font-semibold text-ink">{e.action}</span>
-            <span className="text-ink-muted text-xs">{new Date(e.created_at).toLocaleString()}</span>
+            <span className="text-ink-muted text-xs">{formatDateTime(e.created_at, locale)}</span>
           </div>
           <div className="mt-1 text-ink-muted">
             {e.previous_command_status} → {e.new_command_status} · outcome:{" "}
@@ -338,7 +338,7 @@ function DeadLetterDetailPanel({ commandId, onDone }: DeadLetterDetailPanelProps
 // ─── Dead-letter queue tab ───────────────────────────────────────────────────
 
 function RefundDeadLettersTab() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [statusFilter, setStatusFilter] = useState("dead_letter");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [offset, setOffset] = useState(0);
@@ -433,7 +433,7 @@ function RefundDeadLettersTab() {
                   </td>
                   <td className="px-3 py-2 text-xs text-ink-muted">
                     {item.dead_lettered_at
-                      ? new Date(item.dead_lettered_at).toLocaleDateString()
+                      ? formatDate(item.dead_lettered_at, locale)
                       : "—"}
                   </td>
                   <td className="px-3 py-2">
@@ -720,7 +720,7 @@ function PayoutExceptionsTab() {
 // ─── Reconciliation cases tab ────────────────────────────────────────────────
 
 function ReconciliationCasesTab() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [selectedCase, setSelectedCase] = useState<PlatformPayoutReconciliationCase | null>(null);
@@ -852,7 +852,7 @@ function ReconciliationCasesTab() {
                   <li key={ev.id} className="rounded-lg border border-hairline bg-bg p-2 text-xs">
                     <div className="flex justify-between gap-2">
                       <StatusBadge status={ev.event_type} />
-                      <span className="text-ink-muted">{new Date(ev.created_at).toLocaleString()}</span>
+                      <span className="text-ink-muted">{formatDateTime(ev.created_at, locale)}</span>
                     </div>
                     <div className="mt-1 text-ink">{ev.reason}</div>
                   </li>
@@ -978,7 +978,7 @@ function ReconciliationCasesTab() {
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-ink">{c.maker_id.slice(0, 8)}…</td>
                   <td className="px-3 py-2 text-xs text-ink-muted">
-                    {new Date(c.created_at).toLocaleDateString()}
+                    {formatDate(c.created_at, locale)}
                   </td>
                   <td className="px-3 py-2">
                     <button
@@ -1008,7 +1008,7 @@ function ReconciliationCasesTab() {
 // ─── Batch approvals tab (maker-checker) ─────────────────────────────────────
 
 function BatchApprovalsTab() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [selectedCase, setSelectedCase] = useState<PlatformPayoutBatchApprovalCase | null>(null);
@@ -1405,7 +1405,7 @@ function BatchApprovalsTab() {
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-ink">{c.maker_id.slice(0, 8)}…</td>
                   <td className="px-3 py-2 text-xs text-ink-muted">
-                    {new Date(c.created_at).toLocaleDateString()}
+                    {formatDate(c.created_at, locale)}
                   </td>
                   <td className="px-3 py-2">
                     <button

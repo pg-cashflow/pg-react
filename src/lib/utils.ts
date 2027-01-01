@@ -68,6 +68,47 @@ export function formatDate(dateString: string, locale: string = getStoredLocale(
   }
 }
 
+/** Format ISO timestamp into locale-aware date + time string (preserving business timezone when supplied). */
+export function formatDateTime(
+  dateString: string,
+  locale: string = getStoredLocale(),
+  timeZone?: string
+): string {
+  if (!dateString) return "-";
+  try {
+    const d = new Date(dateString);
+    return new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      ...(timeZone ? { timeZone } : {}),
+    }).format(d);
+  } catch {
+    return dateString;
+  }
+}
+
+/** Format ISO timestamp into locale-aware time-only string. */
+export function formatTime(
+  dateString: string,
+  locale: string = getStoredLocale(),
+  timeZone?: string
+): string {
+  if (!dateString) return "-";
+  try {
+    const d = new Date(dateString);
+    return new Intl.DateTimeFormat(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      ...(timeZone ? { timeZone } : {}),
+    }).format(d);
+  } catch {
+    return dateString;
+  }
+}
+
 
 /** Local calendar date for HTML date inputs (yyyy-MM-dd) */
 export function localDateInputValue(date = new Date()): string {

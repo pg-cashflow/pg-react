@@ -27,7 +27,7 @@ import {
   type NotificationItem,
 } from "@/api/notifications";
 
-function formatRelativeTime(dateStr: string): string {
+function formatRelativeTime(dateStr: string, locale: string): string {
   try {
     const diffMs = Date.now() - new Date(dateStr).getTime();
     const diffSec = Math.max(0, Math.floor(diffMs / 1000));
@@ -38,10 +38,10 @@ function formatRelativeTime(dateStr: string): string {
     if (diffHr < 24) return `${diffHr}h ago`;
     const diffDay = Math.floor(diffHr / 24);
     if (diffDay < 7) return `${diffDay}d ago`;
-    return new Date(dateStr).toLocaleDateString(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       month: "short",
       day: "numeric",
-    });
+    }).format(new Date(dateStr));
   } catch {
     return "";
   }
@@ -119,7 +119,7 @@ function getNotificationIcon(type: string) {
 }
 
 export const NotificationCenter: React.FC = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -307,7 +307,7 @@ export const NotificationCenter: React.FC = () => {
                         )}
                       </div>
                       <div className="flex items-center gap-2 t-micro text-ink-muted">
-                        <span>{formatRelativeTime(notif.created_at)}</span>
+                        <span>{formatRelativeTime(notif.created_at, locale)}</span>
                         {notif.deep_link && (
                           <span className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-0.5 text-accent-text font-normal">
                             Open <ExternalLink className="w-3 h-3" />
