@@ -15,10 +15,12 @@ jobs:
 
       # pg-go is public. Keep the sibling checkout inside GITHUB_WORKSPACE;
       # actions/checkout rejects paths such as ../pg-go.
+      # On PRs, align the backend contract with the target branch.
       - name: Checkout pg-go for error-code parity
         uses: actions/checkout@v4
         with:
           repository: pg-cashflow/pg-go
+          ref: ${{ github.event.pull_request.base.ref || github.ref_name }}
           path: pg-go
           persist-credentials: false
 
