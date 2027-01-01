@@ -146,6 +146,134 @@ describe("L10N-001 / L10N-003 LocaleProvider requested vs rendered locale", () =
       container.remove();
     });
   });
+
+  it("ignores delayed out-of-order te-IN import resolving after newer kn-IN selection", async () => {
+    let resolveDelayedTe!: (mod: { teIN: Record<string, string> }) => void;
+    vi.doMock("../i18n/messages/te-IN", () => {
+      return new Promise((resolve) => {
+        resolveDelayedTe = resolve;
+      });
+    });
+    vi.doMock("../i18n/messages/kn-IN", () => ({
+      knIN: {
+        "common.save": "ಉಳಿಸಿ",
+      },
+    }));
+
+    const { LocaleProvider, useLocale } = await import("../i18n/provider");
+    let ctx!: ReturnType<typeof useLocale>;
+    function Consumer() {
+      ctx = useLocale();
+      return React.createElement("span", null, ctx.t("common.save"));
+    }
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await React.act(async () => {
+      root.render(React.createElement(LocaleProvider, null, React.createElement(Consumer)));
+    });
+
+    let pTe!: Promise<any>;
+    let pKn!: Promise<any>;
+    await React.act(async () => {
+      pTe = ctx.setLocaleWithResult("te-IN", false);
+      pKn = ctx.setLocaleWithResult("kn-IN", false);
+      const knRes = await pKn;
+      expect(knRes).toEqual({ ok: true, locale: "kn-IN" });
+    });
+
+    expect(ctx.renderedLocale).toBe("kn-IN");
+    expect(document.documentElement.lang).toBe("kn-IN");
+
+    // Now let the older delayed te-IN import resolve; it must NOT overwrite kn-IN.
+    await React.act(async () => {
+      resolveDelayedTe({ teIN: { "common.save": "భద్రపరచు" } });
+      await pTe;
+    });
+
+    expect(ctx.renderedLocale).toBe("kn-IN");
+    expect(document.documentElement.lang).toBe("kn-IN");
+    expect(ctx.t("common.save")).toBe("ಉಳಿಸಿ");
+
+    await React.act(async () => {
+      root.unmount();
+      container.remove();
+    });
+  });
+
+  it("LanguageSegmentedControl displays polite status notice in rendered language with retry and dismiss", async () => {
+    let failTa = true;
+    vi.doMock("../i18n/messages/ta-IN", () => {
+      if (failTa) {
+        throw new Error("ChunkLoadError: ta-IN");
+      }
+      return {
+        taIN: {
+          "common.save": "சேமி",
+        },
+      };
+    });
+
+    const { LocaleProvider } = await import("../i18n");
+    const { LanguageSegmentedControl } = await import("../components/common/LanguageSelector");
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await React.act(async () => {
+      root.render(
+        React.createElement(LocaleProvider, null, React.createElement(LanguageSegmentedControl))
+      );
+    });
+
+    const buttons = Array.from(container.querySelectorAll("button"));
+    const tamilBtn = buttons.find((b) => b.textContent?.includes("Tamil"));
+    expect(tamilBtn).toBeTruthy();
+
+    await React.act(async () => {
+      tamilBtn!.click();
+    });
+    const deadline1 = Date.now() + 3000;
+    while (!container.querySelector('[role="status"][aria-live="polite"]') && Date.now() < deadline1) {
+      await React.act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+    }
+
+    const status = container.querySelector('[role="status"][aria-live="polite"]');
+    expect(status).toBeTruthy();
+    expect(status?.textContent).toContain("தமிழ்");
+    expect(status?.textContent).toMatch(/Keeping current language|Could not load|offline/i);
+    expect(document.documentElement.lang).toBe("en-IN");
+
+    // Retry after ta-IN becomes available clears the status notice and activates ta-IN.
+    failTa = false;
+    const retryBtn = Array.from(status!.querySelectorAll("button")).find((b) =>
+      /Retry/i.test(b.textContent || "")
+    );
+    expect(retryBtn).toBeTruthy();
+
+    await React.act(async () => {
+      retryBtn!.click();
+    });
+    const deadline2 = Date.now() + 3000;
+    while (container.querySelector('[role="status"]') && Date.now() < deadline2) {
+      await React.act(async () => {
+        await new Promise((r) => setTimeout(r, 25));
+      });
+    }
+
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(document.documentElement.lang).toBe("ta-IN");
+
+    await React.act(async () => {
+      root.unmount();
+      container.remove();
+    });
+  });
 });
 
 describe("L10N-002 locale-aware date and time formatting helpers", () => {

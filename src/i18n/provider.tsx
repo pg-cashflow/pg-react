@@ -363,12 +363,19 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
   }, [renderedLocale]);
 
   // Defect F-12 / I18N-UX-01: Prevent brief flash of English for returning users whose saved locale
-  // dictionary is still loading. Once loadStatus resolves ("ready" or "failed"), render app.
-  const isReady =
+  // dictionary is still loading on INITIAL boot only. Once hydrated, switching languages must NEVER
+  // unmount the application tree (preserves form/payment state and selector failure notices).
+  const initialHydrationDoneRef = useRef<boolean>(
+    requestedLocale === DEFAULT_LOCALE || Boolean(loadedMessages[requestedLocale])
+  );
+  if (
     loadStatus === "ready" ||
     loadStatus === "failed" ||
-    requestedLocale === DEFAULT_LOCALE ||
-    Boolean(loadedMessages[requestedLocale]);
+    Boolean(loadedMessages[requestedLocale])
+  ) {
+    initialHydrationDoneRef.current = true;
+  }
+  const isReady = initialHydrationDoneRef.current;
   if (!isReady) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-4" aria-busy="true" aria-label="Loading application">
