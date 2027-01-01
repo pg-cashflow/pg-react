@@ -496,7 +496,7 @@ export const enIN = {
   "error.payment.bulkInvalidDueSelection": "One or more selected dues are no longer eligible for bulk payment. Please refresh your dues list.",
   "error.payment.bulkBatchNotFound": "This bulk payment batch could not be found. Please refresh and start a new preview.",
   "error.payment.bulkStalePreview": "The selected dues changed after the preview was created. Please generate a fresh preview before confirming.",
-  "error.payment.bulkGatewayIntentInFlight": "An online payment attempt is already in progress for one of the selected dues. Please wait before retrying.",
+  "error.payment.bulkGatewayIntentInFlight": "One or more selected dues have an active online payment or unresolved payment review. Do not retry cash confirmation; check payment status first.",
   "error.payment.bulkIdempotencyConflict": "This request conflicts with an earlier submission using the same idempotency key. Do not retry automatically; refresh the batch status first.",
   "error.payment.bulkBatchAlreadyConfirmed": "This bulk payment batch has already been confirmed. Do not retry; check your payment history.",
   "error.payment.bulkPreviewExpired": "This bulk payment preview has expired. Please create a new preview before confirming.",

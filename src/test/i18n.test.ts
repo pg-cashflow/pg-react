@@ -482,6 +482,8 @@ describe("i18n message completeness", () => {
       }
       expect(enIN["error.payment.bulkBatchAlreadyConfirmed"]).toMatch(/do not retry/i);
       expect(enIN["error.payment.bulkIdempotencyConflict"]).toMatch(/do not retry/i);
+      expect(enIN["error.payment.bulkGatewayIntentInFlight"]).toMatch(/do not retry/i);
+      expect(enIN["error.payment.bulkGatewayIntentInFlight"]).toMatch(/online payment/i);
     });
   });
 
