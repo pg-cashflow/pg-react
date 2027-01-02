@@ -442,6 +442,49 @@ describe("i18n message completeness", () => {
       // 5. Unknown value falls back to common.error
       expect(formatApiError(null, tMock)).toBe("An error occurred");
     });
+
+    it("resolves all 11 bulk payment error codes across all 4 locales with non-empty messages", async () => {
+      const { formatApiError } = await import("../i18n");
+      const { ApiError } = await import("../api/client");
+
+      const bulkCodes = [
+        "payment.bulkInvalidRequest",
+        "payment.bulkInvalidDueCount",
+        "payment.bulkInvalidDueID",
+        "payment.bulkDuplicateDue",
+        "payment.bulkInvalidDueSelection",
+        "payment.bulkBatchNotFound",
+        "payment.bulkStalePreview",
+        "payment.bulkGatewayIntentInFlight",
+        "payment.bulkIdempotencyConflict",
+        "payment.bulkBatchAlreadyConfirmed",
+        "payment.bulkPreviewExpired",
+      ] as const;
+
+      const catalogs = {
+        "en-IN": enIN,
+        "te-IN": teIN,
+        "ta-IN": taIN,
+        "kn-IN": knIN,
+      } as const;
+
+      for (const [locale, catalog] of Object.entries(catalogs)) {
+        const tMock = (key: any) => (catalog as Record<string, string>)[key] ?? key;
+        for (const code of bulkCodes) {
+          const err = new ApiError(400, "fallback server message", code);
+          const resolved = formatApiError(err, tMock);
+          expect(resolved, `${locale} missing translation for ${code}`).toBeTruthy();
+          expect(resolved, `${locale} echoed raw key for ${code}`).not.toBe(`error.${code}`);
+          expect(resolved, `${locale} fell back to server message for ${code}`).not.toBe(
+            "fallback server message"
+          );
+        }
+      }
+      expect(enIN["error.payment.bulkBatchAlreadyConfirmed"]).toMatch(/do not retry/i);
+      expect(enIN["error.payment.bulkIdempotencyConflict"]).toMatch(/do not retry/i);
+      expect(enIN["error.payment.bulkGatewayIntentInFlight"]).toMatch(/do not retry/i);
+      expect(enIN["error.payment.bulkGatewayIntentInFlight"]).toMatch(/online payment/i);
+    });
   });
 
   describe("F-12 Returning user locale loading without English flash", () => {

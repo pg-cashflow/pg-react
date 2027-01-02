@@ -9,7 +9,7 @@ import {
 import { QUERY_KEYS } from "@/lib/queryKeys";
 import { AmountBadge } from "@/components/shared/AmountBadge";
 import { QueryState } from "@/components/shared/QueryState";
-import { formatMatchedBy } from "@/lib/utils";
+import { formatMatchedBy, formatTime } from "@/lib/utils";
 import type { DailySettlementBalance, DiscrepancyItem } from "@pg/types";
 import {
   AlertTriangle,
@@ -308,7 +308,7 @@ export const ReconciliationView: React.FC = () => {
 };
 
 function EODBalanceDetails({ balance }: { balance: DailySettlementBalance }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   return (
     <div className="space-y-6">
       {/* Primary Status Banner */}
@@ -333,7 +333,7 @@ function EODBalanceDetails({ balance }: { balance: DailySettlementBalance }) {
             </h2>
             <p className="text-xs text-ink-muted">
               Snapshot for {balance.balance_date} | Generated{" "}
-              {new Date(balance.created_at).toLocaleTimeString()}
+              {formatTime(balance.created_at, locale)}
             </p>
           </div>
         </div>

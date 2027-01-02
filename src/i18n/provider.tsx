@@ -30,7 +30,8 @@ const loadedMessages: Partial<Record<SupportedLocale, Record<string, string>>> =
   "en-IN": enIN,
 };
 
-// Pre-load stored locale chunk immediately on module evaluation to minimize render wait
+// Pre-load stored locale chunk immediately on module evaluation to minimize render wait.
+// Failed imports are NEVER cached under the requested regional key so retries stay possible.
 const initialStoredLocale = (() => {
   const cached = getStoredLocale();
   return isSupportedLocale(cached) ? cached : DEFAULT_LOCALE;
@@ -44,9 +45,37 @@ if (initialStoredLocale !== DEFAULT_LOCALE && localeLoaders[initialStoredLocale]
     .catch(() => {});
 }
 
+export type LocaleLoadStatus = "ready" | "loading" | "failed";
+
+export type LocaleFailureReason = "offline" | "chunk-load-failed";
+
+export type SetLocaleResult =
+  | { ok: true; locale: SupportedLocale }
+  | {
+      ok: false;
+      requestedLocale: SupportedLocale;
+      renderedLocale: SupportedLocale;
+      reason: LocaleFailureReason;
+    };
+
+export interface LocaleLoadError {
+  requestedLocale: SupportedLocale;
+  renderedLocale: SupportedLocale;
+  reason: LocaleFailureReason;
+}
+
 interface LocaleContextValue {
+  /** Active successfully rendered locale (matches displayed messages and document.documentElement.lang). */
   locale: SupportedLocale;
+  /** User's most recently requested locale (may differ from renderedLocale while loading or after failure). */
+  requestedLocale: SupportedLocale;
+  /** Language of the messages currently displayed on screen. */
+  renderedLocale: SupportedLocale;
+  loadStatus: LocaleLoadStatus;
+  lastLocaleError: LocaleLoadError | null;
+  clearLocaleError: () => void;
   setLocale: (newLocale: SupportedLocale, persistServer?: boolean) => Promise<boolean>;
+  setLocaleWithResult: (newLocale: SupportedLocale, persistServer?: boolean) => Promise<SetLocaleResult>;
   locales: LocaleOption[];
   t: (key: MessageKey, values?: Record<string, any>) => string;
   registerAuthUpdater: (updater: ((locale: SupportedLocale) => void) | null, isAuthenticated?: boolean) => void;
@@ -60,11 +89,43 @@ export interface LocaleProviderProps {
 
 const PENDING_LOCALE_KEY = "pg_locale_pending";
 
+function detectFailureReason(): LocaleFailureReason {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return "offline";
+  }
+  return "chunk-load-failed";
+}
+
 export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
+  const [requestedLocale, setRequestedLocale] = useState<SupportedLocale>(() => {
     const cached = getStoredLocale();
     return isSupportedLocale(cached) ? cached : DEFAULT_LOCALE;
   });
+
+  const [renderedLocale, setRenderedLocale] = useState<SupportedLocale>(() => {
+    const cached = getStoredLocale();
+    const target = isSupportedLocale(cached) ? cached : DEFAULT_LOCALE;
+    return target === DEFAULT_LOCALE || loadedMessages[target] ? target : DEFAULT_LOCALE;
+  });
+
+  const [messages, setMessages] = useState<Record<string, string>>(() => {
+    const cached = getStoredLocale();
+    const target = isSupportedLocale(cached) ? cached : DEFAULT_LOCALE;
+    return loadedMessages[target] || enIN;
+  });
+
+  const [loadStatus, setLoadStatus] = useState<LocaleLoadStatus>(() => {
+    const cached = getStoredLocale();
+    const target = isSupportedLocale(cached) ? cached : DEFAULT_LOCALE;
+    return target === DEFAULT_LOCALE || loadedMessages[target] ? "ready" : "loading";
+  });
+
+  const [lastLocaleError, setLastLocaleError] = useState<LocaleLoadError | null>(null);
+
+  const renderedLocaleRef = useRef<SupportedLocale>(renderedLocale);
+  useEffect(() => {
+    renderedLocaleRef.current = renderedLocale;
+  }, [renderedLocale]);
 
   const pendingControllerRef = useRef<AbortController | null>(null);
   const requestSeqRef = useRef<number>(0);
@@ -78,29 +139,81 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
     }
   }, []);
 
-  const setLocale = useCallback(
-    async (newLocale: SupportedLocale, persistServer = true): Promise<boolean> => {
-      if (!isSupportedLocale(newLocale)) return false;
-      const seq = ++requestSeqRef.current;
+  const clearLocaleError = useCallback(() => {
+    setLastLocaleError(null);
+  }, []);
 
-      // Ensure dictionary is loaded before switching state to prevent flash of English fallback
-      if (!loadedMessages[newLocale]) {
+  const setLocaleWithResult = useCallback(
+    async (newLocale: SupportedLocale, persistServer = true): Promise<SetLocaleResult> => {
+      if (!isSupportedLocale(newLocale)) {
+        return {
+          ok: false,
+          requestedLocale: newLocale,
+          renderedLocale: renderedLocaleRef.current,
+          reason: "chunk-load-failed",
+        };
+      }
+      const seq = ++requestSeqRef.current;
+      setRequestedLocale(newLocale);
+
+      // Ensure dictionary is loaded before switching renderedLocale/messages to prevent
+      // flash of English fallback or caching fallback under a failed regional key (L10N-003).
+      let targetMessages = loadedMessages[newLocale];
+      if (!targetMessages) {
+        setLoadStatus("loading");
         try {
           const loader = localeLoaders[newLocale] || localeLoaders[DEFAULT_LOCALE];
           const msgs = await loader();
           loadedMessages[newLocale] = msgs;
-          if (seq !== requestSeqRef.current) return false;
-          setMessages(msgs);
+          if (seq !== requestSeqRef.current) {
+            return {
+              ok: false,
+              requestedLocale: newLocale,
+              renderedLocale: renderedLocaleRef.current,
+              reason: "chunk-load-failed",
+            };
+          }
+          targetMessages = msgs;
         } catch (err) {
           console.warn(`[i18n] Failed to load messages for ${newLocale}:`, err);
-          return false;
+          if (seq === requestSeqRef.current) {
+            const reason = detectFailureReason();
+            setLoadStatus("failed");
+            setLastLocaleError({
+              requestedLocale: newLocale,
+              renderedLocale: renderedLocaleRef.current,
+              reason,
+            });
+            return {
+              ok: false,
+              requestedLocale: newLocale,
+              renderedLocale: renderedLocaleRef.current,
+              reason,
+            };
+          }
+          return {
+            ok: false,
+            requestedLocale: newLocale,
+            renderedLocale: renderedLocaleRef.current,
+            reason: detectFailureReason(),
+          };
         }
-      } else {
-        setMessages(loadedMessages[newLocale]!);
       }
 
-      if (seq !== requestSeqRef.current) return false;
-      setLocaleState(newLocale);
+      if (seq !== requestSeqRef.current) {
+        return {
+          ok: false,
+          requestedLocale: newLocale,
+          renderedLocale: renderedLocaleRef.current,
+          reason: "chunk-load-failed",
+        };
+      }
+
+      setMessages(targetMessages);
+      setRenderedLocale(newLocale);
+      renderedLocaleRef.current = newLocale;
+      setLoadStatus("ready");
+      setLastLocaleError(null);
       setStoredLocale(newLocale);
 
       // Local-only reconcile (e.g. returning user's saved DB pref winning over local cache)
@@ -110,7 +223,7 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
         isAuthenticatedRef.current ||
         Boolean(getAccessToken());
       if (!persistServer || !hasAuth) {
-        return true;
+        return { ok: true, locale: newLocale };
       }
 
       // Abort previous in-flight persist request before issuing a new one
@@ -130,9 +243,14 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
           }
           queryClient.setQueryData(QUERY_KEYS.preferences, res);
           authUpdaterRef.current?.(res.locale);
-          return true;
+          return { ok: true, locale: newLocale };
         }
-        return false;
+        return {
+          ok: false,
+          requestedLocale: newLocale,
+          renderedLocale: renderedLocaleRef.current,
+          reason: "chunk-load-failed",
+        };
       } catch (err: any) {
         // Silently ignore aborted requests; warn only on genuine network/server errors
         if (!controller.signal.aborted && err?.name !== "AbortError") {
@@ -148,7 +266,12 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
             } catch {
               // ignore
             }
-            return false;
+            return {
+              ok: false,
+              requestedLocale: newLocale,
+              renderedLocale: renderedLocaleRef.current,
+              reason: "chunk-load-failed",
+            };
           }
 
           console.warn("[i18n] Failed to persist locale preference:", err);
@@ -158,7 +281,12 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
             // ignore
           }
         }
-        return false;
+        return {
+          ok: false,
+          requestedLocale: newLocale,
+          renderedLocale: renderedLocaleRef.current,
+          reason: detectFailureReason(),
+        };
       } finally {
         if (seq === requestSeqRef.current) {
           pendingControllerRef.current = null;
@@ -168,46 +296,86 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
     []
   );
 
-  const [messages, setMessages] = useState<Record<string, string>>(
-    () => loadedMessages[locale] || enIN
+  const setLocale = useCallback(
+    async (newLocale: SupportedLocale, persistServer = true): Promise<boolean> => {
+      const result = await setLocaleWithResult(newLocale, persistServer);
+      return result.ok;
+    },
+    [setLocaleWithResult]
   );
 
+  // Initial regional locale hydration (mount-only). Subsequent locale switches are handled
+  // exclusively by setLocaleWithResult so a failed switch preserves the working renderedLocale.
+  // On error, NEVER poison loadedMessages[target] with enIN — keep renderedLocale aligned
+  // with actual English messages so document.lang never misreports the displayed language (L10N-003).
+  const initialRequestedLocaleRef = useRef<SupportedLocale>(requestedLocale);
   useEffect(() => {
-    if (loadedMessages[locale]) {
-      setMessages(loadedMessages[locale]!);
+    const target = initialRequestedLocaleRef.current;
+    if (target === DEFAULT_LOCALE) {
+      setMessages(enIN);
+      setRenderedLocale(DEFAULT_LOCALE);
+      setLoadStatus("ready");
+      return;
+    }
+    if (loadedMessages[target]) {
+      setMessages(loadedMessages[target]!);
+      setRenderedLocale(target);
+      setLoadStatus("ready");
       return;
     }
     let isMounted = true;
-    const loader = localeLoaders[locale] || localeLoaders[DEFAULT_LOCALE];
+    const seq = requestSeqRef.current;
+    setLoadStatus("loading");
+    const loader = localeLoaders[target];
     loader()
       .then((msgs) => {
-        loadedMessages[locale] = msgs;
-        if (isMounted) {
+        loadedMessages[target] = msgs;
+        if (isMounted && seq === requestSeqRef.current) {
           setMessages(msgs);
-            }
+          setRenderedLocale(target);
+          setLoadStatus("ready");
+          setLastLocaleError(null);
+        }
       })
       .catch((err) => {
-        console.warn(`[i18n] Failed to load messages for ${locale}:`, err);
-        if (isMounted) {
-          loadedMessages[locale] = enIN;
+        console.warn(`[i18n] Failed to load messages for ${target}:`, err);
+        if (isMounted && seq === requestSeqRef.current) {
+          // Do NOT cache enIN inside loadedMessages[target].
           setMessages(enIN);
-            }
+          setRenderedLocale(DEFAULT_LOCALE);
+          setLoadStatus("failed");
+          setLastLocaleError({
+            requestedLocale: target,
+            renderedLocale: DEFAULT_LOCALE,
+            reason: detectFailureReason(),
+          });
+        }
       });
 
     return () => {
       isMounted = false;
     };
-  }, [locale]);
+  }, []);
 
-  // Keep the document language and font in step with the UI language.
+  // Synchronize document language with the ACTUALLY RENDERED language (L10N-003).
   useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+    document.documentElement.lang = renderedLocale;
+  }, [renderedLocale]);
 
   // Defect F-12 / I18N-UX-01: Prevent brief flash of English for returning users whose saved locale
-  // dictionary is still loading. Render an accessible loading shell matching the design system
-  // instead of a blank null render.
-  const isReady = locale === DEFAULT_LOCALE || Boolean(loadedMessages[locale]) || messages !== enIN;
+  // dictionary is still loading on INITIAL boot only. Once hydrated, switching languages must NEVER
+  // unmount the application tree (preserves form/payment state and selector failure notices).
+  const initialHydrationDoneRef = useRef<boolean>(
+    requestedLocale === DEFAULT_LOCALE || Boolean(loadedMessages[requestedLocale])
+  );
+  if (
+    loadStatus === "ready" ||
+    loadStatus === "failed" ||
+    Boolean(loadedMessages[requestedLocale])
+  ) {
+    initialHydrationDoneRef.current = true;
+  }
+  const isReady = initialHydrationDoneRef.current;
   if (!isReady) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-4" aria-busy="true" aria-label="Loading application">
@@ -219,11 +387,9 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
     );
   }
 
-
-
   return (
     <IntlProvider
-      locale={locale}
+      locale={renderedLocale}
       defaultLocale={DEFAULT_LOCALE}
       messages={messages}
       onError={(err) => {
@@ -234,8 +400,14 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
       }}
     >
       <LocaleInternalProvider
-        locale={locale}
+        locale={renderedLocale}
+        requestedLocale={requestedLocale}
+        renderedLocale={renderedLocale}
+        loadStatus={loadStatus}
+        lastLocaleError={lastLocaleError}
+        clearLocaleError={clearLocaleError}
         setLocale={setLocale}
+        setLocaleWithResult={setLocaleWithResult}
         locales={SUPPORTED_LOCALES}
         registerAuthUpdater={registerAuthUpdater}
       >
@@ -247,11 +419,29 @@ export const LocaleProvider: FC<LocaleProviderProps> = ({ children }) => {
 
 const LocaleInternalProvider: FC<{
   locale: SupportedLocale;
+  requestedLocale: SupportedLocale;
+  renderedLocale: SupportedLocale;
+  loadStatus: LocaleLoadStatus;
+  lastLocaleError: LocaleLoadError | null;
+  clearLocaleError: () => void;
   setLocale: (newLocale: SupportedLocale, persistServer?: boolean) => Promise<boolean>;
+  setLocaleWithResult: (newLocale: SupportedLocale, persistServer?: boolean) => Promise<SetLocaleResult>;
   locales: LocaleOption[];
   registerAuthUpdater: (updater: ((locale: SupportedLocale) => void) | null) => void;
   children: ReactNode;
-}> = ({ locale, setLocale, locales, registerAuthUpdater, children }) => {
+}> = ({
+  locale,
+  requestedLocale,
+  renderedLocale,
+  loadStatus,
+  lastLocaleError,
+  clearLocaleError,
+  setLocale,
+  setLocaleWithResult,
+  locales,
+  registerAuthUpdater,
+  children,
+}) => {
   const intl = useIntl();
 
   const t = useCallback(
@@ -268,12 +458,30 @@ const LocaleInternalProvider: FC<{
   const value = useMemo(
     () => ({
       locale,
+      requestedLocale,
+      renderedLocale,
+      loadStatus,
+      lastLocaleError,
+      clearLocaleError,
       setLocale,
+      setLocaleWithResult,
       locales,
       t,
       registerAuthUpdater,
     }),
-    [locale, setLocale, locales, t, registerAuthUpdater]
+    [
+      locale,
+      requestedLocale,
+      renderedLocale,
+      loadStatus,
+      lastLocaleError,
+      clearLocaleError,
+      setLocale,
+      setLocaleWithResult,
+      locales,
+      t,
+      registerAuthUpdater,
+    ]
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -281,7 +489,18 @@ const LocaleInternalProvider: FC<{
 
 const defaultFallbackContext: LocaleContextValue = {
   locale: DEFAULT_LOCALE,
+  requestedLocale: DEFAULT_LOCALE,
+  renderedLocale: DEFAULT_LOCALE,
+  loadStatus: "ready",
+  lastLocaleError: null,
+  clearLocaleError: () => {},
   setLocale: async () => false,
+  setLocaleWithResult: async (requestedLocale) => ({
+    ok: false,
+    requestedLocale,
+    renderedLocale: DEFAULT_LOCALE,
+    reason: "chunk-load-failed",
+  }),
   locales: SUPPORTED_LOCALES,
   t: (key: MessageKey, values?: Record<string, any>) => {
     let msg = enIN[key] || key;
@@ -444,7 +663,6 @@ export const LocaleSync: FC = () => {
   useEffect(() => {
     attemptSync();
 
-
     const handleReconnect = () => {
       if (navigator.onLine) {
         attemptSync();
@@ -461,4 +679,3 @@ export const LocaleSync: FC = () => {
 
   return null;
 };
-

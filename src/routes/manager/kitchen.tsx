@@ -14,7 +14,7 @@ import { getBusinessCalendarDate } from "@/lib/utils";
 const DEFAULT_PROPERTY_TIMEZONE = "Asia/Kolkata";
 
 export const KitchenHeadcountView: React.FC = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { user } = useAuth();
   const { hasCapability, handleCapabilityError } = useManagerCapabilities();
   const setAction = useManagerAction();
@@ -30,12 +30,12 @@ export const KitchenHeadcountView: React.FC = () => {
   const propertyTimezone = DEFAULT_PROPERTY_TIMEZONE;
   const iso = getBusinessCalendarDate(now, dayOffset, propertyTimezone);
   const [yr, mo, dy] = iso.split("-").map(Number);
-  const dateLabel = new Date(Date.UTC(yr, mo - 1, dy, 12, 0, 0)).toLocaleDateString("en-IN", {
+  const dateLabel = new Intl.DateTimeFormat(locale, {
     timeZone: propertyTimezone,
     weekday: "long",
     day: "numeric",
     month: "short",
-  });
+  }).format(new Date(Date.UTC(yr, mo - 1, dy, 12, 0, 0)));
 
   const canViewInspections = hasCapability("inspections.write");
   const headcountQuery = useQuery({

@@ -15,6 +15,8 @@ import {
   issueOwnerManagerMfaBootstrap,
   type OwnerManagerMfaBootstrapResponse,
 } from "@/api/gamification";
+import { useLocale } from "@/i18n";
+import { formatDateTime } from "@/lib/utils";
 
 export interface ManagerMfaBootstrapModalProps {
   manager: { id: string; phone: string } | null;
@@ -27,6 +29,7 @@ export const ManagerMfaBootstrapModal: React.FC<ManagerMfaBootstrapModalProps> =
   propertyId,
   onClose,
 }) => {
+  const { locale } = useLocale();
   const [issued, setIssued] = useState<OwnerManagerMfaBootstrapResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +134,7 @@ export const ManagerMfaBootstrapModal: React.FC<ManagerMfaBootstrapModalProps> =
   };
 
   const expiresLabel = issued?.expires_at
-    ? new Date(issued.expires_at).toLocaleString()
+    ? formatDateTime(issued.expires_at, locale)
     : "";
 
   return (

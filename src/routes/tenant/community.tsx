@@ -28,9 +28,10 @@ import {
   Flame,
 } from "lucide-react";
 import { useLocale } from "@/i18n";
+import { formatDate } from "@/lib/utils";
 
 export const TenantCommunityView: React.FC = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const queryClient = useQueryClient();
 
   // Active section tab: meals | poll | hazards | inspections | leaderboard
@@ -364,7 +365,7 @@ export const TenantCommunityView: React.FC = () => {
                         {ins.inspection_type} Inspection
                       </span>
                       <span className="t-micro text-ink-muted font-mono">
-                        {new Date(ins.inspected_at).toLocaleDateString()}
+                        {formatDate(ins.inspected_at, locale)}
                       </span>
                     </div>
                     <span

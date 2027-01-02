@@ -37,9 +37,10 @@ import { QuickLayoutModal } from "@/components/owner/QuickLayoutModal";
 import { PaymentGatewaySettingsCard } from "@/components/owner/PaymentGatewaySettingsCard";
 import { ManagerMfaBootstrapModal } from "@/components/owner/ManagerMfaBootstrapModal";
 import { useLocale } from "@/i18n";
+import { formatDate } from "@/lib/utils";
 
 export const OwnerFacilityView: React.FC = () => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const queryClient = useQueryClient();
 
   // Selected property
@@ -573,7 +574,7 @@ export const OwnerFacilityView: React.FC = () => {
                         <div>
                           <div className="text-xs font-semibold text-ink font-mono">{m.phone}</div>
                           <div className="t-micro text-ink-muted">
-                            Active Warden · Added {new Date(m.created_at).toLocaleDateString()}
+                            Active Warden · Added {formatDate(m.created_at, locale)}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
